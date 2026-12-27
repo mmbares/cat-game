@@ -96,7 +96,7 @@ const BLOCKS = (() => {
     const front = layer(L);
     /* near halves of the walls: the same picture, cut out along the wall, without its openings */
     const near = (x, y0, y1) => { g.save(); g.beginPath(); g.moveTo(x - ox, y0); g.lineTo(x + 31 - ox, y0 + 10); g.lineTo(x + 31 - ox, y1 + 10); g.lineTo(x - ox, y1); g.clip(); g.drawImage(flat, 0, 0); g.restore(); };
-    for (const w of L.walls) if (w.edge === 1 && !/roof|floor$|evergreen|outside/.test(w.use)) near(w.x0, w.y0, w.y1); near(X, T, up(564)); near(X, up(498) + 1, up(355)); near(X, up(289) + 1, Gr); near(R1, up(618), up(TWO));
+    for (const w of L.walls) if (w.edge === 1 && !/roof|floor$|spruce|outside/.test(w.use)) near(w.x0, w.y0, w.y1); near(X, T, up(564)); near(X, up(498) + 1, up(355)); near(X, up(289) + 1, Gr); near(R1, up(618), up(TWO));
     { const x1 = -178; for (let x = x1 - 24, i = 0; x > L.left - 40; x -= 37, i++) { const y0 = up(640) + (i % 2) * 26; for (let y = y0; y < Gr + 7; y++) { const q = y - y0, a = Math.round(Math.min(23, 2 + q * .2) + (q % 13) * .42 - 2); if (a < 1) continue; rect(x - a - 1, y, x + a + 1, y + 1, K); rect(x - a, y, x + a, y + 1, '#557f66'); rect(x - a, y, x - Math.round(a * .35), y + 1, '#486f5a'); if (q % 13 < 2) rect(x - Math.round(a * .2), y, x + a - 2, y + 1, '#6f9a78'); } } }
     /* the cut edges of the house: thick walls with a way inside are a little lighter */
     const cuts = [[X, 642, 1184, 618], [X, 0, 1184, -24], [184, ONE, 1130, 190], [184, TWO, 1130, 404], [X, 618, 184, 564], [X, 498, 184, 355], [X, 289, 184, 0], [R1, 618, 1184, 0]], thick = [[1020, 190, 1160, 0], [1020, 404, 1160, ONE], [575, 404, 675, ONE], [700, 618, 800, TWO]];

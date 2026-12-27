@@ -12,7 +12,7 @@ const FLOOR = 770, ONE = 214, TWO = 428, GROUND = 182, up = h => FLOOR - h;
 const P = (x0, x1, h, use, look = 'none', holds = '', kind = '') => ({ x0, x1, y: up(h), kind, use, look, holds }), W = (x0, h1, x1, h0, use, why = '', edge = 1, side = 0) => ({ x0, y0: up(h1), x1, y1: up(h0), use, why, edge, side }), G = (x0, x1, h, more = {}) => ({ x0, x1, y0: up(h + 14), y1: up(h), ...more });
 const LEVEL = {
   name: 'Behind the walls',
-  left: -260, w: 1240, h: 830, x0: -200, x1: 1180, top: up(641),          // nothing lets the cat get higher than top, so the roof needs no floor
+  left: -340, w: 1240, h: 830, x0: -200, x1: 1180, top: up(641),          // nothing lets the cat get higher than top, so the roof needs no floor
   plats: [
     P(-178, 130, GROUND, 'side yard grass', 'floor'), P(184, 1020, 0, 'basement floor', 'floor'), P(184, 575, ONE, 'study floor', 'floor'), P(675, 1020, ONE, 'bathroom floor', 'floor'), P(184, 700, TWO, "kids' room floor", 'floor'), P(800, 1130, TWO, 'sewing room floor', 'floor'),
     // storage room
@@ -35,7 +35,7 @@ const LEVEL = {
   walls: [
     W(130, 642, 1184, 618, 'house roof'), W(130, 0, 1184, -24, 'basement floor'), W(184, ONE, 1020, 190, 'ground floor'), W(184, TWO, 1130, 404, 'upstairs floor'),
     W(130, 618, 184, 564, 'outside wall'), W(130, 498, 184, 355, 'outside wall'), W(130, 289, 184, 0, 'outside wall'), W(1130, 618, 1184, 0, 'outside wall'),
-    W(-230, 640, -178, 158, 'row of tall evergreens', 'keeps the two gardens apart'),
+    W(-230, 640, -178, 158, 'broad old spruce', 'keeps the two gardens apart'),
     W(560, 190, 610, 14, 'wall between the storage room and the furnace room'),
     W(1020, 115, 1130, 0, 'furnace room wall'), W(1020, ONE, 1056, 129, 'furnace room wall'), W(1100, 250, 1130, 115, 'furnace room wall'), W(1020, 404, 1056, 228, 'bathroom wall'), W(1056, 404, 1130, 250, 'bathroom wall'),
     // furniture that is solid down to the floor: the cat goes over it, never through it

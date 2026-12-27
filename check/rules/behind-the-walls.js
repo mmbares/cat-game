@@ -34,7 +34,7 @@ module.exports = {
   picture: 'house.png',
   stripes: { red: ['#d9695a', '#f8a58c'], cream: ['#fbf0d6', '#fffdf0'] },   // the cloth that bounces from level 6 on, so no bedding or tunnel here may have these stripes
   boxy: ['box', 'box0'],
-  /* places in the picture that slope the other way without being an edge that leans: the needles of the evergreens, the soil, the speckled concrete
+  /* places in the picture that slope the other way without being an edge that leans: the needles of the spruce, the soil, the speckled concrete
      under the house, and the dark insides of vents and bookcases, where a stepped row of books or a shadow looks like a slope */
-  slopes: [[-260, 200, -175, 690], [-260, 675, 215, 830], [1180, 675, 1240, 830], [-260, 799, 1240, 830], [690, 200, 705, 215], [496, 270, 516, 330], [565, 425, 580, 437], [530, 455, 570, 535], [1010, 540, 1025, 650], [550, 755, 565, 768]]
+  slopes: [[-340, 10, -165, 690], [-340, 675, 215, 830], [1180, 675, 1240, 830], [-340, 799, 1240, 830], [690, 200, 705, 215], [496, 270, 516, 330], [565, 425, 580, 437], [530, 455, 570, 535], [1010, 540, 1025, 650], [550, 755, 565, 768]]
 };

@@ -11,7 +11,7 @@ Every picture in the game is made by these scripts. Run them from the `cat-game`
     CANVAS=2588x560 LEFT=36 python3 art/home2.py
     CANVAS=640x360 python3 art/sheet2.py
     CANVAS=2456x710 LEFT=170 python3 art/house3.py
-    CANVAS=1500x830 LEFT=260 python3 art/house4.py
+    CANVAS=1580x830 LEFT=340 python3 art/house4.py
 
 The first three make Over the rooftops, the next two make Breakfast time, and the next two make Out the window (home2.py uses yard2.py and green2.py). house3.py makes Curtain call and house4.py makes Behind the walls: house.png behind the cat, and front.png (walls) and near.png (furniture) over it. Whatever is nearer than the cat goes over it. In a room, paint things from right to left: a thing stands in front of the left side of its right-hand neighbour.
 
@@ -32,3 +32,5 @@ How the cat goes with the furniture, in every level:
 - Tables, chairs, stools, benches, shelves, counters and cupboards are not solid. The cat walks in front of them, and jumps up in front of them to land on top. `lanes` in `level.js` says where, and how many pixels lower the cat is drawn there, so its paws are below the feet of the furniture.
 - Things the cat sits in (couch, armchair, bed) have their near arms and posts in `near.png`, which goes over the cat while it sits there. `near.py` cuts them out of the pictures of Breakfast time and Over the rooftops. Run it again when one of those pictures changes.
 - Inside a wall the cat is hidden: it shows through the opening, not over the wall. The opened duct of a vent starts behind the frame of the vent and has no left end.
+- Beside a low opening (`LEVEL.gaps`) a cat that sits still is drawn clear of the opening, so the wall never cuts its face (near.js). check/browser.py sits it at both ends of every gap to test this.
+- The tree that closes off a yard is the broad old spruce in art/spruce.py, on every level.

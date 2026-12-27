@@ -1,4 +1,4 @@
-"""Level 4, Behind the walls, painted. Run:  CANVAS=1500x830 LEFT=260 python3 art/house4.py
+"""Level 4, Behind the walls, painted. Run:  CANVAS=1580x830 LEFT=340 python3 art/house4.py
 Same tools, light and viewing direction as the other levels: depth runs up and to the LEFT, 3 across for every 1 up.
 The cat walks halfway back. A room's back wall ends 10 above its floor line and the floor is cut away 10 below it.
 Makes level4/house.png, which goes behind the cat, and level4/front.png with the near halves of walls and the sawn edges, which go over it.
@@ -7,6 +7,7 @@ import sys, os
 from base import *
 import props as PR, facade as FC
 from indoor import box3, grain, WD
+import spruce
 W,H,LX=S.W,S.H,S.LX; P=Hn.P; FLOOR=770; up=lambda h:FLOOR-h; ONE,TWO,GROUND=214,428,182
 ONLY=set(os.environ.get('ONLY','').split())
 def layer(fn,mask):
@@ -245,13 +246,6 @@ def swing():
     F,T,E,V,dep=bx(x0,y,x1,y+8,('#b98350','#e6b67e','#85573a','#f6d3a0','#6f4430'),8); wood_front(F,('#9a693f','#dba870'),2,9)
     for x in (s0+3,s1-4): box3(x-1,y+7,x+4,y+12,'#8d9aa0','#dfe8e6','#5d6f76')
     bx(s0,sy,s1,sy+4,('#d98a3a','#f7c272','#9c5a24','#ffe0a8','#8a4c1e'),12); nearer(grow(leg(1.2,P_)))
-def evergreens():
-    r=random.Random(8); A=np.zeros((H,W),bool); G=up(GROUND)
-    for i,x in enumerate(range(-202,-320,-37)):
-        y0=up(640)+(i%2)*26; m=np.zeros((H,W),bool); q=Y-y0; a=np.minimum(23,2+q*.2)+np.mod(q-7,13)*.42-2; n=noise(5,4,40+i,2); m=(np.abs(X-x)<=a+n*5)&(q>=0)&(Y<G+7); f(ring(m),'#12302f'); f(m,'#255a4d'); u=(X-x)/np.maximum(a,1); t=np.mod(q-np.abs(u)**1.6*7+n*5+(X-x)%7*.35,13)
-        f(m&(u<-.1+n),'#3a7350'); f(m&(u<-.4+n)&(t>4),'#4f8a55'); f(m&(u>.45+n*.6),'#1b4540'); f(m&(t<2)&(n>-.25),'#17393a'); f(m&(t>=10)&(u<.5)&(n>.02),'#6fa35c'); f(m&(t>=11)&(u<.1)&(n>.12),'#9fc873'); A|=grow(m)
-        if False: pass
-    return A
 # ------------------------------------------------------------------ furniture, room by room. fl is the floor line
 def storage(fl):
     # from right to left: a thing stands in front of the left side of its right-hand neighbour
@@ -467,7 +461,7 @@ def main():
     f(ring(C)&~C&((X>=159)&(X<=1184)),K); front|=grow(C)&(X>=159)&(X<=1184)
     # the foot of each open window in the cut wall
     for h in (ONE+75,TWO+70): m=rm(158,up(h)+8,188,up(h)+14); stamp(m,'#f3f2df'); R(158,up(h)+8,188,up(h)+9,'#ffffff'); R(158,up(h)+13,188,up(h)+14,'#a9b5b4'); front|=grow(m); m=rm(160,up(h)-57,184,up(h)+8); f(m,'#ead9b4'); f(m&(X<163),'#cbbb98'); f(m&(X>=181),'#fffaf0'); S.mul(m&(Y<up(h)-48),(.76,.74,.80))
-    front|=evergreens(); a=np.clip(im,0,255).astype(np.uint8); out='level4'
+    front|=spruce.tree(-280,22,up(GROUND),84,20); a=np.clip(im,0,255).astype(np.uint8); out='level4'
     cv2.imwrite(f'{out}/house.png',a[...,::-1]); q=np.dstack([a[...,::-1],front.astype(np.uint8)*255]); q[~front]=0; cv2.imwrite(f'{out}/front.png',q); q=np.dstack([a[...,::-1],NM.astype(np.uint8)*255]); q[~NM]=0; cv2.imwrite(f'{out}/near.png',q); print(a.shape,int(front.sum()))
 def bed_for_cat(fl):
     c,l,d='#b98a52','#e0b67c','#7d5937'; x=214; o=em(x,fl+1,32,8.5); f(grow(o),K); f(o,c); f(o&(((X//3)+(Y//2))%2==0),l); f(o&(((X//3)+(Y//2))%4==1),d); q=em(x,fl-.6,25,5); f(ring(q),K); f(q,'#d98aa0'); f(em(x-3,fl-2,18,2.6),'#f3b4bf')

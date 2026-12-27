@@ -47,7 +47,7 @@ const BLOCKS = (() => {
   /* things to climb that are not also a place to stand */
   const CLIMB = {
     /* a curtain drawn back to one side of the window in the side wall. It runs along that wall, so it slants like the wall does, and so does its rod */
-    curtain: c => { const col = (d, y0, y1, k) => rect(c.x + 12 + d, y0 + Math.round(d / 3), c.x + 13 + d, y1 + Math.round(d / 3), k), y0 = c.y0 - 9, y1 = c.y1 + 1; for (let d = -30; d <= 28; d++) { col(d, y0 - 5, y0, K); col(d, y0 - 4, y0 - 1, C.top); }
+    curtain: c => { const col = (d, y0, y1, k) => rect(c.x + 17 + d, y0 + Math.round(d / 3), c.x + 18 + d, y1 + Math.round(d / 3), k), y0 = up(HEAD + 13), y1 = c.y1 + 1; for (let d = -30; d <= 28; d++) { col(d, y0 - 5, y0, K); col(d, y0 - 4, y0 - 1, C.top); }
       for (let d = -28; d <= 3; d++) { col(d, y0, y1, K); if (d === -28 || d === 3) continue; col(d, y0, y1 - 1, [CLOTH, CLOTH, CLOTH, FOLD, FOLD, CLOTH, HEM][(d + 28) % 7]); col(d, y1 - 8, y1 - 6, HEM); } },
     /* a ladder that leans on the wall, with blankets folded over some of its rungs */
     ladder: c => { const y0 = c.y0 - 12, y1 = c.y1 - 3, side = x => { rect(x - 3, y0, x + 3, y1, K); rect(x - 2, y0 + 1, x + 2, y1 - 1, WOOD); }; for (let y = y0 + 10, i = 0; y < y1 - 8; y += 19, i++) { rect(c.x - 12, y, c.x + 12, y + 5, K); rect(c.x - 12, y + 1, c.x + 12, y + 4, WOOD); }
@@ -114,7 +114,7 @@ const BLOCKS = (() => {
     const steps = i => [FOOT + (i - 1) * TREAD, up(i * STEP), FOOT + i * TREAD, F]; box(TURN, up(LAND), END, F); for (let i = N; i; i--) box(...steps(i)); for (let i = 1; i <= N; i++) box(TURN - i * TREAD, up(LAND + i * STEP), TURN - (i - 1) * TREAD, up(LAND + i * STEP) + 14, 30);
     const gates = [{ x0: GATE, x1: GATE + 8, y: up(78) }, { x0: GATE, x1: GATE + 8, y: up(U + 78) }, { x0: GATE2, x1: GATE2 + 8, y: up(78) }]; for (const p of gates) gate(p, p.y + 78, 0);
     /* thin sills, one wall thick */
-    for (const [x, h] of [[OUT, RAIL + 2], [OUT, U + SILL], [DINE, U + OVER]]) box(x - 2, up(h), x + 20, up(h) + 3, 54, C.frame);
+    for (const [x, h] of [[OUT, RAIL + 2], [OUT, U + SILL], [DINE, U + OVER]]) box(x - 2, up(h), x + 28, up(h) + 3, 54, C.frame);
     /* the roof slopes up to its ridge, halfway to the back of the house */
     { const e = up(EAVE), a = [OUT - 8, e - DEEP / 6 - RISE], x1 = END + 48; a[0] = OUT - DEEP / 2 - 8; quad([a, [x1 - DEEP / 2 - 30, a[1]], [x1, e + 10], [OUT + 22, e + 10]], '#4a747a'); for (let k = 1; k < 7; k++) { const t = k / 7, y = Math.round(a[1] + (e + 10 - a[1]) * t); line(Math.round(a[0] + (OUT + 22 - a[0]) * t), y, Math.round(x1 - (DEEP / 2 + 30) * (1 - t)), y, '#3d636a'); }
       for (let k = 0; k < 5; k++) line(a[0] - k, a[1] + k, OUT + 22 - k, e + 10 + k, k % 4 ? C.frame : K); }

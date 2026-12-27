@@ -3,6 +3,7 @@
    outside: kitchen, dining room, over a second gate, living room, up the window curtain and out over the open top of a window, the porch, up the downspout, across the porch roof
    and in at the bedroom window. The bedroom door is shut, but the small window above it is open, so the cat goes from the wardrobe into the kid's room next door. The box is on the closet there. It should feel like sneaking through someone else's house.
    New here: climbing, on a different thing each time: the curtain at the living room window, the downspout, a blanket ladder and an ivy trellis in the bedroom, and the ladder of the bunk bed.
+   The window curtain is a way onto the window ledge, so climbing it to the ledge puts the cat there, and it never has to jump from the curtain through the opening.
    Curtains hang only at windows to the outside, never in a doorway or on an inside wall. The ladder and the ivy both end below the ceiling with nothing to stand on, so there the cat has to leap from one to the other.
    The house goes on behind the rooms we see: a wide doorway leads to a music room, and the side of the house is deep enough for it. Heights are pixels above the ground floor; the upstairs floor is at U.
    The rooms were furnished first and the route found afterwards. 23 is about a foot: a door is 154 tall, a gate 78 (the extra tall kind), a step 15.
@@ -31,7 +32,7 @@ const LEVEL = {
     P(66, OUT, -2, 'porch deck', 'deck'), P(178, 262, 34, 'porch bench', 'gbench'), P(166, 250, 64, 'back of the porch bench'), P(100, 134, 16, 'planter', 'planter'), P(40, OUT, U, 'porch roof', 'proof'),
     // bedroom
     P(OUT - 14, OUT + 58, U + SILL, 'bedroom window sill'), P(356, 406, U + 42, 'low chest of drawers', 'drawers'), P(424, 434, U + 58, 'footboard', 'footboard'), P(434, 536, U + 45, 'bed', 'bed'), P(536, 546, U + 88, 'headboard', 'headboard'),
-    P(646, 682, U + 94, 'planter on the wall', 'wallbox', 'ivy'), P(712, 800, U + 132, 'top of the wardrobe', 'wardrobe'), P(DINE - 14, DINE + 62, U + OVER, 'open window above the bedroom door'),
+    P(646, 682, U + 94, 'planter on the wall', 'wallbox', 'ivy'), P(720, 808, U + 132, 'top of the wardrobe', 'wardrobe'), P(DINE - 14, DINE + 62, U + OVER, 'open window above the bedroom door'),
     // kid's room
     P(952, 998, U + 34, 'toy chest', 'doors'), P(1048, 1178, U + 112, 'top bunk', 'bunk'), P(1208, 1268, U + 138, 'picture book shelf', 'shelf', 'picture books'), P(1302, 1390, U + 132, 'top of the closet', 'doors')
   ],
@@ -49,8 +50,8 @@ const LEVEL = {
   ],
   /* one with a top ends in a place to stand; one without hangs from the ceiling. wall is the way the cat faces on the downspout */
   climbs: [
-    { x: 350, y0: up(160), y1: up(3), look: 'curtain' },
-    { x: 36, y0: up(U), y1: up(-16), top: up(U), wall: 1, look: 'pipe' },
+    { x: 345, y0: up(RAIL + 2), y1: up(2), top: up(RAIL + 2), look: 'curtain' },
+    { x: 36, y0: up(U), y1: up(-18), top: up(U), wall: 1, look: 'pipe' },
     { x: 584, y0: up(U + 160), y1: up(U + 2), look: 'ladder' }, { x: 664, y0: up(U + 164), y1: up(U + 95), look: 'ivy' },
     { x: 1076, y0: up(U + 112), y1: up(U + 2), top: up(U + 112) }
   ],
@@ -74,7 +75,7 @@ const LEVEL = {
     ['table', 1270, 22, 1], ['sideboard', 1096, 26], ['china cabinet', 990, 22], ['gate', 894, 90, 1],
     ['end table', 812, 12, 1], ['sofa', 712, 16], ['music room', 548, 146, 1], ['window curtain', 352, 20, 1], ['side table', 460, 14, 1], ['bookcase', 398, 66, 1], ['half-open window', 276, 176, 1],
     ['bench', 208, 12, 1], ['downspout', 62, 150, 1], ['porch roof', 150, U + 10, 1], ['half-open window', 276, U + 176, 1],
-    ['bed', 480, U + 18], ['blanket ladder', 580, U + 186, 1], ['ivy', 662, U + 72, 1], ['wardrobe', 752, U + 60], ['door, shut', DINE, U + 60, 1],
+    ['bed', 480, U + 18], ['blanket ladder', 580, U + 186, 1], ['ivy', 662, U + 72, 1], ['wardrobe', 760, U + 60], ['door, shut', DINE, U + 60, 1],
     ['toy chest', 970, U + 6, 1], ['ladder', 1066, U + 90, 1], ['bunk bed', 1130, U + 60, 1], ['books', 1230, U + 122, 1], ['closet', 1342, U + 60], ['door, shut', MID, U + 60, 1], ['gate', 1914, U + 88, 1]]
 };
 if (typeof module !== 'undefined') module.exports = LEVEL;

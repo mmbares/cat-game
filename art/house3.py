@@ -285,7 +285,7 @@ def bench():
 def planter():
     y,b0=up(16),up(-2); foliage([(106,y-6,8),(116,y-11,10),(127,y-8,8)],.16,51,lo=1)
     for a,b,c in ((104,11,'#f6a8b6'),(113,19,'#fffdf0'),(121,15,'#ffdc86'),(129,12,'#f6a8b6'),(118,8,'#fffdf0')): e=em(a,y-b,2.8); f(grow(e),K); f(e,c); R(a-1,y-b-1,a+1,y-b+1,'#e8a23f')
-    F,T,E,V,d=bx(100,y,134,b0,('#c4694c','#e2a07e','#8f4a3a','#f3b89a','#7d3f34'),24); a,b=half(24); f(T&(d>1)&(d<7)&(X>100+a+3-3*d)&(X<134+a-3-3*d),'#5b4032'); R(100+a,y+b+5,134+a,y+b+6,'#8f4a3a')
+    B=F,T,E,V,d=bx(100,y,134,b0,('#c4694c','#e2a07e','#8f4a3a','#f3b89a','#7d3f34'),24); a,b=half(24); f(T&(d>1)&(d<7)&(X>100+a+3-3*d)&(X<134+a-3-3*d),'#5b4032'); near_half(B,100,24); R(100+a,y+b+5,134+a,y+b+6,'#8f4a3a')
 def downspout(x):
     y0,y1=F1-2,G-2; m=rm(x-4,y0,x+5,y1); stamp(m,'#5d7f8f'); R(x-3,y0,x-1,y1,'#a5c6cf'); R(x+3,y0,x+5,y1,'#3d5a68'); [stamp(rm(x-7,y,x+8,y+7),'#7f9fab') or R(x-7,y,x+8,y+1,'#cfe2e4') or R(x-7,y+6,x+8,y+7,'#3d5a68') for y in range(y0+22,y1-12,52)]
     m=poly((x-4,y1-8),(x+5,y1-8),(x-3,y1+3),(x-13,y1+1)); stamp(m,'#5d7f8f'); f(m&~np.roll(m,1,1),'#a5c6cf'); q=rm(x-7,y0-4,x+12,y0+5); stamp(q,'#7f9fab'); R(x-7,y0-4,x+12,y0-3,'#cfe2e4')
@@ -305,10 +305,10 @@ def counter(fl):
     R(X0,y-20,X0+3,y-4,'#c4cfcc'); R(X0,y-20,X0+1,y-4,'#ffffff'); R(X0,y-20,X0+13,y-17,'#eef4f1'); R(X0+10,y-17,X0+13,y-12,'#a9b9bd')
 def brackets_(x0,x1,y,c=WALN):
     for x in (x0+16,x1-6): m=poly((x,y+7),(x+7,y+7),(x+1,y+22),(x-4,y+20)); stamp(m,c[0]); f(m&(X<x),c[1])
-def spices(fl): brackets_(1516,1596,fl-116); slab(1516,1596,fl-116,5,22,WALNT,seed=4)
+def spices(fl): brackets_(1512,1580,fl-116); slab(1512,1580,fl-116,5,22,WALNT,seed=4)
 def jars(fl):
     for i,c in enumerate(('#d9893f','#8dba5c','#b8433c','#e8c65a','#7a5138','#6f8f5a')):
-        x=1509+i*8; h=12 if i%3 else 14; y=fl-120; m=rm(x,y-h,x+6,y); f(ring(m)&(Y<y),K); f(m,c); R(x,y-h,x+1,y,'#fdf3dc'); R(x,y-h,x+6,y-h+3,'#e8dfc8'); R(x+1,y-6,x+5,y-3,'#fdf3dc')
+        x=1506+i*7; h=12 if i%3 else 14; y=fl-120; m=rm(x,y-h,x+6,y); f(ring(m)&(Y<y),K); f(m,c); R(x,y-h,x+1,y,'#fdf3dc'); R(x,y-h,x+6,y-h+3,'#e8dfc8'); R(x+1,y-6,x+5,y-3,'#fdf3dc')
 def chair(x0,x1,y,fl,back,c,seat):
     """A dining chair seen from its side. back: which end the chair's back is on."""
     on_floor(x0,x1,fl,24); xb=x0+2 if back<0 else x1-4; lt=(c['m'],c['l'],c['d'])
@@ -395,8 +395,8 @@ def bed(fl):
     q=T&(u>=end-12); f(q,'#fffaf0'); f(F&(X>=end-12),'#ece4d0'); f(F&(X==end-12)|(T&(np.abs(u-end+12)<1.5)),'#a9a290'); q=T&(u>=end+3)&(u<x1+a-3)&(d>1)&(d<9); f(ring(q)&T,K); f(q,'#ffffff'); f(q&(d>6),'#dfe4ea')
     near_half(bx(424,fl-58,434,fl,C),424)
 def dresser(fl):
-    x0,x1,y=356,406,fl-42; on_floor(x0,x1,fl,24); a,b=half(24); bx(x0+1,y+4,x1-1,fl,WHITE,24)
-    for q in (0,17): panel(x0+5,y+8+q,x1-5,y+23+q,('#ecebe0','#ffffff','#a5aaa4'),24); [knob(k,y+15+q+b,1.8) for k in (x0+a+15,x1+a-15)]
+    x0,x1,y=356,396,fl-42; on_floor(x0,x1,fl,24); a,b=half(24); near_half(bx(x0+1,y+4,x1-1,fl,WHITE,24),x0,24); nearer(rm(x0+a,y+b,x1+a+1,y+b+5))
+    for q in (0,17): panel(x0+5,y+8+q,x1-5,y+23+q,('#ecebe0','#ffffff','#a5aaa4'),24); [knob(k,y+15+q+b,1.8) for k in (x0+a+12,x1+a-12)]
     slab(x0,x1,y,5,24,PINET,seed=3)
 def kids(fl):
     # the closet
@@ -420,7 +420,7 @@ def teddy(fl):
     for dx,dy,a_,b_ in ((-7,-44,3.6,3.6),(8,-44,3.6,3.6),(-12,-21,4,7),(13,-21,4,7),(.5,-15,11,12.5),(-8,-4,6,4.6),(9,-4,6,4.6),(.5,-36,9.4,8.6)): e=em(x+dx,y+dy,a_,b_); f(grow(e),K); f(e,c); f(em(x+dx-a_*.25,y+dy-b_*.3,a_*.55,b_*.5),l)
     f(em(x+.5,y-14,6,7.5),l); f(em(x+.5,y-33,4.4,3.4),'#f3d3a4'); R(x-1,y-36,x+2,y-34,K); [R(x+q,y-39,x+q+2,y-37,K) for q in (-4,4)]; m=poly((x-6,y-29),(x+.5,y-26),(x+7,y-29),(x+7,y-23),(x+.5,y-26),(x-6,y-23)); f(ring(m),K); f(m,'#4f82a8')
 def toychest(fl):
-    x0,x1,y=952,998,fl-34; on_floor(x0,x1,fl,28); a,b=half(28); bx(x0+1,y+4,x1-1,fl,CORALB,28); fr(x0+5,y+10,x1-5,fl-5,(CORALB[0],CORALB[1],CORALB[4]),28); X0,Y0=x0+a+23,y+b+21
+    x0,x1,y=952,998,fl-34; on_floor(x0,x1,fl,28); a,b=half(28); near_half(bx(x0+1,y+4,x1-1,fl,CORALB,28),x0,28); nearer(rm(x0+a,y+b,x1+a+1,y+b+5)); fr(x0+5,y+10,x1-5,fl-5,(CORALB[0],CORALB[1],CORALB[4]),28); X0,Y0=x0+a+23,y+b+21
     e=em(X0-3,Y0,7.5,4.6)|poly((X0+3,Y0),(X0+10,Y0-5),(X0+10,Y0+5)); f(grow(e),CORALB[4]); f(e,'#fdf0d2'); f(em(X0-7,Y0-1,1),K); slab(x0,x1,y,5,28,('#f3b597','#ffd9c2','#d08163','#8c4c3a'),seed=3)
 # ------------------------------------------------------------------ the stairs: up to a landing, then back over themselves on the far side
 RISER=('#e6e0d6','#d9a472','#b5adab','#fffdf6','#a59c98')
@@ -498,14 +498,14 @@ def main():
     crisp(lambda:side_table(812,846,fl-42,fl,3),r); crisp(lambda:sofa(fl),r); crisp(lambda:side_table(454,488,fl-42,fl,4),r); set_back(lambda:bookcase(fl),r,24); crisp(curtain,r,4,2)
     # kid's room
     fl=F1; r=room(DINE-24,MID,U_,TOP,paper_kid,lambda M:boards(M,F1,9),sc_kid,'#c2b48e',wood,lambda M:rug(1262,F1,84,((1,'#fffdf0'),(.92,'#5f86c0'),(.62,'#f2dfa0'),(.54,'#5f86c0')),M)); sidedoor(MID,F1,CREAMD); overwindow(MID,False)
-    set_back(lambda:kids(fl),r,28); set_back(lambda:bookshelf(fl),r,22,3,6); PR.soft(lambda:PR.books(1201,fl-142,((5,17,'blue'),(6,14,'gold'),(4,18,'green'),(7,15,'red'),(5,17,'cream'))),'#c2b48e',.92,.96,2,1,.3); PR.soft(lambda:teddy(fl),'#c2b48e',.90,.95,4,2,.4); set_back(lambda:bunk(fl),r); set_back(lambda:toychest(fl),r,28)
+    set_back(lambda:kids(fl),r,28); set_back(lambda:bookshelf(fl),r,22,3,6); PR.soft(lambda:PR.books(1201,fl-142,((5,17,'blue'),(6,14,'gold'),(4,18,'green'),(7,15,'red'),(5,17,'cream'))),'#c2b48e',.92,.96,2,1,.3); PR.soft(lambda:teddy(fl),'#c2b48e',.90,.95,4,2,.4); set_back(lambda:bunk(fl),r); crisp(lambda:toychest(fl),r)
     # bedroom
     r=room(OUT+30,DINE,U_,TOP,paper_bed,lambda M:boards(M,F1,6),sc_bed,'#93a0b4',wood,lambda M:rug(556,F1,96,((1,'#ead9b4'),(.92,'#7f6a9a'),(.66,'#ead9b4'),(.58,'#a58fbf')),M),side(DINE,-21,30,U_+OVERTOP,U_+OVER)); sidedoor(DINE,F1,CREAMD); overwindow(DINE,True)
     S.mix(poly((338,up(U_+100)),(338,up(U_+50)),(356,fl+8),(470,fl+8))&r,'#fff0b8',.16)
-    set_back(lambda:bedroom(fl),r); crisp(ladder,r,4,3); crisp(ivy,r,3,3); set_back(wallbox,r,18,4,5); crisp(lambda:bed(fl),r); set_back(lambda:dresser(fl),r,24)
+    set_back(lambda:bedroom(fl),r); crisp(ladder,r,4,3); crisp(ivy,r,3,3); set_back(wallbox,r,18,4,5); crisp(lambda:bed(fl),r); crisp(lambda:dresser(fl),r)
     roof()
     # the porch, back to front
-    ow=rm(-LX,0,OUT+30,G+10); wall_=(X>=OUT-DEEP-30)&(X<OUT+30)&(Y<G-40); under_porch(); crisp(deck,ow&(Y>G-70),5,3); [crisp(lambda x=x:post(x,-22),wall_) for x in (76,270)]; set_back(planter,ow,24); crisp(bench,ow); downspout(36); 
+    ow=rm(-LX,0,OUT+30,G+10); wall_=(X>=OUT-DEEP-30)&(X<OUT+30)&(Y<G-40); under_porch(); crisp(deck,ow&(Y>G-70),5,3); [crisp(lambda x=x:post(x,-22),wall_) for x in (76,270)]; crisp(planter,ow); crisp(bench,ow); downspout(36); 
     crisp(porch_roof,wall_,4,8,.34); post(76,24); front(rm(76+24-7,F1+30,76+24+8,up(-2)+9))
     evergreen(0); front(evergreen(0))
     # near halves of the walls, and the sawn edges

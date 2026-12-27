@@ -16,7 +16,7 @@ It ends with PASSED or FAILED. `FAIL` means fix it. `LOOK` means it works, but s
 | 1. The level file | Every floor, wall, knock-off, start and return point makes sense, every platform is a real thing with a use, every obstacle has its own reason to be there, things that need room around them have it, and whatever the cat knocks really falls off |
 | 2. Hidden edges and walls | The cat cannot stand on a hidden floor, get inside a wall or fall out of the level |
 | 3. Getting everywhere | Every floor, rope and knock-off can be reached, and the box can be reached from everywhere |
-| 4. Ways through | Every window, skylight and hole works in both directions, and shortcuts stay closed |
+| 4. Ways through | Every window, skylight and hole works in both directions, shortcuts stay closed, and the cat can't come up through furniture from below (in levels whose rules have a `behind` list) |
 | 5. The main route | The saved run still wins, and no jump on it needs perfect timing |
 | 6. Empty stretches | Finds long floors with nothing to do, and falls that take long to undo |
 | 7. The picture | Once a level is drawn, the picture fits the level, something is drawn under every floor, no shelf is bare, and every slanted edge leans the same way |

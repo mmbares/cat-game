@@ -19,7 +19,7 @@ module.exports = {
   ],
   /* ways through that must always work: from a spot, to a floor (its height, and the part of it) */
   ways: [
-    ['doorway, hall to kitchen', [1876, up(0)], [up(0), 1660, 1780]], ['doorway, kitchen to hall', [1760, up(0)], [up(0), 1860, 1910]],
+    ['doorway, hall to kitchen', [1876, up(0)], [up(0), 1660, 1780]], ['doorway, kitchen to hall', [1735, up(0)], [up(0), 1860, 1910]],
     ['doorway, kitchen to dining room', [1500, up(0)], [up(0), 1340, 1410]], ['doorway, dining room to kitchen', [1400, up(0)], [up(0), 1490, 1560]],
     ['over the dining room gate', [991, up(108)], [up(0), 780, 850]],
     ['living room window, going out', [412, up(126)], [up(-2), 80, 280]], ['living room window, going in', [150, up(-2)], [up(0), 345, 380]],
@@ -30,6 +30,8 @@ module.exports = {
   easy: [
     ['out of the window from the curtain', 0, -1, s => s.x < 300, .7], ['from the blanket ladder to the ivy', 2, 1, s => s.climb === 3, .3], ['from the ivy to the wardrobe', 3, 1, s => s.on >= 0 && s.y === up(U + 132), .7]
   ],
+  /* The cat can't come up through anything from below. These are the exceptions: they are behind the cat, which goes up in front of them */
+  behind: ['sofa back', 'back of the porch bench'],
   /* shortcuts that must stay closed: from a spot, to a floor, while staying inside a box (x0, y0, x1, y1) */
   never: [
     ['over the dining room gate without the china cabinet', [1277, up(50)], [up(0), 780, 905], [780, up(106), 1420, up(-10)]],

@@ -21,7 +21,7 @@ const LEVEL = {
   plats: [
     P(-150, 290, -20, 'side yard grass', 'floor'), P(OUT + 28, GATE + 8, 0, 'ground floor', 'floor'), P(OUT + 28, MID + 20, U, 'bedroom and kid’s room floor', 'floor'),
     // kitchen
-    P(1746, 1772, 30, 'kitchen stool', 'legs'), P(1650, 1722, 50, 'kitchen table', 'legs'), P(1504, 1610, 66, 'kitchen counter', 'counter', 'a sink'), P(1516, 1596, 116, 'spice shelf', 'shelf', 'jars of spices'),
+    P(1746, 1772, 30, 'kitchen stool', 'legs'), P(1650, 1722, 50, 'kitchen table', 'legs'), P(1504, 1610, 66, 'kitchen counter', 'counter', 'a sink'), P(1512, 1580, 116, 'spice shelf', 'shelf', 'jars of spices'),
     // dining room
     P(1368, 1394, 34, 'dining chair', 'chairR'), P(1208, 1346, 50, 'dining table', 'legs'), P(1160, 1186, 34, 'dining chair', 'chairL'), P(1064, 1130, 72, 'sideboard', 'doors'), P(960, 1022, 108, 'china cabinet', 'china', 'plates'), P(GATE2, GATE2 + 8, 78, 'top of the dining room gate'),
     // living room
@@ -30,7 +30,7 @@ const LEVEL = {
     // porch
     P(66, OUT, -2, 'porch deck', 'deck'), P(178, 262, 34, 'porch bench', 'gbench'), P(166, 250, 64, 'back of the porch bench'), P(100, 134, 16, 'planter', 'planter'), P(40, OUT, U, 'porch roof', 'proof'),
     // bedroom
-    P(OUT - 14, OUT + 58, U + SILL, 'bedroom window sill'), P(356, 406, U + 42, 'low chest of drawers', 'drawers'), P(424, 434, U + 58, 'footboard', 'footboard'), P(434, 536, U + 45, 'bed', 'bed'), P(536, 546, U + 88, 'headboard', 'headboard'),
+    P(OUT, OUT + 48, U + SILL, 'bedroom window sill'), P(356, 396, U + 42, 'low chest of drawers', 'drawers'), P(424, 434, U + 58, 'footboard', 'footboard'), P(434, 536, U + 45, 'bed', 'bed'), P(536, 546, U + 88, 'headboard', 'headboard'),
     P(646, 682, U + 94, 'planter on the wall', 'wallbox', 'ivy'), P(720, 808, U + 132, 'top of the wardrobe', 'wardrobe'), P(DINE - 14, DINE + 62, U + OVER, 'open window above the bedroom door'),
     // kid's room
     P(952, 998, U + 34, 'toy chest', 'doors'), P(1048, 1178, U + 112, 'top bunk', 'bunk'), P(1208, 1268, U + 138, 'picture book shelf', 'shelf', 'picture books'), P(1302, 1390, U + 132, 'top of the closet', 'doors')
@@ -43,9 +43,17 @@ const LEVEL = {
     W(-150, 540, -102, -20, 'row of tall evergreens', 'keeps the two gardens apart'), W(50, U, OUT, U - 14, 'porch roof'),
     W(DINE, TOP, DINE + 48, U + OVERTOP - EARS, 'wall between the bedroom and the kid’s room'), W(DINE, U + OVER, DINE + 48, U, 'wall between the bedroom and the kid’s room'), W(MID, TOP, MID + 48, U, 'wall between the kid’s room and the upstairs hall'), W(OUT + 48, U, MID + 48, U - 20 - EARS, 'upstairs floor'),
     W(MID + 48, TOP, END, U - 20 - EARS, 'upstairs hall', 'closed off: its doors are shut and there is a gate on the stairs'), W(GATE, U - 20, END, 78, 'staircase', 'the way up to the bedrooms, behind the gate'), W(GATE + 8, 78, END, 0, 'staircase', 'the way up to the bedrooms, behind the gate'),
-    // the sofa and the bed are solid, so the cat hops over them. near.png has their near halves, with the arms and the end boards, which go over the cat
-    ...[[672, 50, 686, 0, 'sofa arm', 'the family sits here'], [686, 35, 762, 0, 'sofa seat', 'the family sits here'], [762, 50, 776, 0, 'sofa arm', 'the family sits here'],
+    /* Nothing lets the cat up through it. near.png has whatever is nearer than the cat, so near.js leaves these alone (look: 'none').
+       Low things are solid down to the floor and the cat hops over them. It can walk under the two tables and the shelves. The picture of the cat is about 18 taller
+       than the cat is for the movement, so the undersides are that much lower than they look, or its ears would come out of the top. */
+    ...[[1650, 50, 1722, 26, 'kitchen table', 'the family eats breakfast here'], [1208, 50, 1346, 26, 'dining table', 'the family eats here'],
+      [1512, 116, 1580, 92, 'spice shelf', 'keeps the spices close to the stove'], [1208, U + 138, 1268, U + 114, 'picture book shelf', 'keeps the books off the floor'], [646, U + 94, 682, U + 62, 'planter on the wall', 'the ivy grows in it'],
+      [1746, 30, 1772, 0, 'kitchen stool', 'a seat at the kitchen table'], [1368, 34, 1394, 0, 'dining chair', 'a seat at the dining table'], [1160, 34, 1186, 0, 'dining chair', 'a seat at the dining table'],
+      [812, 42, 846, 0, 'end table', 'a place for a cup beside the sofa'], [454, 42, 488, 0, 'side table', 'the metronome for the piano is kept on it'], [178, 34, 262, -2, 'porch bench', 'a place to sit outside'], [100, 16, 134, -2, 'planter', 'flowers grow in it'],
+      [356, U + 42, 396, U, 'low chest of drawers', 'clothes are kept in it'], [952, U + 34, 998, U, 'toy chest', 'the toys are in it'],
+      [672, 50, 686, 0, 'sofa arm', 'the family sits here'], [686, 35, 762, 0, 'sofa seat', 'the family sits here'], [762, 50, 776, 0, 'sofa arm', 'the family sits here'],
       [424, U + 58, 434, U, 'footboard', 'somebody sleeps here'], [434, U + 45, 536, U, 'bed', 'somebody sleeps here'], [536, U + 88, 546, U, 'headboard', 'somebody sleeps here']].map(([x0, h1, x1, h0, use, why]) => ({ ...W(x0, h1, x1, h0, use, why, 15, 15), look: 'none' })),
+    { ...W(66, -2, OUT, -20, 'porch deck', 'the floor of the porch', 1, 0), look: 'none' },
     /* open below: three doorways */
     W(DINE, U - 20, DINE + 48, 160, 'wall between the living room and the dining room'), W(MID, U - 20, MID + 48, 160, 'wall between the dining room and the kitchen'), W(HALL, U - 20, HALL + 48, 160, 'wall between the kitchen and the hall'),
     W(GATE, 78, GATE + 8, 0, 'stair gate', 'a toddler lives here', 1, 4), W(GATE2, 78, GATE2 + 8, 0, 'dining room gate', 'keeps the toddler away from the good plates', 1, 4)
@@ -58,10 +66,10 @@ const LEVEL = {
     { x: 1076, y0: up(U + 112), y1: up(U + 2), top: up(U + 112) }
   ],
   knocks: [
-    { kind: 'clock', x: 1686, h: 50, in: 1 }, { kind: 'mug', x: 1526, h: 66, in: 1 }, { kind: 'pot', x: 1578, h: 116, in: 1 },
+    { kind: 'clock', x: 1686, h: 50, in: 1 }, { kind: 'mug', x: 1526, h: 66, in: 1 }, { kind: 'pot', x: 1566, h: 116, in: 1 },
     { kind: 'pot', x: 1278, h: 50, in: 2 }, { kind: 'photo', x: 1097, h: 72, in: 2 },
     { kind: 'globe', x: 829, h: 42, in: 3 }, { kind: 'metronome', x: 471, h: 42, in: 3 }, { kind: 'vase', x: 412, h: 126, in: 3 },
-    { kind: 'pot', x: 240, h: 34, in: 4 }, { kind: 'piggy', x: 384, h: U + 42, in: 5 },
+    { kind: 'pot', x: 240, h: 34, in: 4 }, { kind: 'piggy', x: 378, h: U + 42, in: 5 },
     { kind: 'clock', x: 975, h: U + 34, in: 6 }, { kind: 'globe', x: 1250, h: U + 138, in: 6 }
   ].map(({ h, ...k }) => ({ ...k, y: up(h) })),
   places: ['Hall', 'Kitchen', 'Dining room', 'Living room', 'Porch', 'Bedroom', 'Kid’s room'],

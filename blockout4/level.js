@@ -65,7 +65,7 @@ const LEVEL = {
   goal: [1055, up(TWO + 156), 1105, up(TWO + 130)], keep: { spot: 6, x: 1000, y: up(TWO + 94) },
   /* ---- only for the plain-shapes picture ---- */
   /* the side of the house: how far it runs back (across; up is a third of that), and windows on it as [from, to, bottom, top], from and to being how far back */
-  side: { deep: 230, windows: [[62, 100, 289, 355], [128, 166, 289, 355], [188, 226, 289, 355], [62, 100, 498, 564], [128, 166, 498, 564], [188, 226, 498, 564]], lit: [0, 3] },
+  side: { deep: 230, windows: [[62, 98, 289, 355], [122, 158, 289, 355], [182, 218, 289, 355], [62, 98, 498, 564], [122, 158, 498, 564], [182, 218, 498, 564]], lit: [0, 3] },
   /* short names. A fourth value of 1 means the name is drawn with an outline, for dark or busy places */
   tags: [['cat bed', 206, 32, 1], ['work table', 398, 84, 1], ['carton', 494, 18], ['cat door', 572, 34, 1], ['furnace', 700, 78], ['crate', 818, 12], ['sink', 896, 50], ['water heater', 984, 84], ['gap by the pipes', 1000, 170, 1], ['stairs', 288, 160, 1], ['stairs', 288, ONE + 160, 1], ['stairs', 288, TWO + 160, 1],
     ['bathtub', 932, ONE + 28], ['toilet', 772, ONE + 90, 1], ['vanity', 726, ONE + 40], ['wall vent', 700, ONE + 146, 1], ['bookcase', 528, ONE + 122, 1], ['desk', 446, ONE + 48, 1], ['chair', 366, ONE + 18, 1], ['footstool', 218, ONE + 16], ['flower box', 72, 316, 1], ['drainpipe', 70, 440, 1], ['playhouse', -70, GROUND + 26], ['mud kitchen', -160, GROUND + 80, 1],

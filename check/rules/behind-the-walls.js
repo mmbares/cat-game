@@ -31,7 +31,7 @@ module.exports = {
     ['sewing room floor straight up to the box', [850, up(TWO)], [up(TWO + 130), 1046, 1118], [800, up(618), 904, up(TWO - 2)]]
   ],
   jumps: { tightest: 4 }, empty: 540, detour: 20,
-  picture: null,                   // still in plain shapes. Put the name of the picture here once it is painted
+  picture: 'house.png',
   stripes: { red: ['#d9695a', '#f8a58c'], cream: ['#fbf0d6', '#fffdf0'] },   // the cloth that bounces from level 6 on, so no bedding or tunnel here may have these stripes
   boxy: ['box', 'box0'], slopes: []
 };

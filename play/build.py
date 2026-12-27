@@ -6,7 +6,7 @@ FONTS='<style>'+''.join(f"@font-face{{font-family:'{n}';font-weight:{w};font-dis
 # folder, number, name, what to say, picture, where the thumbnail is cut from (level x, y), cat pose and where it stands
 LEVELS=[('level1','Level 1','Breakfast time','Get to the box on top of the china cupboard.','home.png',(226,246),'sit0',(317,376)),
         ('level2','Level 2','Out the window','Through the yard and into the greenhouse.','yard.png',(1990,286),'sit0',(2136,402)),
-        ('level4','Level 4','Behind the walls','Up a tall house, through its vents and low gaps.','house.png',(800,164),'sit0',(920,304)),
+        ('level4','Level 4','Behind the walls','Up a tall house, through its vents and low gaps.','house.png',(880,164),'sit0',(1000,304)),
         ('page','Level 6, a preview','Over the rooftops','Two houses, an alley and the roofs. Much harder. Levels 3 and 5 are not built yet.','town.png',(700,640),'sit0',(885,700)),
         ('testroom','Test room','Three new moves','Knock it into place, squeeze, wall kick. Plain shapes, to try how they feel.','flat.png',(280,316),'bat',(552,400))]
 # the cats on the front page: name, what to say, and how many different things to knock off, over all the levels, before the cat joins. art/catsheet.py draws them

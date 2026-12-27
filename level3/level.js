@@ -25,7 +25,7 @@ const LEVEL = {
     // dining room
     P(1368, 1394, 34, 'dining chair', 'chairR'), P(1208, 1346, 50, 'dining table', 'legs'), P(1160, 1186, 34, 'dining chair', 'chairL'), P(1064, 1130, 72, 'sideboard', 'doors'), P(960, 1022, 108, 'china cabinet', 'china', 'plates'), P(GATE2, GATE2 + 8, 78, 'top of the dining room gate'),
     // living room
-    P(804, 838, 42, 'end table', 'legs'), P(686, 762, 35, 'sofa seat'), P(672, 686, 50, 'sofa arm'), P(762, 776, 50, 'sofa arm'), P(678, 770, 75, 'sofa back', 'sofa'),
+    P(812, 846, 42, 'end table', 'legs'), P(686, 762, 35, 'sofa seat'), P(672, 686, 50, 'sofa arm'), P(762, 776, 50, 'sofa arm'), P(678, 770, 75, 'sofa back', 'sofa'),
     P(454, 488, 42, 'side table', 'legs'), P(384, 440, 126, 'bookcase', 'bookcase', 'books'), P(OUT - 14, OUT + 58, RAIL + 2, 'open top half of the living room window'),
     // porch
     P(66, OUT, -2, 'porch deck', 'deck'), P(178, 262, 34, 'porch bench', 'gbench'), P(166, 250, 64, 'back of the porch bench'), P(100, 134, 16, 'planter', 'planter'), P(40, OUT, U, 'porch roof', 'proof'),
@@ -43,6 +43,9 @@ const LEVEL = {
     W(-150, 540, -102, -20, 'row of tall evergreens', 'keeps the two gardens apart'), W(50, U, OUT, U - 14, 'porch roof'),
     W(DINE, TOP, DINE + 48, U + OVERTOP - EARS, 'wall between the bedroom and the kid’s room'), W(DINE, U + OVER, DINE + 48, U, 'wall between the bedroom and the kid’s room'), W(MID, TOP, MID + 48, U, 'wall between the kid’s room and the upstairs hall'), W(OUT + 48, U, MID + 48, U - 20 - EARS, 'upstairs floor'),
     W(MID + 48, TOP, END, U - 20 - EARS, 'upstairs hall', 'closed off: its doors are shut and there is a gate on the stairs'), W(GATE, U - 20, END, 78, 'staircase', 'the way up to the bedrooms, behind the gate'), W(GATE + 8, 78, END, 0, 'staircase', 'the way up to the bedrooms, behind the gate'),
+    // the sofa and the bed are solid, so the cat hops over them. near.png has their near halves, with the arms and the end boards, which go over the cat
+    ...[[672, 50, 686, 0, 'sofa arm', 'the family sits here'], [686, 35, 762, 0, 'sofa seat', 'the family sits here'], [762, 50, 776, 0, 'sofa arm', 'the family sits here'],
+      [424, U + 58, 434, U, 'footboard', 'somebody sleeps here'], [434, U + 45, 536, U, 'bed', 'somebody sleeps here'], [536, U + 88, 546, U, 'headboard', 'somebody sleeps here']].map(([x0, h1, x1, h0, use, why]) => ({ ...W(x0, h1, x1, h0, use, why, 15, 15), look: 'none' })),
     /* open below: three doorways */
     W(DINE, U - 20, DINE + 48, 160, 'wall between the living room and the dining room'), W(MID, U - 20, MID + 48, 160, 'wall between the dining room and the kitchen'), W(HALL, U - 20, HALL + 48, 160, 'wall between the kitchen and the hall'),
     W(GATE, 78, GATE + 8, 0, 'stair gate', 'a toddler lives here', 1, 4), W(GATE2, 78, GATE2 + 8, 0, 'dining room gate', 'keeps the toddler away from the good plates', 1, 4)
@@ -57,7 +60,7 @@ const LEVEL = {
   knocks: [
     { kind: 'clock', x: 1686, h: 50, in: 1 }, { kind: 'mug', x: 1526, h: 66, in: 1 }, { kind: 'pot', x: 1578, h: 116, in: 1 },
     { kind: 'pot', x: 1278, h: 50, in: 2 }, { kind: 'photo', x: 1097, h: 72, in: 2 },
-    { kind: 'globe', x: 821, h: 42, in: 3 }, { kind: 'metronome', x: 471, h: 42, in: 3 }, { kind: 'vase', x: 412, h: 126, in: 3 },
+    { kind: 'globe', x: 829, h: 42, in: 3 }, { kind: 'metronome', x: 471, h: 42, in: 3 }, { kind: 'vase', x: 412, h: 126, in: 3 },
     { kind: 'pot', x: 240, h: 34, in: 4 }, { kind: 'piggy', x: 384, h: U + 42, in: 5 },
     { kind: 'clock', x: 975, h: U + 34, in: 6 }, { kind: 'globe', x: 1250, h: U + 138, in: 6 }
   ].map(({ h, ...k }) => ({ ...k, y: up(h) })),

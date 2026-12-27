@@ -18,6 +18,9 @@ FRONT=np.zeros((H,W),bool)
 def front(m): FRONT[m]=True
 NM=np.zeros((H,W),bool)
 def nearer(m): NM[m]=True
+def near_half(b,x0,d=30):
+    """The half of a box from bx() that is nearer than the cat, for something the cat sits in or on."""
+    F,T,E,V,dep=b; m=F|(T&(dep<=half(d)[1]))|(E&(X>=x0)); nearer(m|(ring(F|T|E)&grow(m)))
 def layer(fn,mask):
     keep=im.copy(); fn(); out=im.copy(); im[:]=keep; im[mask]=out[mask]
 def poly(*p): return pm(list(p))
@@ -342,7 +345,7 @@ def sofa(fl):
         def g(x,z,h): u,v=(x-cx)/12.,(h-ch)/11.5; p=1+.17*(np.abs(u)**2+np.abs(v)**2-1.5); u,v=u/p,v/p; t=np.sqrt(np.clip((1-u*u)*(1-v*v),0,None)); return np.where((np.abs(u)<1)&(np.abs(v)<1)&(np.abs(x-cx)<15)&(np.abs(h-ch)<15),np.abs(z-(15.5+(h-ch)*.10))-1.2-5*t,9.)
         return g
     parts=[('back',back),('c1',c1),('c2',c2),('pil',cushion(715,46)),('s1',Z.box(q0+.4,mid-.2,.6,7.2,19,35,3)),('s2',Z.box(mid+.2,q1-.4,.6,7.2,19,35,3)),('base',Z.box(q0-1,q1+1,1.,9.6,6,19.5,1.)),('pL',Z.box(AL-7,AL+7,.2,dp,6,42,1.5)),('pR',Z.box(AR-7,AR+7,.2,dp,6,42,1.5)),('aL',Z.roll(AL,42,8,0,dp)),('aR',Z.roll(AR,42,8,0,dp))]+[('ft%d%d'%(i,k),Z.box(x-2.6,x+2.6,d,d+1.1,.2,7,1.)) for i,x in enumerate((AL,AR)) for k,d in enumerate((.5,dp-1.6)) if (i,k)!=(1,1)]
-    v=Z.look(parts,y0,AL-12,AR+14,74,dp); p=v['part']; x,h,d=v['x'],v['h'],v['d']; nx,nz,nh=v['n']; fr_=nz<-.75; on_floor(676,776,fl,30); f(ring(v['all']),K); t=Z.tone(v,5.2,3.05,1.05,1.7); Z.paint(v['all'],t,pal); Z.seams(v,cd)
+    v=Z.look(parts,y0,AL-12,AR+14,74,dp); p=v['part']; x,h,d=v['x'],v['h'],v['d']; q=v['all']&(d<dp/2)&~(p['back']|p['c1']|p['c2']|p['pil']); nearer(q|(ring(v['all'])&grow(q))); nx,nz,nh=v['n']; fr_=nz<-.75; on_floor(676,776,fl,30); f(ring(v['all']),K); t=Z.tone(v,5.2,3.05,1.05,1.7); Z.paint(v['all'],t,pal); Z.seams(v,cd)
     for n in ('s1','s2'): f(p[n]&(nh>.55)&(nh<.86)&(nz<0),pal[5])
     for bx_ in ((q0+mid)/2,(q1+mid)/2):
         for n in ('c1','c2'): f(p[n]&fr_&(np.hypot(x-bx_,h-49)<1.8),cd)
@@ -383,14 +386,14 @@ def wallbox():
     x0,x1,y=646,682,up(U_+94); a,b=half(18); F,T,E,V,d=bx(x0,y,x1,y+15,('#c4694c','#e2a07e','#8f4a3a','#f3b89a','#7d3f34'),18); f(T&(d>1)&(d<5)&(X>x0+a+3-3*d)&(X<x1+a-3-3*d),'#5b4032'); R(x0+a,y+b+4,x1+a,y+b+5,'#8f4a3a')
     for q,c in ((x0+a+5,1),(x0+a+16,2),(x0+a+27,3)): m=poly((q-4,y+b),(q+4,y+b),(q+1,y+b+5+c%2*3)); f(ring(m)&(Y>y+b),'#17353a'); f(m,'#6fa355')
 def bed(fl):
-    x0,x1,y=434,536,fl-45; a,b=half(30); on_floor(424,546,fl); C=PINE; F=bx(536,fl-88,546,fl,C)[0]
-    bx(x0,y+24,x1,fl-9,C); Q_=('#4f9a92','#74bdb0','#33706c','#b5e3d4','#2a5f5d'); F,T,E,V,d=bx(x0,y,x1,y+26,Q_); u=X+3*d
+    x0,x1,y=434,536,fl-45; a,b=half(30); on_floor(424,546,fl); C=PINE; near_half(bx(536,fl-88,546,fl,C),536)
+    bx(x0,y+24,x1,fl-9,C); Q_=('#4f9a92','#74bdb0','#33706c','#b5e3d4','#2a5f5d'); B=F,T,E,V,d=bx(x0,y,x1,y+26,Q_); near_half(B,x0); nearer(rm(x0+a,y+26,x1+a,fl-9+b+1)); u=X+3*d
     # a quilt of plain squares, laid the way the bed runs
     k=np.floor((u-x0-a)/13.).astype(int); c4=('#74bdb0','#f0dfba','#8fb8d0','#e8c678'); j=np.floor((d-1)/5.).astype(int); end=x1+a-36
     for i,c in enumerate(c4): f(T&((k+2*j)%4==i),c); f(F&((k_f:=np.floor((X-x0-a)/13.).astype(int))%4==(i+2)%4)&(Y<y+b+13),hx(c)*.92); f(F&((k_f+1)%4==i)&(Y>=y+b+13),hx(c)*.86)
     f(T&(np.mod(u-x0-a,13)<1),'#3f7f78'); f(T&(d==6),'#3f7f78'); f(F&(np.mod(X-x0-a,13)==0),'#3f7f78'); f(F&(Y==y+b+13),'#3f7f78'); f(F&(Y>=y+b+23),'#3f7f78'); f(T&(d==1),'#fffaf0')
     q=T&(u>=end-12); f(q,'#fffaf0'); f(F&(X>=end-12),'#ece4d0'); f(F&(X==end-12)|(T&(np.abs(u-end+12)<1.5)),'#a9a290'); q=T&(u>=end+3)&(u<x1+a-3)&(d>1)&(d<9); f(ring(q)&T,K); f(q,'#ffffff'); f(q&(d>6),'#dfe4ea')
-    bx(424,fl-58,434,fl,C)
+    near_half(bx(424,fl-58,434,fl,C),424)
 def dresser(fl):
     x0,x1,y=356,406,fl-42; on_floor(x0,x1,fl,24); a,b=half(24); bx(x0+1,y+4,x1-1,fl,WHITE,24)
     for q in (0,17): panel(x0+5,y+8+q,x1-5,y+23+q,('#ecebe0','#ffffff','#a5aaa4'),24); [knob(k,y+15+q+b,1.8) for k in (x0+a+15,x1+a-15)]
@@ -492,14 +495,14 @@ def main():
     # living room
     r=room(OUT+30,DINE,0,CEIL,paper_living,lambda M:boards(M,F0),sc_living,'#b9a883','#8a6750',lambda M:rug(706,F0,128,((1,'#ead9b4'),(.94,'#8f4f42'),(.78,'#f0dfba'),(.72,'#c98a35'),(.44,'#f0dfba'),(.38,'#2f7f80')),M),doorhole(DINE,F0)); archway(DINE,F0,r)
     S.mix(poly((338,up(156)),(338,up(104)),(430,fl+8),(560,fl+8))&r,'#fff0b8',.16)
-    crisp(lambda:side_table(804,838,fl-42,fl,3),r); set_back(lambda:sofa(fl),r); crisp(lambda:side_table(454,488,fl-42,fl,4),r); set_back(lambda:bookcase(fl),r,24); crisp(curtain,r,4,2)
+    crisp(lambda:side_table(812,846,fl-42,fl,3),r); crisp(lambda:sofa(fl),r); crisp(lambda:side_table(454,488,fl-42,fl,4),r); set_back(lambda:bookcase(fl),r,24); crisp(curtain,r,4,2)
     # kid's room
     fl=F1; r=room(DINE-24,MID,U_,TOP,paper_kid,lambda M:boards(M,F1,9),sc_kid,'#c2b48e',wood,lambda M:rug(1262,F1,84,((1,'#fffdf0'),(.92,'#5f86c0'),(.62,'#f2dfa0'),(.54,'#5f86c0')),M)); sidedoor(MID,F1,CREAMD); overwindow(MID,False)
     set_back(lambda:kids(fl),r,28); set_back(lambda:bookshelf(fl),r,22,3,6); PR.soft(lambda:PR.books(1201,fl-142,((5,17,'blue'),(6,14,'gold'),(4,18,'green'),(7,15,'red'),(5,17,'cream'))),'#c2b48e',.92,.96,2,1,.3); PR.soft(lambda:teddy(fl),'#c2b48e',.90,.95,4,2,.4); set_back(lambda:bunk(fl),r); set_back(lambda:toychest(fl),r,28)
     # bedroom
     r=room(OUT+30,DINE,U_,TOP,paper_bed,lambda M:boards(M,F1,6),sc_bed,'#93a0b4',wood,lambda M:rug(556,F1,96,((1,'#ead9b4'),(.92,'#7f6a9a'),(.66,'#ead9b4'),(.58,'#a58fbf')),M),side(DINE,-21,30,U_+OVERTOP,U_+OVER)); sidedoor(DINE,F1,CREAMD); overwindow(DINE,True)
     S.mix(poly((338,up(U_+100)),(338,up(U_+50)),(356,fl+8),(470,fl+8))&r,'#fff0b8',.16)
-    set_back(lambda:bedroom(fl),r); crisp(ladder,r,4,3); crisp(ivy,r,3,3); set_back(wallbox,r,18,4,5); set_back(lambda:bed(fl),r); set_back(lambda:dresser(fl),r,24)
+    set_back(lambda:bedroom(fl),r); crisp(ladder,r,4,3); crisp(ivy,r,3,3); set_back(wallbox,r,18,4,5); crisp(lambda:bed(fl),r); set_back(lambda:dresser(fl),r,24)
     roof()
     # the porch, back to front
     ow=rm(-LX,0,OUT+30,G+10); wall_=(X>=OUT-DEEP-30)&(X<OUT+30)&(Y<G-40); under_porch(); crisp(deck,ow&(Y>G-70),5,3); [crisp(lambda x=x:post(x,-22),wall_) for x in (76,270)]; set_back(planter,ow,24); crisp(bench,ow); downspout(36); 

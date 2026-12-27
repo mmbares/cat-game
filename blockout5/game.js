@@ -56,18 +56,22 @@ function events(e) {
   if (e & EV.won) { wonT = 1; [523, 659, 784, 1047].forEach((f, i) => beep(f, f, .16, 'triangle', .07, i * .1)); ringOf(L.goal[0] + 24, L.goal[1], '#ffe6a3'); if (mode === 'play') { mode = 'won'; finish(); } }
 }
 /* ---------- knock-offs ---------- */
-const CRUMBS = { jar: ['#cfe8ea', '#d9a066', '#fffdf0'], mug: ['#4f82a8', '#8fbdd4', '#fbf0d6'], vase: ['#54bdb0', '#a9e6d8', '#f6a8b6'], globe: ['#a9d6de', '#fffdf0', '#d9695a'], teapot: ['#f0bc4e', '#ffdc86', '#fbf0d6'], pot: ['#c4694c', '#5e9350', '#7a4f35'] };
-/* these do not break. They drop, bounce a little and stay where they land (the toy glider sails down slowly): [how bouncy, how far it ends up turned] */
-const WHOLE = { soap: [.25, 1.57], can: [.3, 1.2], ball: [.68, 6], plane: [.12, .3] }; let lies = [];
+/* nothing here breaks. Things drop, bounce a little and stay where they land: [how bouncy, how far they end up turned] */
+const WHOLE = { tape: [.3, 1.57], paint: [.12, 1.57], bucket: [.15, 1.57], drill: [.15, 1.57], hat: [.4, 3.14], roller: [.2, 6.28], level: [.2, 6.28], paint2: [.12, 1.57] };
+/* and these spill what is in them */
+const SPILL = { paint: ['#2fb3a4', '#8ff0dc', '#1c7d76'], bucket: ['#efe6d6', '#fffdf0', '#cfc3ae'], paint2: ['#ef6f8f', '#ffb7c6', '#b8476a'] }; let lies = [];
 function knock(i) { const t = L.knocks[i], here = q => live(q, s), g = tumble({ ...L, plats: L.plats.filter(here), walls: L.walls.filter(here) }, t, Math.sign(t.x - s.x) || s.face); drops.push({ k: t.kind, x: t.x, y: t.y + (t.hung ? SPR[t.kind][3] - 6 : 0), top: t.y + (t.hung ? SPR[t.kind][3] - 6 : 0), d: g.d, edge: g.edge, to: g.to, floor: g.floor, vy: -70, r: 0, t: 0 }); if (s.on >= 0) batT = 14; beep(520, 340, .07, 'square', .03); show(true); }
 function fallen() {
   for (const q of drops) {
     /* first it slides to the edge, rattling, and then it tips over and falls. q.r is how far it has turned */
     q.t++; const over = q.d * (q.x - q.edge) >= 0, left = Math.abs(q.to - q.x); q.x = left < .8 ? q.to : q.x + Math.sign(q.to - q.x) * Math.max(.8, Math.min(3.4, left * .16)); q.vy = Math.min(q.k === 'plane' ? 110 : 420, q.vy + 15); q.y += q.vy / 60;
     if (!over) { if (q.y >= q.top) { q.y = q.top; q.vy = 0; } q.r = q.d * Math.abs(Math.sin(q.t * .5)) * .13; if (q.t % 7 === 1) beep(240, 200, .03, 'square', .015); continue; }
-    const [up, turn] = WHOLE[q.k] || [0, 0]; if (turn) { const to = turn < 3 ? turn * q.d : q.d * turn, f = Math.min(1, Math.max(0, (q.y - q.top) / Math.max(20, q.floor - q.top - 14))); q.r = up && q.hit ? to : to * f; } else q.r += q.d * .07;
-    if (q.y >= q.floor && WHOLE[q.k]) { q.y = q.floor; q.hit = 1; if (up && q.vy > 90) { q.vy *= -up; beep(420, 260, .06, 'triangle', .05); } else { q.done = 1; lies.push({ k: q.k, x: q.x, y: q.floor, r: q.r }); beep(200, 120, .06, 'sine', .06); } }
-    else if (q.y >= q.floor) { q.done = 1; const c = CRUMBS[q.k]; for (let i = 0; i < 12; i++) bits.push({ x: q.x + (Math.random() - .5) * 10, y: q.floor - 3, vx: (Math.random() - .5) * 170, vy: -40 - Math.random() * 110, t: 0, n: 20 + Math.random() * 14, c: c[i % 3], r: 4 }); for (let i = 0; i < 6; i++) mess.push([R(q.x - 13 + i * 5 + Math.random() * 3), q.floor - (i % 2), c[i % 3], 2 + i % 3]); beep(1900, 700, .05, 'square', .035); beep(2600, 1100, .09, 'triangle', .05, .04); beep(1500, 500, .08, 'square', .02, .07); } }
+    const [up, turn] = WHOLE[q.k]; { const to = turn < 3 ? turn * q.d : q.d * turn, f = Math.min(1, Math.max(0, (q.y - q.top) / Math.max(20, q.floor - q.top - 14))); q.r = up && q.hit ? to : to * f; }
+    if (q.y >= q.floor) {
+      q.y = q.floor; const c = SPILL[q.k]; if (c && !q.hit) { mess.push({ x: q.x + q.d * 12, y: q.floor, c, t: 0 }); for (let i = 0; i < 12; i++) bits.push({ x: q.x + q.d * 8 + (Math.random() - .5) * 10, y: q.floor - 3, vx: (Math.random() - .3) * q.d * 150, vy: -40 - Math.random() * 90, t: 0, n: 20 + Math.random() * 14, c: c[i % 3], r: 4 }); beep(500, 90, .16, 'sine', .05, .02); } q.hit = 1;
+      if (q.vy > 90) { q.vy *= -up; beep(420, 260, .06, 'triangle', .05); } else { q.done = 1; lies.push({ k: q.k, x: q.x, y: q.floor, r: q.r }); beep(200, 120, .06, 'sine', .06); }
+    }
+  }
   drops = drops.filter(q => !q.done);
 }
 const count = () => L.places.map((_, p) => [L.knocks.filter((k, i) => k.in === p && s.off[i]).length, L.knocks.filter(k => k.in === p).length]);
@@ -79,7 +83,7 @@ function finish() {
 }
 function show(hit) { const p = L.placeAt(s.x, s.y), c = count(); if (p !== place || hit) { place = p; $('where').textContent = (mode === 'demo' ? 'Demo: ' : '') + L.places[p]; $('here').textContent = `${c[p][0]} of ${c[p][1]}`; $('all').textContent = `${s.off.filter(Boolean).length} of ${L.knocks.length}`; } document.querySelectorAll('#parts button').forEach((b, i) => b.setAttribute('aria-pressed', mode === 'play' && begin === i)); }
 function update() {
-  T++; for (const b of bits) { b.t++; b.x += b.vx / 60; b.y += b.vy / 60; b.vy += b.soft ? 0 : 4; b.vx *= .95; } bits = bits.filter(b => b.t < b.n); if (squash[1] > 0) squash[1]--; if (batT > 0) batT--; for (const q of later) if (--q[0] === 0) q[1](); later = later.filter(q => q[0] > 0); fallen(); if (shake[1] > 0) shake[1]--;
+  T++; for (const b of bits) { b.t++; b.x += b.vx / 60; b.y += b.vy / 60; b.vy += b.soft ? 0 : 4; b.vx *= .95; } bits = bits.filter(b => b.t < b.n); if (squash[1] > 0) squash[1]--; if (batT > 0) batT--; for (const q of later) if (--q[0] === 0) q[1](); later = later.filter(q => q[0] > 0); fallen(); for (const m of mess) m.t++; if (shake[1] > 0) shake[1]--;
   if (after) { if ((fade += .075) >= 2) { const f = after; after = null; fade = 1; f(); } return; } if (fade > 0) fade = Math.max(0, fade - .075);
   if (wonT) { wonT++; if (mode === 'demo' && wonT > 170) wipe(demo); return follow(); }
   const k = mode === 'demo' ? next() : buttons(); if (mode === 'play') clock++; const x0 = s.x; step(L, s, k); scare(); key = k; stride += Math.abs(s.x - x0); still = s.on >= 0 && Math.abs(s.vx) < 20 && !k.x ? still + 1 : 0;
@@ -105,7 +109,8 @@ function draw() {
   const bx = L.goal[0] - 18, by = L.goal[3] - 56;
   { const f = calm ? .5 : .5 + Math.sin(T / 30) * .12; for (const [r, a] of [[56, .12], [42, .16], [30, .2]]) { v.fillStyle = `rgba(255,230,163,${a * f * 2})`; v.beginPath(); v.ellipse(X(bx + 42), Y(by + 36), r, r * .72, 0, 0, 7); v.fill(); } }
   { const won = wonT > 0, wob = won && wonT < 16 && !calm ? (wonT % 4 < 2 ? 1 : -1) : 0; spr(won ? wonT < 16 ? 'box' : wonT < 26 ? 'box2' : wonT % 130 > 112 ? 'box1' : 'box0' : 'box', X(bx) + wob, Y(by)); if (!won) for (const [i, [x, y]] of [[-2, 12], [86, 14], [40, -8], [4, 46]].map(q => [q[0] + bx, q[1] + by]).entries()) { const p = (T / 9 + i * 7) % 24; if (p < 5) { const n = [1, 2, 3, 2, 1][Math.floor(p)]; v.fillStyle = '#fffbe0'; v.fillRect(X(x - n), Y(y), n * 2 + 1, 1); v.fillRect(X(x), Y(y - n), 1, n * 2 + 1); } } }
-  for (const m of mess) { v.fillStyle = '#16222c'; v.fillRect(X(m[0] - 1), Y(m[1] - m[3] - 1), m[3] + 2, m[3] + 2); v.fillStyle = m[2]; v.fillRect(X(m[0]), Y(m[1] - m[3]), m[3], m[3]); }
+  /* spilled paint: a puddle that spreads out and then stays */
+  for (const m of mess) { const u = 1 - (1 - Math.min(1, m.t / 40)) ** 3; for (const [e, c] of [[1, '#16222c'], [0, m.c[0]]]) for (let y = -3 - e; y <= 3 + e; y++) { const h = R((24 * u + e) * Math.sqrt(1 - (y / (4 + e)) ** 2)); if (h > e) { v.fillStyle = c; v.fillRect(X(R(m.x)) - h, Y(m.y + y), h * 2, 1); } } v.fillStyle = m.c[1]; v.fillRect(X(R(m.x - 12 * u)), Y(m.y - 2), R(14 * u), 1); }
   for (const q of lies) thing(q.k, X(q.x), Y(q.y), q.r, true);
   /* things teeter when the cat comes near */
   L.knocks.forEach((t, i) => { if (s.off[i]) return; const near = Math.abs(t.x - s.x) < 64 && Math.abs(t.y - s.y) < 40; thing(t.kind, X(t.x), Y(t.y + (t.hung ? SPR[t.kind][3] - 6 : 0)), near && !calm ? Math.sin(T / 3.2) * .09 : 0); const p = (T + i * 53) % 210; if (p < 15) { const n = [1, 2, 2, 1, 0][Math.floor(p / 3)], a = X(t.x + 6), b = Y(t.y - 13); v.fillStyle = '#fffdf0'; v.fillRect(a - n, b, n * 2 + 1, 1); v.fillRect(a, b - n, 1, n * 2 + 1); } });

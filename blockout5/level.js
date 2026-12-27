@@ -55,9 +55,10 @@ const LEVEL = {
   gaps: [], ways: [],
   /* where the cat walks in front of the furniture: see lane in near.js */
   lanes: [[664, 760, up(0), 8], [1018, 1112, up(ONE), 8], [1064, 1150, up(TWO), 8]],
+  /* what the builders left lying around */
   knocks: [
-    { kind: 'mug', x: 250, h: 46, in: 0 }, { kind: 'pot', x: 722, h: 46, in: 0 }, { kind: 'jar', x: 1210, h: ONE, in: 1 }, { kind: 'can', x: 1060, h: ONE + 44, in: 1 }, { kind: 'mug', x: 610, h: ONE + 42, in: 1 },
-    { kind: 'teapot', x: 442, h: ONE + 44, in: 1 }, { kind: 'vase', x: 336, h: TWO + 86, in: 2 }, { kind: 'pot', x: 1100, h: TWO + 48, in: 2 }
+    { kind: 'tape', x: 252, h: 46, in: 0 }, { kind: 'paint', x: 720, h: 46, in: 0 }, { kind: 'bucket', x: 1212, h: ONE, in: 1 }, { kind: 'drill', x: 1064, h: ONE + 44, in: 1 }, { kind: 'hat', x: 612, h: ONE + 42, in: 1 },
+    { kind: 'roller', x: 440, h: ONE + 44, in: 1 }, { kind: 'level', x: 336, h: TWO + 86, in: 2 }, { kind: 'paint2', x: 1100, h: TWO + 48, in: 2 }
   ].map(({ h, ...k }) => ({ ...k, y: up(h) })),
   places: ['Ground floor', 'First floor', 'Top floor'],
   placeAt: (x, y) => { const h = FLOOR - y; return h >= TWO - 30 ? 2 : h >= ONE - 30 ? 1 : 0; },

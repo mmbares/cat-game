@@ -30,7 +30,7 @@ A new level appears in the build once it has a line in `LEVELS` in `play/build.p
 | `page` | Over the rooftops |
 | `testroom` | Test room for three new moves: knock it into place, squeeze and wall kick |
 | `blockout`, `blockout2` | Levels 1 and 2 in plain shapes. Copy `blockout2` to start a level that goes outside, or `blockout` for one that stays in one house |
-| `blockout3` | Level 3, Curtain call, in plain shapes. Copy it to start a house with two floors, stairs or curtains. Its picture has a front layer that goes over the cat |
+| `blockout3` | Level 3, Curtain call, in plain shapes. The stairs are gated off and the way up is outside. Copy it to start a house with two floors, curtains or a side that shows how deep it is. Its picture has a front layer that goes over the cat |
 | `play` | Packs every level into one file |
 | `check` | The level check and the browser test. See its [README](check/README.md) |
 | `art` | The code that draws everything. See its [README](art/README.md) |

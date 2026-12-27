@@ -20,63 +20,93 @@ const BLOCKS = (() => {
   const seedlings = (x0, x1, y) => { rect(x0, y - 3, x1, y, '#5d776f'); for (let x = x0 + 3; x < x1 - 2; x += 7) { line(x, y - 9, x, y - 4, C.leafD); rect(x - 2, y - 10, x + 3, y - 8, '#8fbb8d'); } };
   const CLOTH = '#c98f9f', FOLD = '#a96f83', HEM = '#e3b7c0', WOOD = '#94a99e';
   const LOOK = {
-    legs: (p, b) => { legs(p, b, 24, 6); if (/hall/.test(p.use)) { box(p.x1 - 26, p.y - 7, p.x1 - 8, p.y - 1, 10, '#c9d8cd'); } },
+    legs: (p, b) => legs(p, b, 24, 6),
     gbench: (p, b) => { const a = p.x0 - 14, c = p.x1 - 12; for (const x of [a + 3, c - 6]) bar(x, p.y - 28, x, p.y + 2, C.back, 3); for (const h of [30, 18]) box(p.x0 - 10, p.y - h, p.x1 - 10, p.y - h + 8, 6, C.back); legs(p, b, 24, 5); },
-    armchair: (p, b) => { box(p.x0 - 6, p.y, p.x1 + 2, b - 6, 12, C.back); box(280, up(50), 294, b, 30); box(236, up(35), 281, b, 30); box(222, up(50), 236, b, 30); },
-    bookcase: (p, b) => { soft(p.x0 + 14, p.y - 96, p.x1 - 34, p.y - 40, .08); box(p.x0, p.y, p.x1, b, 24); const m = (p.x0 + p.x1) / 2 + 12; for (const [y0, y1] of [[10, 34], [40, 66]]) for (const [a, c] of [[p.x0 + 17, m - 2], [m + 2, p.x1 + 7]]) { rect(a, p.y + y0, c, p.y + y1, '#33505a'); let x = a + 2, i = (a + y0) % 5; while (x < c - (y0 < 20 ? 8 : 16)) { const w = 4 + (i * 3) % 4, h = 15 + (i * 5) % 7; rect(x, p.y + y1 - h, x + w, p.y + y1, ['#7fa0a8', '#c9d8cd', '#b58d7b', '#8fb08c', '#dfe7dc'][i++ % 5]); x += w + 1; } } },
-    piano: (p, b) => { box(p.x0, p.y, p.x1, b, 16, '#6d8a88'); quad([[p.x0 + 44, p.y + 12], [p.x1 - 30, p.y + 12], [p.x1 - 26, p.y + 33], [p.x0 + 48, p.y + 33]], '#fffdf0'); for (const y of [17, 22, 27]) line(p.x0 + 52, p.y + y, p.x1 - 34, p.y + y, '#b9c2b4'); },
-    keys: (p, b) => { for (const x of [p.x0 + 14, p.x1 + 6]) bar(x, p.y + 12, x, b + 3, '#6d8a88', 5); box(p.x0, p.y, p.x1, p.y + 11, 30, '#6d8a88'); for (let y = -4; y <= 3; y++) rect(p.x0 + 3 + y * 3, p.y + y, p.x1 - 3 + y * 3, p.y + y + 1, '#fffdf0'); for (let i = 1; i < 15; i++) { const x = p.x0 + 3 + i * 8; line(x - 12, p.y - 4, x + 9, p.y + 3, '#9fb1a8'); if (i % 7 !== 3 && i % 7 !== 0) line(x - 12, p.y - 4, x - 3, p.y - 1, K, 3); } },
-    bench: (p, b) => legs(p, b + 4, 18, 5),
-    sill: p => box(p.x0 - 4, p.y, p.x1 + 4, p.y + 4, 14),
+    sofa: (p, b) => { box(p.x0 - 6, p.y, p.x1 + 2, b - 6, 12, C.back); box(762, up(50), 776, b, 30); box(686, up(35), 763, b, 30); line(739, up(35) + 5, 739, b - 8, C.side); box(672, up(50), 686, b, 30); },
+    counter: (p, b) => { box(p.x0, p.y + 6, p.x1, b, 30); box(p.x0 - 3, p.y, p.x1 + 3, p.y + 7, 32, C.top); const x = p.x0 + 62; quad([[x - 12, p.y - 3], [x + 14, p.y - 3], [x + 24, p.y + 2], [x - 2, p.y + 2]], '#8fa89f'); bar(x - 4, p.y - 15, x - 4, p.y - 5, '#dfe7dc', 2); bar(x - 4, p.y - 15, x + 5, p.y - 12, '#dfe7dc', 2);
+      rect(p.x0 + 19, p.y + 20, p.x0 + 55, b - 3, '#33505a'); rect(p.x0 + 23, p.y + 29, p.x0 + 51, b - 11, '#6d8a88'); rect(p.x0 + 23, p.y + 23, p.x0 + 51, p.y + 25, '#dfe7dc'); for (const q of [p.x0 + 61, p.x0 + 91]) { rect(q, p.y + 20, q + 26, b - 3, '#b9cbc1'); rect(q + 21, p.y + 36, q + 23, p.y + 43, '#5d776f'); } },
+    drawers: (p, b) => { box(p.x0, p.y, p.x1, b, 24); for (const y of [11, 27]) { rect(p.x0 + 16, p.y + y, p.x1 + 8, p.y + y + 12, '#b9cbc1'); rect((p.x0 + p.x1) / 2 + 7, p.y + y + 5, (p.x0 + p.x1) / 2 + 17, p.y + y + 7, '#5d776f'); } },
+    planter: (p, b) => { box(p.x0, p.y, p.x1, b, 24, C.brick); quad([[p.x0 - 7, p.y - 2], [p.x1 - 9, p.y - 2], [p.x1 + 7, p.y + 3], [p.x0 + 9, p.y + 3]], C.soil, false); for (const [x, h, r] of [[4, 8, 7], [17, 11, 8], [29, 7, 6]]) { ell(p.x0 + x, p.y - h, r, r - 1, C.leafD); ell(p.x0 + x - 2, p.y - h - 2, r - 3, r - 4, C.leaf, null); } },
+    deck: (p, b) => { box(p.x0, p.y, p.x1, b, 60, C.back); for (let y = -6; y < 10; y += 4) line(p.x0 + y * 3, p.y + y, p.x1 + y * 3, p.y + y, '#c9d2c4'); },
+    proof: p => { box(p.x0, p.y, p.x1, p.y + 14, 60, C.out); quad([[p.x0 - 30, p.y - 10], [p.x1 - 30, p.y - 10], [p.x1 + 30, p.y + 10], [p.x0 + 30, p.y + 10]], C.inner); for (const y of [-4, 3]) line(p.x0 + y * 3 + 1, p.y + y, p.x1 + y * 3 - 1, p.y + y, '#507a80'); },
+    bookcase: (p, b) => { box(p.x0, p.y, p.x1, b, 24); for (const [y0, y1] of [[10, 34], [40, 64], [70, 92], [98, 122]]) for (const [a, c] of [[p.x0 + 17, p.x1 + 7]]) { rect(a, p.y + y0, c, p.y + y1, '#33505a'); let x = a + 2, i = (a + y0) % 5; while (x < c - (y0 < 20 ? 8 : 16)) { const w = 4 + (i * 3) % 4, h = 15 + (i * 5) % 7; rect(x, p.y + y1 - h, x + w, p.y + y1, ['#7fa0a8', '#c9d8cd', '#b58d7b', '#8fb08c', '#dfe7dc'][i++ % 5]); x += w + 1; } } },
     cbox: p => box(p.x0, p.y, p.x1, p.y + 12, 22, WOOD),
-    frame: p => { const y1 = p.y + 40; box(p.x0, p.y, p.x1, y1, 12, WOOD); rect(p.x0 + 10, p.y + 7, p.x1 + 3, y1 - 3, '#dfe7dc'); ell((p.x0 + p.x1) / 2 + 6, p.y + 17, 4, 5, '#7f998f', null); rect(p.x0 + 14, p.y + 24, p.x1 - 1, y1 - 3, '#7f998f'); },
-    basket: (p, b) => { box(p.x0, p.y, p.x1, b, 24); for (const [dx, w, h, c] of [[-3, 16, 6, '#c9d8cd'], [11, 14, 8, '#9fc0bd'], [22, 14, 5, '#dfe7dc']]) ell(p.x0 + dx + 4, p.y - 2, w / 2, h / 2 + 1, c, '#6b8a83'); for (let y = p.y + 10; y < b - 2; y += 7) for (let x = p.x0 + 17; x < p.x1 + 6; x += 8) rect(x, y, x + 4, y + 3, C.side); },
-    nightstand: (p, b) => { box(p.x0, p.y, p.x1, b, 24); for (const y of [12, 28]) { rect(p.x0 + 16, p.y + y, p.x1 + 8, p.y + y + 12, '#b9cbc1'); rect((p.x0 + p.x1) / 2 + 9, p.y + y + 5, (p.x0 + p.x1) / 2 + 15, p.y + y + 7, '#5d776f'); } },
     headboard: (p, b) => box(p.x0, p.y, p.x1, b, 30, WOOD), footboard: (p, b) => box(p.x0, p.y, p.x1, b, 30, WOOD),
     bed: (p, b) => { box(p.x0, p.y + 24, p.x1, b - 8, 30, WOOD); box(p.x0, p.y, p.x1, p.y + 25, 30, '#9fc0bd'); quad([[p.x1 - 46, p.y - 5], [p.x1 - 18, p.y - 5], [p.x1 + 10, p.y + 4], [p.x1 - 18, p.y + 4]], '#fffdf0'); line(p.x1 - 62, p.y - 5, p.x1 - 32, p.y + 5, '#7f998f'); line(p.x1 - 32, p.y + 5, p.x1 - 32, p.y + 29, '#7f998f'); },
     shelf: p => { let x = p.x0 + 24; for (const [w, h, c] of [[5, 17, '#7fa0a8'], [6, 14, '#c9d8cd'], [4, 18, '#b58d7b'], [7, 15, '#8fb08c'], [5, 17, '#dfe7dc']]) { rect(x + 9, p.y - h - 3, x + w + 11, p.y - 2, K); rect(x + 10, p.y - h - 2, x + w + 10, p.y - 2, c); x += w + 1; } box(p.x0, p.y, p.x1, p.y + 5, 22); },
     wardrobe: (p, b) => { box(p.x0, p.y, p.x1, b, 30); const m = (p.x0 + p.x1) / 2 + 15; for (const [a, c] of [[p.x0 + 21, m - 3], [m + 3, p.x1 + 9]]) { rect(a, p.y + 14, c, b - 24, '#b9cbc1'); for (const q of [[a, p.y + 14, c, p.y + 14], [a, b - 24, c, b - 24], [a, p.y + 14, a, b - 24], [c, p.y + 14, c, b - 24]]) line(...q, '#7f998f'); } line(p.x0 + 15, b - 17, p.x1 + 15, b - 17, '#7f998f'); for (const x of [m - 9, m + 6]) rect(x, p.y + 78, x + 3, p.y + 84, '#5d776f'); },
-    step2: p => box(p.x0, p.y, p.x1, p.y + 14, 30)
   };
   /* a gate runs from the back of the stairs to the front. part 0 is its far half, 1 its near half */
   const gate = (p, b, part) => { const m = (p.x0 + p.x1) / 2, at = k => [m - 18 + k * 6, -6 + k * 2]; for (let k = part ? 3 : 0; k <= (part ? 6 : 3); k++) { const [x, d] = at(k), w = k % 6 ? 1 : 2; rect(x - w, p.y + d, x + w + 1, b + d, K); rect(x - w + 1, p.y + d, x + w, b + d, '#fffdf0'); } for (const y of [p.y, b - 7]) { const [x0, d0] = at(part ? 3 : 0), [x1, d1] = at(part ? 6 : 3); for (let k = -1; k < 5; k++) line(x0 - 1, y + d0 + k, x1 + 1, y + d1 + k, k < 0 || k > 3 ? K : '#fffdf0'); } };
   const near = (x0, y0, x1, y1) => { quad([[x0, y0 + 1], [x0 + 15, y0 + 5], [x0 + 15, y1 + 5], [x0, y1]], C.side); quad([[x0 + 15, y0 + 5], [x1 + 15, y0 + 5], [x1 + 15, y1 + 5], [x0 + 15, y1 + 5]], C.face); };
-  const curtain = (c, L) => { const box = c.top !== undefined, y0 = box ? c.y0 + 8 : up(520) - 6, y1 = c.y1 + 1, w = 15; for (let y = y0; y <= y1; y++) { const u = (y - y0) / (y1 - y0), a = Math.round(w - 3 * Math.sin(u * 3.1) + 2 * u); rect(c.x - a - 1, y, c.x + a + 1, y + 1, K); rect(c.x - a, y, c.x + a, y + 1, CLOTH); for (const k of [-.62, -.15, .34, .75]) rect(c.x + Math.round(a * k), y, c.x + Math.round(a * k) + 2, y + 1, FOLD); rect(c.x - a, y, c.x - a + 2, y + 1, HEM); } rect(c.x - w, y1 - 5, c.x + w, y1 - 3, HEM); rect(c.x - w, y1, c.x + w, y1 + 1, K); if (!box) { rect(c.x - 20, y0 - 3, c.x + 20, y0 + 1, K); rect(c.x - 19, y0 - 2, c.x + 19, y0, C.top); } };
+  const curtain = (c, L) => { const box = c.top !== undefined, y0 = box ? c.y0 + 8 : up(TOP) - 6, y1 = c.y1 + 1, w = 15; for (let y = y0; y <= y1; y++) { const u = (y - y0) / (y1 - y0), a = Math.round(w - 3 * Math.sin(u * 3.1) + 2 * u); rect(c.x - a - 1, y, c.x + a + 1, y + 1, K); rect(c.x - a, y, c.x + a, y + 1, CLOTH); for (const k of [-.62, -.15, .34, .75]) rect(c.x + Math.round(a * k), y, c.x + Math.round(a * k) + 2, y + 1, FOLD); rect(c.x - a, y, c.x - a + 2, y + 1, HEM); } rect(c.x - w, y1 - 5, c.x + w, y1 - 3, HEM); rect(c.x - w, y1, c.x + w, y1 + 1, K); if (!box) { rect(c.x - 20, y0 - 3, c.x + 20, y0 + 1, K); rect(c.x - 19, y0 - 2, c.x + 19, y0, C.top); } };
+  const pipe = (c, y0, y1) => { rect(c.x - 5, y0, c.x + 5, y1, K); rect(c.x - 4, y0, c.x + 4, y1, C.face); rect(c.x - 4, y0, c.x - 2, y1, C.top); for (let y = y0 + 22; y < y1 - 12; y += 52) { rect(c.x - 8, y, c.x + 8, y + 7, K); rect(c.x - 7, y + 1, c.x + 7, y + 6, C.side); } };
   const layer = L => { const cv = document.createElement('canvas'); cv.width = L.w - L.left; cv.height = L.h; g = cv.getContext('2d'); ox = L.left; return cv; };
+  /* how far the house goes on behind the rooms we see: 180 to the side is 60 up. There is a dining room, a study and more back there */
+  const DEEP = 180, RISE = 62, EAVE = TOP + 20;
   function paint(L) {
-    const G = up(-20), F = up(0), T = up(520), u = up(U), R1 = 1290, [oh, ol] = L.opening, flat = layer(L);
-    rect(L.left, 0, L.w, L.h, C.sky); for (const [x, y, a] of [[-240, 60, 60], [-180, 48, 40], [420, 40, 56], [1010, 52, 50]]) ell(x, y, a, 11, C.far, null);
-    rect(L.left, G - 10, L.w, G + 10, C.grass); line(L.left, G - 10, L.w, G - 10, C.leafD); for (let x = L.left + 7; x < L.w; x += 23) rect(x, G - 6 + (x * 7 + 7000) % 13, x + 5, G - 5 + (x * 7 + 7000) % 13, C.leaf);
+    const G = up(-20), F = up(0), T = up(TOP), u = up(U), FOOT = GATE + 10, TREAD = 22, STEP = 15, N = 7, TURN = FOOT + N * TREAD, LAND = 120, flat = layer(L);
+    const far = G - 10 - DEEP / 3 - 6;          // where the lawn ends, behind the house
+    rect(L.left, 0, L.w, L.h, C.sky); for (const [x, y, a] of [[-90, 70, 50], [60, 44, 40], [1560, 30, 50]]) ell(x, y, a, 11, C.far, null);
+    for (let x = L.left; x < L.w; x += 12) { rect(x, far - 44, x + 11, far + 2, C.fence); rect(x + 11, far - 44, x + 12, far + 2, C.slat); } rect(L.left, far - 46, L.w, far - 43, C.slat);
+    rect(L.left, far, L.w, G + 10, C.grass); line(L.left, far, L.w, far, C.leafD); for (let x = L.left + 7, i = 0; x < L.w; x += 9, i++) { const y = far + 5 + (i * 37) % (G - far); rect(x, y, x + 5, y + 1, C.leaf); }
     rect(L.left, G + 10, L.w, G + 24, C.soil); line(L.left, G + 10, L.w, G + 10); rect(L.left, G + 24, L.w, L.h, C.earth);
-    const trees = n => { const [x1, h] = L.trees; for (let x = x1 - 22, i = 0; x > L.left - 40 && i < n; x -= 37, i++) { const y0 = up(h) + (i % 2) * 26; for (let y = y0; y < G + 7; y++) { const q = y - y0, a = Math.round(Math.min(23, 2 + q * .2) + (q % 13) * .42 - 2); if (a < 1) continue; rect(x - a - 1, y, x + a + 1, y + 1, K); rect(x - a, y, x + a, y + 1, C.leafD); rect(x - a, y, x - Math.round(a * .35), y + 1, '#486f5a'); if (q % 13 < 2) rect(x - Math.round(a * .2), y, x + a - 2, y + 1, C.leaf); } } }; trees(99);
-    /* back walls and floors */
-    rect(-2, T - 10, 670, u - 10, '#536a80'); rect(-2, up(250) - 10, 670, F - 10, C.room); rect(718, T - 10, 1260, F - 10, '#3f6d74');
-    for (const [a, b, y] of [[-2, 670, F], [718, 1260, F], [-2, 670, u], [718, FOOT - 30, u]]) { rect(a, y - 10, a + 60, y + 10, C.floor); rect(a, y - 106, b, y - 102, 'rgba(255,255,255,.10)'); quad([[a, y - 10], [b, y - 10], [b + 60, y + 10], [a + 60, y + 10]], C.floor, false); line(a, y - 10, b, y - 10); }
-    rect(718, up(250) - 10, FOOT - 30, u - 10 + 20, C.slab);
-    rect(718, u - 10, 778, u + 10, C.floor); quad([[718, u - 10], [FOOT - 30, u - 10], [FOOT + 30, u + 10], [778, u + 10]], C.floor, false); line(718, u - 10, FOOT - 30, u - 10); line(FOOT - 30, u - 10, FOOT + 30, u + 10);
-    ell(230, F + 2, 120, 7, 'rgba(255,255,255,.14)', 'rgba(255,255,255,.2)'); ell(320, u + 1, 84, 7, 'rgba(255,255,255,.14)', 'rgba(255,255,255,.2)'); ell(796, F + 1, 42, 6, 'rgba(255,255,255,.14)', 'rgba(255,255,255,.2)');
-    { const [a, b, y0, y1] = [758, 818, up(154) - 8, F - 10]; soft(a, y0, b, y1, .1); for (const [q, r] of [[8, 60], [70, 138]]) { soft(a + 9, y0 + q, a + 27, y0 + r, .06); soft(b - 27, y0 + q, b - 9, y0 + r, .06); } rect(b - 8, y0 + 74, b - 4, y0 + 78, 'rgba(255,255,255,.5)'); }
-    for (const [a, b, h0, h1] of L.windows) { const q = [a - 18, up(h1) - 7, b - 14, up(h0) - 5]; rect(q[0] - 3, q[1] - 3, q[2] + 3, q[3] + 3, K); rect(q[0] - 2, q[1] - 2, q[2] + 2, q[3] + 2, C.frame); rect(...q, '#f3dca0'); rect((q[0] + q[2] >> 1) - 1, q[1], (q[0] + q[2] >> 1) + 1, q[3], C.frame); rect(q[0], (q[1] + q[3] >> 1) - 1, q[2], (q[1] + q[3] >> 1) + 1, C.frame); }
+    const trees = (from, n) => { for (let i = from; i < from + n; i++) { const x = -112 - i * 37, y0 = up(250) + (i % 2) * 26; if (x < L.left - 40) break; for (let y = y0; y < G + 7; y++) { const q = y - y0, a = Math.round(Math.min(23, 2 + q * .2) + (q % 13) * .42 - 2); if (a < 1) continue; rect(x - a - 1, y, x + a + 1, y + 1, K); rect(x - a, y, x + a, y + 1, C.leafD); rect(x - a, y, x - Math.round(a * .35), y + 1, '#486f5a'); if (q % 13 < 2) rect(x - Math.round(a * .2), y, x + a - 2, y + 1, C.leaf); } } }; trees(0, 9);
+    /* a piece of a wall that faces left. d0 and d1 are how far back it starts and ends: 30 is the front of the rooms, -30 their back wall, -30 - DEEP the back of the house */
+    const slab = (x, d0, d1, h1, h0, c, e = true) => { const a = Math.round(d0 / 3), b = Math.round(d1 / 3); quad([[x + d0, up(h1) + a], [x + d1, up(h1) + b], [x + d1, up(h0) + b], [x + d0, up(h0) + a]], c, e); };
+    /* the side of the house, all the way back, with the windows of the rooms behind */
+    slab(OUT, -30 - DEEP, 30, EAVE, -20, C.out); { const e = up(EAVE), m = [OUT - DEEP / 2, e - DEEP / 6 - RISE], a = [OUT - 30 - DEEP, e - 10 - DEEP / 3], b = [OUT + 30, e + 10]; quad([a, m, b, b], C.out); }
+    for (let h = 8; h < EAVE; h += 16) line(OUT - 29 - DEEP, up(h) - 10 - DEEP / 3, OUT + 29, up(h) + 10, 'rgba(255,255,255,.07)'); line(OUT - 29 - DEEP, up(-8) - 10 - DEEP / 3, OUT + 29, up(-8) + 10, '#365863');
+    const closed = (d0, d1, h1, h0) => { slab(OUT, d0 - 5, d1 + 5, h1 + 5, h0 - 5, C.frame); slab(OUT, d0, d1, h1, h0, C.pane); const m = (d0 + d1) / 2; slab(OUT, m - 1, m + 1, h1, h0, C.frame, false); slab(OUT, d0 + 1, d1 - 1, (h1 + h0) / 2 + 1, (h1 + h0) / 2 - 1, C.frame, false); };
+    for (const d of [-190, -104]) for (const h of [U + 44, 60]) closed(d, d + 46, h + 78, h); closed(-88 - 14, -88 + 14, EAVE + 34, EAVE + 2);
+    /* back walls and floors. a room goes from one wall to the next */
+    const room = (x0, x1, h1, h0, c, end = x1 - 30) => { const a = x0 + 18, b = x1 - 30, y = up(h0); rect(a, up(h1) - 10, b, y - 10, c); rect(a, y - 116, b, y - 112, 'rgba(255,255,255,.10)'); rect(a, y - 10, a + 60, y + 10, C.floor); quad([[a, y - 10], [end, y - 10], [end + 60, y + 10], [a + 60, y + 10]], C.floor, false); line(a, y - 10, end, y - 10); };
+    room(OUT, MID, TOP, U, '#536a80'); room(OUT, MID, U - 20, 0, C.room); room(MID, HALL, U - 20, 0, '#7b7f6c'); rect(HALL + 18, T - 10, END - 30, F, '#3f6d74'); rect(MID + 18, T - 10, HALL + 18, u, '#3f6d74'); rect(HALL + 18, up(U - 20) - 10, GATE - 34, u, C.slab);
+    room(HALL, END, 100, 0, '#3f6d74'); room(MID, END, TOP, U, '#3f6d74', FOOT - 30); line(FOOT - 30, u - 10, FOOT + 30, u + 10);
+    /* rugs */
+    const rug = (x, y, a) => ell(x, y, a, 7, 'rgba(255,255,255,.14)', 'rgba(255,255,255,.2)'); rug(710, F + 2, 130); rug(480, u + 1, 90); rug(1320, F + 1, 40);
+    /* doors in the back walls: the house goes on behind them */
+    const door = (x, h) => { const y0 = up(h + 150) - 9, y1 = up(h) - 10; rect(x - 5, y0 - 5, x + 61, y1, K); rect(x - 4, y0 - 4, x + 60, y1, '#93aaa0'); rect(x, y0, x + 56, y1, '#5d7f80'); for (const [q, r] of [[9, 62], [76, 136]]) for (const w of [x + 8, x + 31]) { rect(w, y0 + q, w + 17, y0 + r, '#6f9091'); rect(w, y0 + q, w + 17, y0 + q + 1, '#476667'); } rect(x + 48, y0 + 72, x + 52, y0 + 76, C.lit); };
+    door(1284, 0); door(1010, U); door(1180, U);
+    { const y = up(U + 126); for (const x of [1106, 1140]) { rect(x - 1, y - 1, x + 23, y + 29, K); rect(x, y, x + 22, y + 28, C.back); rect(x + 3, y + 3, x + 19, y + 25, '#dfe7dc'); ell(x + 11, y + 12, 4, 5, '#7f998f', null); rect(x + 5, y + 19, x + 17, y + 25, '#7f998f'); } }
+    /* a wide doorway to the room behind, seen between its two curtains. The room is duller, so it reads as further away */
+    const behind = (x0, x1, h1, h0, c, inside) => { const y0 = up(h1) - 10, y1 = up(h0) - 10; rect(x0 - 5, y0 - 5, x1 + 5, y1, K); rect(x0 - 4, y0 - 4, x1 + 4, y1, '#93aaa0'); rect(x0, y0, x1, y1, c); quad([[x0 - 28, y1 - 16], [x1, y1 - 16], [x1, y1], [x0, y1]].map(([x, y]) => [Math.max(x0, x), y]), '#5f7a76', false); line(x0, y1 - 16, x1, y1 - 16, '#2b4750'); inside(y0, y1); };
+    behind(514, 606, 160, 0, '#3b5a58', (y0, y1) => { rect(534, y0 + 14, 586, y0 + 62, '#2b4750'); rect(536, y0 + 16, 584, y0 + 60, '#7fb0b5'); rect(559, y0 + 16, 561, y0 + 60, '#2b4750');          // the window at the back of the dining room
+      rect(526, y1 - 46, 594, y1 - 41, '#2b4750'); rect(527, y1 - 45, 593, y1 - 42, '#7a958d'); for (const x of [532, 584]) rect(x, y1 - 41, x + 4, y1 - 5, '#2b4750'); for (const x of [544, 566]) { rect(x, y1 - 66, x + 13, y1 - 46, '#2b4750'); rect(x + 2, y1 - 64, x + 11, y1 - 47, '#5f7a76'); } ell(560, y1 - 49, 9, 4, '#93aaa0', '#2b4750'); });
+    behind(568, 652, U + 160, U, '#40566a', (y0, y1) => { rect(584, y1 - 48, 640, y1 - 43, '#26394a'); rect(585, y1 - 47, 639, y1 - 44, '#7a958d'); for (const x of [588, 632]) rect(x, y1 - 43, x + 4, y1 - 5, '#26394a'); rect(592, y1 - 72, 612, y1 - 54, '#26394a'); rect(594, y1 - 70, 610, y1 - 56, '#7fb0b5'); rect(601, y1 - 54, 604, y1 - 48, '#26394a');          // a desk with a screen and a lamp
+      rect(627, y1 - 66, 629, y1 - 48, '#26394a'); quad([[622, y1 - 76], [632, y1 - 76], [636, y1 - 66], [618, y1 - 66]], C.lit, false); rect(586, y0 + 16, 640, y0 + 20, '#7a958d'); let x = 588; for (const [w, h] of [[5, 14], [6, 11], [4, 15], [7, 12], [5, 14], [6, 10]]) { rect(x, y0 + 16 - h, x + w, y0 + 16, w % 2 ? '#7a958d' : '#5f7a86'); x += w + 2; } });
     /* the side of each wall that faces us, with its openings lit: light is the way on */
-    const panel = (x, y0, y1, c) => quad([[x - 30, y0 - 10], [x + 30, y0 + 10], [x + 30, y1 + 10], [x - 30, y1 - 10]], c), lit = (x, y0, y1) => quad([[x - 21, y0 - 7], [x + 30, y0 + 10], [x + 30, y1 + 10], [x - 21, y1 - 7]], C.lit);
-    panel(-20, T, G, C.out); lit(-20, up(oh), up(ol)); for (const w of L.between) { panel(w.x, up(w.h1), up(w.h0), C.inner); lit(w.x, up(w.open), up(w.h0)); } panel(R1, T, F, C.inner);
-    /* everything the cat can stand on or climb. Upstairs and downstairs never overlap, so each kind only needs right to left */
-    const base = p => p.x1 < -20 ? G : p.y < u && p.x0 < FOOT ? u : F, back = /^(sill|cbox|frame|shelf|armchair|bookcase|piano)$/, all = L.plats.filter(p => LOOK[p.look]).sort((a, b) => b.x0 - a.x0);
-    for (const p of all.filter(p => p.look === 'sill')) LOOK.sill(p); for (const c of L.climbs) curtain(c, L);
-    box(TURN, up(LAND), R1, F); for (const p of L.plats.filter(p => p.look === 'step').reverse()) box(p.x0, p.y, p.x1, F); { const x = 1130, y = up(82); quad([[x + 15, y], [x + 60, y], [x + 60, F + 1], [x + 15, F + 1]], '#b9cbc1', false); for (const q of [[x + 15, y, x + 60, y], [x + 15, y, x + 15, F + 1], [x + 60, y, x + 60, F + 1]]) line(...q, '#7f998f'); rect(x + 20, y + 40, x + 23, y + 46, '#5d776f'); }
-    for (const p of all.filter(p => back.test(p.look) && p.look !== 'sill')) LOOK[p.look](p, base(p)); for (const p of all.filter(p => !back.test(p.look))) LOOK[p.look](p, base(p));
-    for (const p of L.plats.filter(p => p.look === 'gate')) gate(p, base(p), 0); box(-36, up(ol), 40, up(ol) + 5, 18);
-    /* the roof, seen from above, and its left end */
-    quad([[-50, up(540) - 10], [10, up(540) + 10], [10, T + 10], [-50, T - 10]], '#365863');
-    quad([[-50, up(540) - 10], [R1 - 12, up(540) - 10], [R1 + 48, up(540) + 10], [10, up(540) + 10]], C.inner);
+    const lit = (x, h1, h0) => slab(x, -21, 30, h1, h0, C.lit), inner = (x, h1, h0) => slab(x, -30, 30, h1, h0, C.inner);
+    lit(OUT, U + 106, U + 34); lit(OUT, 178, 112); slab(OUT, -21, 30, 112, 60, C.pane); slab(OUT, -21, 30, 114, 110, C.frame);
+    inner(MID, TOP, 0); inner(HALL, U - 20, 0); lit(MID, 160, 0); lit(HALL, 160, 0); inner(END, TOP, 0);
+    const shut = (d0) => { slab(MID, Math.max(d0, -20), 26, U + 154, U, C.back); if (d0 < 0) slab(MID, -12, 0, U + 140, U + 82, C.side); slab(MID, Math.max(d0, 6), 18, U + 140, U + 82, C.side); slab(MID, Math.max(d0, 6), 18, U + 68, U + 14, C.side); if (d0 < 0) slab(MID, -12, 0, U + 68, U + 14, C.side); rect(MID + 20, up(U + 78) + 6, MID + 24, up(U + 78) + 10, C.lit); }; shut(-20);
+    /* everything the cat can stand on or climb */
+    const base = p => p.x1 <= OUT ? p.look === 'deck' ? G : up(-2) : p.y < u ? u : F, back = /^(cbox|shelf|sofa|bookcase|counter)$/, all = L.plats.filter(p => LOOK[p.look]).sort((a, b) => b.x0 - a.x0), draw = p => LOOK[p.look](p, base(p));
+    for (const c of L.climbs) if (c.look !== 'pipe') curtain(c, L);
+    /* the porch, from back to front */
+    const post = (x, d) => { const a = Math.round(d / 3); rect(x + d - 5, u + 14 + a, x + d + 5, up(-2) + a, K); rect(x + d - 4, u + 14 + a, x + d + 4, up(-2) + a, C.frame); rect(x + d - 4, u + 14 + a, x + d - 1, up(-2) + a, C.face); };
+    draw(all.find(p => p.look === 'deck')); post(76, -22); post(270, -22); draw(all.find(p => p.look === 'proof'));
+    for (const p of all.filter(p => back.test(p.look))) draw(p); for (const p of all.filter(p => !back.test(p.look) && !/deck|proof/.test(p.look))) draw(p);
+    pipe(L.climbs.find(c => c.look === 'pipe'), u - 2, G + 1);
+    /* the stairs behind the gate: up to a landing and back over themselves */
+    const steps = i => [FOOT + (i - 1) * TREAD, up(i * STEP), FOOT + i * TREAD, F]; box(TURN, up(LAND), END, F); for (let i = N; i; i--) box(...steps(i)); for (let i = 1; i <= N; i++) box(TURN - i * TREAD, up(LAND + i * STEP), TURN - (i - 1) * TREAD, up(LAND + i * STEP) + 14, 30);
+    const gates = [{ x0: GATE, x1: GATE + 8, y: up(78) }, { x0: GATE, x1: GATE + 8, y: up(U + 78) }]; for (const p of gates) gate(p, p.y + 78, 0);
+    /* thin sills, one wall thick */
+    for (const h of [112, U + 34]) box(OUT - 2, up(h), OUT + 20, up(h) + 3, 54, C.frame);
+    /* the roof slopes up to its ridge, halfway to the back of the house */
+    { const e = up(EAVE), a = [OUT - 8, e - DEEP / 6 - RISE], x1 = END + 48; a[0] = OUT - DEEP / 2 - 8; quad([a, [x1 - DEEP / 2 - 30, a[1]], [x1, e + 10], [OUT + 22, e + 10]], '#4a747a'); for (let k = 1; k < 7; k++) { const t = k / 7, y = Math.round(a[1] + (e + 10 - a[1]) * t); line(Math.round(a[0] + (OUT + 22 - a[0]) * t), y, Math.round(x1 - (DEEP / 2 + 30) * (1 - t)), y, '#3d636a'); }
+      for (let k = 0; k < 5; k++) line(a[0] - k, a[1] + k, OUT + 22 - k, e + 10 + k, k % 4 ? C.frame : K); }
     const front = layer(L);
     /* near halves: walls first, then the stairs, the gates and the cut edges of the floors */
-    const post = (x, y0, y1, c) => { quad([[x, y0], [x + 30, y0 + 10], [x + 30, y1 + 10], [x, y1]], c, false); line(x + 30, y0 + 10, x + 30, y1 + 10); rect(x + 30, y0 + 10, x + 48, y1 + 10, C.cut); line(x + 30, y0 + 10, x + 30, y1 + 10); line(x + 48, y0 + 10, x + 48, y1 + 10); }, edge = (x, y) => { line(x, y, x + 30, y + 10); line(x + 30, y + 10, x + 48, y + 10); };
-    trees(1);          // the tree nearest the lawn: the cat goes in among its branches
-    post(-20, T, up(oh), C.out); edge(-20, up(oh)); post(-20, up(ol) + 6, G, C.out); for (const w of L.between) { post(w.x, up(w.h1), up(w.open), C.inner); edge(w.x, up(w.open)); } post(R1, T, G, C.inner);
-    near(TURN, up(LAND), R1 - 0, F); for (const p of L.plats.filter(p => p.look === 'step').reverse()) near(p.x0, p.y, p.x1, F); g.drawImage(flat, 1145 - ox, up(82), 47, 83, 1145 - ox, up(82), 47, 83); rect(R1 + 30, up(LAND), R1 + 48, G + 10, C.cut); line(R1 + 30, up(LAND), R1 + 30, G + 10);
-    for (const p of L.plats.filter(p => p.look === 'gate')) gate(p, base(p), 1);
-    for (const [a, b, y0, y1] of [[10, R1 + 48, up(540), T], [28, FOOT + 30, u, up(U - 20)], [10, R1 + 48, F, G]]) quad([[a, y0 + 10], [b, y0 + 10], [b, y1 + 10], [a, y1 + 10]], C.slab);
+    const cut = (x, h1, h0, c) => { const y0 = up(h1), y1 = up(h0); quad([[x, y0], [x + 30, y0 + 10], [x + 30, y1 + 10], [x, y1]], c, false); line(x + 30, y0 + 10, x + 30, y1 + 10); rect(x + 30, y0 + 10, x + 48, y1 + 10, C.cut); line(x + 30, y0 + 10, x + 30, y1 + 10); line(x + 48, y0 + 10, x + 48, y1 + 10); }, edge = (x, h) => { line(x, up(h), x + 30, up(h) + 10); line(x + 30, up(h) + 10, x + 48, up(h) + 10); };
+    trees(0, 1);          // the tree nearest the porch: the cat goes in among its branches
+    cut(OUT, EAVE, U + 106, C.out); edge(OUT, U + 106); cut(OUT, U + 34, 178, C.out); edge(OUT, 178); edge(OUT, U + 34); cut(OUT, 112, -20, C.out); cut(OUT, 112, 60, C.pane); rect(OUT + 31, up(112) + 10, OUT + 48, up(60) + 10, C.pane); rect(OUT + 31, up(112) + 10, OUT + 48, up(112) + 13, C.frame); edge(OUT, 112); edge(OUT, 60);
+    for (let h = 8; h < EAVE; h += 16) if (h > U + 110 || h > 182 && h < U + 26 || h < 54) line(OUT + 1, up(h), OUT + 29, up(h) + 10, 'rgba(255,255,255,.07)');
+    for (const [k, y, n] of [['proof', u + 1, 24], ['deck', up(-2) + 1, G - up(-2) + 10]]) { g.save(); g.beginPath(); g.rect(OUT - ox, y, 30, n); g.clip(); draw(all.find(p => p.look === k)); g.restore(); }          // the porch is fixed to this wall, so its near corner is in front of it
+    cut(MID, TOP, U, C.inner); shut(0); for (const x of [MID, HALL]) { cut(x, U - 20, 160, C.inner); edge(x, 160); } cut(END, TOP, -20, C.inner);
+    near(TURN, up(LAND), END, F); for (let i = N; i; i--) near(...steps(i)); rect(END + 30, up(LAND), END + 48, G + 10, C.cut); line(END + 30, up(LAND), END + 30, G + 10);
+    for (const p of gates) gate(p, p.y + 78, 1); post(76, 24);
+    for (const [a, b, y0, y1] of [[OUT + 30, END + 48, up(EAVE), T], [OUT + 48, FOOT + 30, u, up(U - 20)], [OUT + 30, END + 48, F, G]]) quad([[a, y0 + 10], [b, y0 + 10], [b, y1 + 10], [a, y1 + 10]], C.slab);
     return { flat, front };
   }
   return { paint, K };

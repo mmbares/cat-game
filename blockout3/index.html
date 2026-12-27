@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Curtain call</title>
-<meta name="claude:search" content="Level 3 of a cat platformer, playable in plain shapes before any art is painted. The cat slips into a two-story house by an open window and gets past two stair gates by climbing the curtains, up to a cardboard box on the bedroom wardrobe. Arrow keys and one jump button, a controller or touch, with a demo run and a map of the whole level.">
+<meta name="claude:search" content="Level 3 of a cat platformer, playable in plain shapes before any art is painted. The stairs of a two-story house are gated off, so the cat climbs the living room curtain, slips out over the top of a window, goes up the downspout and in at the bedroom, to a cardboard box on the wardrobe. Arrow keys and one jump button, a controller or touch, with a demo run and a map of the whole level.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Pixelify+Sans:wght@600&display=swap">
 <style>
@@ -46,7 +46,7 @@ canvas{display:block;width:100%;aspect-ratio:16/9;background:var(--deep);touch-a
 </style>
 <header class="wrap">
 <h1>Curtain call</h1>
-<p>Level 3, in plain shapes. The box is upstairs, on the wardrobe. Hold up to climb a curtain, and jump to let go.</p>
+<p>Level 3, in plain shapes. The box is upstairs, on the wardrobe. The stairs are gated off, so find another way up. Hold up to climb, and jump to let go.</p>
 </header>
 <main>
 <div class="wrap">
@@ -56,7 +56,7 @@ canvas{display:block;width:100%;aspect-ratio:16/9;background:var(--deep);touch-a
 <button id="hint" hidden>Demo run. Click to play</button>
 <div id="over" hidden><h2>In the box</h2><p id="done"></p><p id="left"></p><div class="pair"><button id="keep">Keep looking</button><button id="again">Play again</button></div></div>
 </div></div>
-<div id="hud"><span id="where">Demo run</span><span>Knocked off here <b id="here">0 of 1</b></span><span>In total <b id="all">0 of 9</b></span><span>Time <b id="clock">0:00.0</b></span></div>
+<div id="hud"><span id="where">Demo run</span><span>Knocked off here <b id="here">0 of 0</b></span><span>In total <b id="all">0 of 8</b></span><span>Time <b id="clock">0:00.0</b></span></div>
 </div>
 <style>
 #touch{display:none;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;user-select:none;-webkit-user-select:none}
@@ -92,7 +92,7 @@ h2{font-size:26px}
 </style>
 <div class="wrap keys" id="keys">
 <span><b>Move</b> <kbd>Arrows</kbd> or <kbd>WASD</kbd></span>
-<span><b>Climb</b> <kbd>Up</kbd> and <kbd>Down</kbd> at a curtain</span>
+<span><b>Climb</b> <kbd>Up</kbd> and <kbd>Down</kbd> at a curtain or a downspout</span>
 <span><b>Jump</b> <kbd>Space</kbd></span>
 <span><b>Back to the last window or door</b> <kbd>R</kbd></span>
 <span><b>Controller</b> stick or D-pad, <kbd>A</kbd> jumps, <kbd>Y</kbd> goes back</span>
@@ -107,24 +107,24 @@ h2{font-size:26px}
 .plan h2{padding-bottom:6px}
 .plan p{max-width:62ch;padding-bottom:14px}
 .pan{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:4px}
-#map{width:100%;min-width:900px;aspect-ratio:1704/620;background:#4f8c9c}
+#map{width:100%;min-width:900px;aspect-ratio:1896/670;background:#4f8c9c}
 .plan ol{list-style:none;margin:0;padding:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px 30px}
 .plan li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}
 .plan li i{font:700 15px/28px Figtree,system-ui,sans-serif;width:28px;height:28px;border-radius:50%;background:#7a3fc0;color:#fff;text-align:center}
 .plan b{display:block}
 </style>
-<div class="wrap"><div id="parts"><button aria-pressed="false">Start in the side yard</button><button aria-pressed="false">Start on the stair landing</button><button aria-pressed="false">Start in the bedroom</button></div></div>
+<div class="wrap"><div id="parts"><button aria-pressed="false">Start in the hall</button><button aria-pressed="false">Start at the living room window</button><button aria-pressed="false">Start at the bedroom window</button></div></div>
 <section class="plan"><div class="wrap"><h2>The whole level</h2>
-<p>The dotted line is the demo run, which visits everything. The nine things to knock off are side trips.</p>
-<div class="pan" tabindex="0" role="group" aria-label="Map of the level, scrolls sideways on a phone"><canvas id="map" width="1704" height="620" role="img" aria-label="Side view of a two-story house cut open, with the demo run drawn as a dotted line and eight numbered parts"></canvas></div>
+<p>The dotted line is the demo run, which visits everything. The eight things to knock off are side trips.</p>
+<div class="pan" tabindex="0" role="group" aria-label="Map of the level, scrolls sideways on a phone"><canvas id="map" width="1896" height="670" role="img" aria-label="Side view of a two-story house cut open, with the demo run drawn as a dotted line and eight numbered parts"></canvas></div>
 <ol>
-<li><i>1</i><span><b>Open</b>A side yard and an open window. The bench leads up to it.</span></li>
-<li><i>2</i><span><b>Look around</b>A quiet living room. Every key of the piano plays.</span></li>
-<li><i>3</i><span><b>Introduce</b>A gate across the stairs, too tall to jump. The hall curtain is the only way over, and a miss costs nothing.</span></li>
-<li><i>4</i><span><b>Practice</b>A longer curtain on the landing, with the stairs below.</span></li>
-<li><i>5</i><span><b>Twist</b>From the curtain to two pictures on the wall, and over the second gate.</span></li>
-<li><i>6</i><span><b>Breathe</b>The upstairs hall is calm and flat, with one photo to knock off.</span></li>
-<li><i>7</i><span><b>Peak</b>The bedroom curtains hang from the ceiling, so there is no top to stand on. Leap from one to the other.</span></li>
+<li><i>1</i><span><b>Look around</b>The hall. A gate blocks the stairs, so the kitchen is the only way on.</span></li>
+<li><i>2</i><span><b>Warm up</b>The kitchen: a stool, a table and the counter, with easy jumps.</span></li>
+<li><i>3</i><span><b>Introduce</b>The living room curtain. Climb it to the curtain box. A miss costs nothing.</span></li>
+<li><i>4</i><span><b>Open</b>Along the bookcase and out over the top of the open window, onto the porch.</span></li>
+<li><i>5</i><span><b>Practice</b>A longer climb, up the downspout to the porch roof.</span></li>
+<li><i>6</i><span><b>Breathe</b>Across the porch roof and in at the bedroom window.</span></li>
+<li><i>7</i><span><b>Peak</b>These curtains hang from the ceiling, so there is no top to stand on. Leap from one to the other.</span></li>
 <li><i>8</i><span><b>Payoff</b>One more leap, onto the wardrobe and into the box.</span></li>
 </ol></div></section>
 </main>
@@ -137,10 +137,10 @@ h2{font-size:26px}
 <script src="game.js"></script>
 <script>
 { /* the map: the same plain shapes, with the demo run played through once to find its path */
-const m=document.getElementById('map'),c=m.getContext('2d'),T=80;c.imageSmoothingEnabled=false;c.translate(-LEVEL.left,-T);c.drawImage(__game.flat,LEVEL.left,0);c.drawImage(__game.front,LEVEL.left,0);
+const m=document.getElementById('map'),c=m.getContext('2d'),T=30;c.imageSmoothingEnabled=false;c.translate(-LEVEL.left,-T);c.drawImage(__game.flat,LEVEL.left,0);c.drawImage(__game.front,LEVEL.left,0);
 c.fillStyle='#ffe6a3';c.strokeStyle='#16222c';c.lineWidth=2;c.beginPath();c.rect(LEVEL.goal[0]-2,LEVEL.goal[1]-2,54,28);c.fill();c.stroke();
 const p=LEVEL.spots[0],s=spawn(LEVEL,p.x,p.y,1);let n=0;for(const t of DEMO.split(' ')){const q=t.charCodeAt(0)-48,k={x:Math.floor(q%9/3)-1,y:q%9%3-1,jump:q>=9};for(let i=0;i<+t.slice(1);i++){const x=s.x,y=s.y;step(LEVEL,s,k);if((x!==s.x||y!==s.y)&&n++%4===0){c.fillStyle='#16222c';c.fillRect(s.x-3,s.y-13,6,6);c.fillStyle='#fdc274';c.fillRect(s.x-2,s.y-12,4,4)}}}
-c.font='700 20px Figtree, system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';[[-206,560],[480,470],[834,430],[1216,366],[1090,200],[860,230],[338,170],[210,170]].forEach(([x,y],i)=>{c.fillStyle='#fbf0d6';c.beginPath();c.arc(x,y,18,0,7);c.fill();c.fillStyle='#7a3fc0';c.beginPath();c.arc(x,y,15.5,0,7);c.fill();c.fillStyle='#fff';c.fillText(i+1,x,y+1)});
+c.font='700 20px Figtree, system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';[[1330,540],[1122,510],[648,520],[330,496],[4,520],[160,360],[610,190],[766,186]].forEach(([x,y],i)=>{c.fillStyle='#fbf0d6';c.beginPath();c.arc(x,y,18,0,7);c.fill();c.fillStyle='#7a3fc0';c.beginPath();c.arc(x,y,15.5,0,7);c.fill();c.fillStyle='#fff';c.fillText(i+1,x,y+1)});
 }
 </script>
 </body>

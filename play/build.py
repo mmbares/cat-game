@@ -6,7 +6,7 @@ FONTS='<style>'+''.join(f"@font-face{{font-family:'{n}';font-weight:{w};font-dis
 # folder, number, name, what to say, picture, where the thumbnail is cut from (level x, y), cat pose and where it stands
 LEVELS=[('level1','Level 1','Breakfast time','Get to the box on top of the china cupboard.','home.png',(226,246),'sit0',(317,376)),
         ('level2','Level 2','Out the window','Through the yard and into the greenhouse.','yard.png',(1990,286),'sit0',(2136,402)),
-        ('blockout3','Level 3, in plain shapes','Curtain call','Over two stair gates by the curtains, to the box on the wardrobe. Not painted yet.','flat.png',(790,300),'climb0',(916,440)),
+        ('blockout3','Level 3, in plain shapes','Curtain call','The stairs are gated off, so go out of a window and up the porch. Not painted yet.','flat.png',(20,330),'climb0',(27,470)),
         ('page','Level 8, a preview','Over the rooftops','Two houses, an alley and the roofs. Much harder. Levels 4 to 7 are not built yet.','town.png',(700,640),'sit0',(856,700)),
         ('testroom','Test room','Three new moves','Knock it into place, squeeze, wall kick. Plain shapes, to try how they feel.','flat.png',(280,316),'bat',(552,400))]
 NEXT=2          # levels before this one offer a Next level button

@@ -37,7 +37,7 @@ function put(i, off) { NEAR.reset(); const p = L.spots[i]; s = spawn(L, p.x, p.y
 const load = () => { script = DEMO.split(' ').map(t => [t.charCodeAt(0) - 48, +t.slice(1)]); };
 const next = () => { while (script.length && script[0][1] <= 0) script.shift(); if (!script.length) return { x: 0, y: 0, jump: false }; script[0][1]--; const c = script[0][0], q = c % 9; return { x: Math.floor(q / 3) - 1, y: q % 3 - 1, jump: c >= 9 }; };
 function wipe(fn) { fade = 1; after = fn; }
-function clean() { tune = [0, -1]; notes = []; wonT = 0; fade = 0; after = null; drops = []; mess = []; lies = []; }
+function clean() { ring = rung = 0; sat = false; wonT = 0; fade = 0; after = null; drops = []; mess = []; lies = []; }
 function start(i) { mode = 'play'; begin = i; clock = 0; clean(); put(L.starts[i].spot); $('over').hidden = $('hint').hidden = true; look(); cv.focus({ preventScroll: true }); }
 function demo() { mode = 'demo'; clean(); load(); put(0); $('over').hidden = true; $('hint').hidden = false; $('hint').textContent = 'Demo run. ' + (coarse ? 'Tap' : 'Click') + ' to play'; }
 function again() { if (fade || wonT || mode !== 'play') return; const o = s.off, i = Math.max(0, s.spot); wipe(() => put(i, o)); }
@@ -52,10 +52,10 @@ function events(e) {
   if (e & EV.grab) beep(240, 300, .06); if (e & EV.knock) knock(s.hit);
   if (e & EV.won) { wonT = 1; [523, 659, 784, 1047].forEach((f, i) => beep(f, f, .16, 'triangle', .07, i * .1)); ringOf(L.goal[0] + 24, L.goal[1], '#ffe6a3'); if (mode === 'play') { mode = 'won'; finish(); } }
 }
-/* ---------- the piano: a note for every key the cat steps on, more of them the faster it runs ---------- */
-const KEYS_ = L.plats.findIndex(p => p.look === 'keys'), SCALE = [262, 294, 330, 392, 440, 523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760]; let tune = [0, -1], notes = [];
-function piano() { const p = L.plats[KEYS_], k = s.on === KEYS_ ? clamp(Math.floor((s.x - p.x0) / 8.4), 0, 14) : -1; if (k >= 0 && k !== tune[1] && (tune[1] < 0 || Math.abs(k - tune[1]) > 1)) { tune = [tune[0] + 1, k]; beep(SCALE[k], SCALE[k] * .99, .4, 'triangle', .06); notes.push({ x: s.x + (k % 3 - 1) * 7, y: p.y - 34, t: 0, k }); } else if (k < 0) tune[1] = -1; for (const n of notes) { n.t++; n.y -= .55; } notes = notes.filter(n => n.t < 60); }
-function drawNotes(X, Y) { if (s.on === KEYS_ && tune[1] >= 0) { v.fillStyle = '#ffd98c'; v.fillRect(R(X(L.plats[KEYS_].x0 + 5 + tune[1] * 8)), R(Y(L.plats[KEYS_].y)), 7, 3); } for (const n of notes) { const x = R(X(n.x + Math.sin(n.t / 9 + n.k) * 4)), y = R(Y(n.y)); v.globalAlpha = Math.min(1, (60 - n.t) / 20); for (const [c, o] of [[BLOCKS.K, 1], ['#fff6dc', 0]]) { v.fillStyle = c; v.fillRect(x - 3 - o, y - o, 6 + o * 2, 4 + o * 2); v.fillRect(x + 2 - o, y - 10 - o, 1 + o * 2, 11 + o * 2); v.fillRect(x + 2 - o, y - 10 - o, 5 + o * 2, 2 + o * 2); } v.globalAlpha = 1; } }
+/* ---------- the wind chimes on the porch: they swing and ring when the cat jumps onto the bench under them ---------- */
+const BENCH = L.plats.map((p, i) => /porch bench/.test(p.use) ? i : -1).filter(i => i >= 0), TONES = [880, 1175, 988, 1319, 1047]; let ring = 0, rung = 0, sat = false;
+function chimes() { const on = BENCH.includes(s.on); if (on && !sat && ring < 40) { ring = 150; rung++; TONES.forEach((f, i) => beep(f, f * .995, .9, 'sine', .05, i * .11 + (i % 2) * .05)); } sat = on || sat && s.on < 0 && s.climb < 0; if (ring > 0) ring--; }
+function drawChimes(X, Y) { const [x, h] = L.chimes, a = X(x), b = Y(FLOOR - h), amp = calm ? 0 : ring / 150 * 5; const r = (x0, y0, w, h, c) => { v.fillStyle = c; v.fillRect(R(x0), R(y0), w, h); }; r(a, b, 1, 9, BLOCKS.K); r(a - 13, b + 9, 27, 5, BLOCKS.K); r(a - 12, b + 10, 25, 3, '#94a99e'); for (let i = 0; i < 5; i++) { const n = [17, 23, 28, 21, 15][i], q = a - 11 + i * 5, d = Math.sin(T / 4 + i * 1.7) * amp; r(q + 1 + d * .3, b + 14, 1, 4, BLOCKS.K); r(q - 1 + d, b + 18, 5, n + 2, BLOCKS.K); r(q + d, b + 19, 3, n, '#dfe7dc'); r(q + 2 + d, b + 19, 1, n, '#93aaa0'); } }
 /* ---------- knock-offs ---------- */
 const CRUMBS = { mug: ['#4f82a8', '#8fbdd4', '#fbf0d6'], vase: ['#54bdb0', '#a9e6d8', '#f6a8b6'], globe: ['#a9d6de', '#fffdf0', '#d9695a'], clock: ['#d9695a', '#fffdf0', '#e8b95c'], teapot: ['#f0bc4e', '#ffdc86', '#fbf0d6'], pot: ['#c4694c', '#5e9350', '#7a4f35'], photo: ['#a5714c', '#cfe8ea', '#fffdf0'], piggy: ['#f6a8b6', '#e8b95c', '#ffdc86'] };
 /* these do not break. They drop, bounce a little and stay where they land: [how bouncy, how far it ends up turned]. The metronome ends up on its side */
@@ -80,7 +80,7 @@ function finish() {
 }
 function show(hit) { const p = L.placeAt(s.x, s.y), c = count(); if (p !== place || hit) { place = p; $('where').textContent = (mode === 'demo' ? 'Demo: ' : '') + L.places[p]; $('here').textContent = `${c[p][0]} of ${c[p][1]}`; $('all').textContent = `${s.off.filter(Boolean).length} of ${L.knocks.length}`; } document.querySelectorAll('#parts button').forEach((b, i) => b.setAttribute('aria-pressed', mode === 'play' && begin === i)); }
 function update() {
-  T++; for (const b of bits) { b.t++; b.x += b.vx / 60; b.y += b.vy / 60; b.vy += b.soft ? 0 : 4; b.vx *= .95; } bits = bits.filter(b => b.t < b.n); if (squash[1] > 0) squash[1]--; if (batT > 0) batT--; fallen(); piano();
+  T++; for (const b of bits) { b.t++; b.x += b.vx / 60; b.y += b.vy / 60; b.vy += b.soft ? 0 : 4; b.vx *= .95; } bits = bits.filter(b => b.t < b.n); if (squash[1] > 0) squash[1]--; if (batT > 0) batT--; fallen(); chimes();
   if (after) { if ((fade += .075) >= 2) { const f = after; after = null; fade = 1; f(); } return; } if (fade > 0) fade = Math.max(0, fade - .075);
   if (wonT) { wonT++; if (mode === 'demo' && wonT > 170) wipe(demo); return follow(); }
   const k = mode === 'demo' ? next() : buttons(); if (mode === 'play') clock++; const x0 = s.x; step(L, s, k); key = k; stride += Math.abs(s.x - x0); still = s.on >= 0 && Math.abs(s.vx) < 20 && !k.x ? still + 1 : 0;
@@ -102,13 +102,13 @@ function draw() {
   const bx = L.goal[0] - 18, by = L.goal[3] - 56;
   { const f = calm ? .5 : .5 + Math.sin(T / 30) * .12; for (const [r, a] of [[56, .12], [42, .16], [30, .2]]) { v.fillStyle = `rgba(255,230,163,${a * f * 2})`; v.beginPath(); v.ellipse(X(bx + 42), Y(by + 36), r, r * .72, 0, 0, 7); v.fill(); } }
   { const won = wonT > 0, wob = won && wonT < 16 && !calm ? (wonT % 4 < 2 ? 1 : -1) : 0; spr(won ? wonT < 16 ? 'box' : wonT < 26 ? 'box2' : wonT % 130 > 112 ? 'box1' : 'box0' : 'box', X(bx) + wob, Y(by)); if (!won) for (const [i, [x, y]] of [[-2, 12], [86, 14], [40, -8], [4, 46]].map(q => [q[0] + bx, q[1] + by]).entries()) { const p = (T / 9 + i * 7) % 24; if (p < 5) { const n = [1, 2, 3, 2, 1][Math.floor(p)]; v.fillStyle = '#fffbe0'; v.fillRect(X(x - n), Y(y), n * 2 + 1, 1); v.fillRect(X(x), Y(y - n), 1, n * 2 + 1); } } }
+  drawChimes(X, Y);
   for (const m of mess) { v.fillStyle = '#16222c'; v.fillRect(X(m[0] - 1), Y(m[1] - m[3] - 1), m[3] + 2, m[3] + 2); v.fillStyle = m[2]; v.fillRect(X(m[0]), Y(m[1] - m[3]), m[3], m[3]); }
   for (const q of lies) thing(q.k, X(q.x), Y(q.y), q.r, true);
   /* things teeter when the cat comes near */
   L.knocks.forEach((t, i) => { if (s.off[i]) return; const near = Math.abs(t.x - s.x) < 64 && Math.abs(t.y - s.y) < 40; thing(t.kind, X(t.x), Y(t.y + (t.hung ? SPR[t.kind][3] - 6 : 0)), near && !calm ? Math.sin(T / 3.2) * .09 : 0); const p = (T + i * 53) % 210; if (p < 15) { const n = [1, 2, 2, 1, 0][Math.floor(p / 3)], a = X(t.x + 6), b = Y(t.y - 13); v.fillStyle = '#fffdf0'; v.fillRect(a - n, b, n * 2 + 1, 1); v.fillRect(a, b - n, 1, n * 2 + 1); } });
   if (squash[1] > 0) { const p = L.plats[squash[0]]; v.fillStyle = `rgba(255,253,240,${squash[1] / 30})`; v.beginPath(); v.ellipse(X(s.x), Y(p.y + 3), 26 - squash[1], 4, 0, 0, 7); v.fill(); }
   if (!wonT) { const n = name(), r = SPR[n]; let to = 0, room = 99; if (s.on >= 0) { const w = span(); if (w) { room = Math.max(0, w[1] + 4 - s.x); const m = Math.min(8, (w[1] - w[0]) / 2); to = clamp(s.x, w[0] + m, w[1] - m) - s.x; } } off += (to - off) * .4; const by = NEAR.shift(L, s, n, room, T), cl = s.climb >= 0; v.save(); behindGates(X, Y); v.translate(R(X(s.x + (cl ? -s.face * 9 : off) + by)), R(Y(s.y))); if (s.face < 0) v.scale(-1, 1); v.drawImage(pics.sheet, r[0], r[1], r[2], r[3], -34, -48, r[2], r[3]); v.restore(); }
-  drawNotes(X, Y);
   for (const q of drops) thing(q.k, X(q.x), Y(q.y), q.r, true);
   v.drawImage(front, cx - L.left, cy, VW, VH, 0, 0, VW, VH);          // the near halves of walls, stairs and gates go over the cat
   for (const b of bits) { const r = Math.max(1, R(b.r * (1 - b.t / b.n * .7))); v.fillStyle = b.c; v.fillRect(R(X(b.x) - r / 2), R(Y(b.y) - r / 2), r, r); }
@@ -125,5 +125,5 @@ addEventListener('resize', () => fit()); document.addEventListener('fullscreench
 let last = 0, acc = 0; function tick(now) { controller(); const dt = Math.min(.1, (now - last) / 1000); last = now; acc += dt * (slow ? .7 : 1); let n = 0; while (acc >= 1 / 60 && n < 7) { update(); acc -= 1 / 60; n++; } if (n === 7) acc = 0; draw(); requestAnimationFrame(tick); }
 const { flat, front } = BLOCKS.paint(L); let left = 1; const go = () => { if (--left) return; $('wait').hidden = true; const boot = d => { if (d && d.mode === 'play') { start(d.begin); clock = d.clock; put(d.spot, d.off); } else { demo(); if (calm) script = []; } requestAnimationFrame(t => { last = t; tick(t); }); }; const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ mode, begin, spot: Math.max(0, s.spot), clock, off: s.off })); hot && hot.ready ? hot.ready(boot) : boot(hot && hot.data); };
 for (const n of ['sheet']) { const i = pics[n] = new Image(); i.onload = go; i.onerror = () => { $('wait').textContent = 'A picture did not load. Reload the page to try again.'; }; i.src = n + '.png'; }
-window.__game = { get s() { return s; }, get mode() { return mode; }, get place() { return place; }, get drops() { return drops; }, get tune() { return tune; }, flat, front, get cam() { return cam; }, start, demo, step: n => { for (let i = 0; i < n; i++) update(); draw(); }, view, press };
+window.__game = { get s() { return s; }, get mode() { return mode; }, get place() { return place; }, get drops() { return drops; }, get chimes() { return rung; }, flat, front, get cam() { return cam; }, start, demo, step: n => { for (let i = 0; i < n; i++) update(); draw(); }, view, press };
 }

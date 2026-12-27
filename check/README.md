@@ -5,6 +5,7 @@ Run it after every change to the level, the movement or the picture. It needs on
     node check/check.js               everything, on Over the rooftops, about a minute
     node check/check.js level1        the same for Breakfast time, about 10 seconds
     node check/check.js level2        the same for Out the window, about a minute
+    node check/check.js blockout3     the same for Curtain call, about a minute
     node check/check.js --quick       skips the searches, about 2 seconds
     node check/check.js --self-test   breaks the level on purpose in nineteen ways and makes sure each is caught
 

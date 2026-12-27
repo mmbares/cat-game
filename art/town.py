@@ -6,7 +6,7 @@ from indoor import box3, WD
 W,H,LX=S.W,S.H,S.LX; MX=lambda x:W-2*LX-x
 import facade as FC, props as PR
 GY=960; A0,A1,B0,B1=24,730,1180,1886      # near corners of the four outside walls
-HA,HB=(136,206),(1698,1768)          # skylights
+HA,HB=(136,206),(1698,1768)          # skylights: only in roofs. Rooms above each other are joined by the stairs
 RED=S.LIT; CREAM=dict(mort='#8d6f55',b=['#edd4a9','#e4c899','#f3deb8','#dfc190','#e8cda0'],hi=1.05)
 def sky():
     B=[(0,'#4d83ab'),(110,'#5890b4'),(230,'#66a5c5'),(370,'#78b9cd'),(510,'#93cbd9'),(660,'#b3dce2'),(800,'#cbe8e8')]
@@ -91,6 +91,12 @@ def roof(x0,x1,y,holes=()):
     for a,b in holes: m=rm(a,y-3,b,y+24); f(m,'#6fa9c4'); f(rm(a-1,y-4,a,y+24)|rm(b,y-4,b+1,y+24),K)
 def chimney(x0,x1,y,foot,pots=0,seed=1):
     S.bricks(x0+5,y+10,x1-5,foot,RED,seed); f(ring(rm(x0+5,y+10,x1-5,foot))&(Y<foot),K); S.mul(rm(x1-18,y+10,x1-5,foot),(.70,.68,.80)); shelf(x0,x1,y+3,9,6,*STONE,skew=0,seed=seed,step=30)
+def pots(y,xs,h=24):
+    """Clay pots along the back of a chimney top, so it can only be a chimney. The cat walks in front of them. y is where it stands."""
+    for x in xs:
+        for a,b,c,d in ((x-7,y-h,x+7,y-1),(x-9,y-h-4,x+9,y-h+1),(x-9,y-4,x+9,y-1)): f(ring(rm(a,b,c,d)),K)
+        for a,b,c,d in ((x-7,y-h,x+7,y-1),(x-9,y-h-4,x+9,y-h+1),(x-9,y-4,x+9,y-1)): R(a,b,c,d,'#c4694c'); R(a,b,a+3,d,'#e89672'); R(c-4,b,c,d,'#8a4640')
+        R(x-9,y-h-4,x+9,y-h-3,'#f3b08c'); R(x-7,y-h+1,x+7,y-h+3,'#7d3d38'); R(x-6,y-h-4,x+6,y-h-2,'#3a2226')
 def crates():
     def big(x,y,w,h,rise=8):
         x,y=FC.MX(x+w)-12,y+4; F,T,E,v,dep=FC.block(x,x+w,y,y+h,rise,'#4a3128','#e6b67e','#3a2620'); n=4; hh=(h-6)//n; k=(X-x-w)
@@ -247,8 +253,6 @@ def main():
     sun(712,434,588,250); sun(712,894,948,0)
     FC.flipped(lambda:FC.wall(MX(B0),371,964,'brick',(.95,.92,.92),[('postC',610,20,22,'green',0,710)],course=(710,724),lit=True,cutto=722))
     FC.flipped(lambda:FC.inner(MX(B1-18),371,964,'brick',[('postD',642,125,23,'green',1,710,126,0)],cutto=722,out=OUT)); sun(1868,650,710,0)
-    # the loft floor is nearer than the window, so it goes over the top of the frame
-    origin(42,616); keep=im.copy(); import rooms_loft as RL; RL.loft(); k=np.ones_like(FLAT); k[:,42+640+LX:]=False; k[:,:42+600+LX]=False; q=im.copy(); im[:]=keep; im[k]=q[k]; origin(0,0)
     im[:]=im[:,::-1].copy(); dm=FC.sidedoor(MX(B0)); Q.push(dm,'#7d6a62',.80,.88,.7,.05); im[:]=im[:,::-1].copy()
     # brick piers of the shop front, crisp like the walls they join, and the stone foot all the way round
     for x0,x1 in ((B0,B0+25),(B1-25,B1)): S.bricks(x0,722,x1,952,dict(S.LIT,b=['#c96f55','#c2664c','#d58062','#b85c46','#cc7a5c','#b4553f'],mort='#8a5a4c'),3,rm(x0,724,x1,952),14,7)
@@ -256,13 +260,12 @@ def main():
     shelf(B0-6,B1+6,952,14,4,*STONE,skew=0,seed=5,step=52); FC.flipped(lambda:FC.foot(MX(B0),True)); shelf(B0+308,B0+392,955,11,5,*STONE,skew=0,seed=1); None
     FC.roof(16,750,232); FC.roof(1172,1906,356)      # the eaves on the right cover the wall below
     for (a_,b_),fr,ce,hh in ((HA,240,285,75),(HB,364,407,73)): SH(a_,b_,fr,ce,8,'roof',hh)
-    SH(565,633,588,645,12,'floor',100)
     Q_=im.copy(); PL(); m=np.abs(im-Q_).sum(-1)>0; Q.push(m,'#8b9fa6',Hn.P[0]*1.02,Hn.P[1])
     for x,y in ((179,232),(1741,356)):
         sisal(x,y-2,y+100); e=em(x+.5,y-5,4.6)&~em(x+.5,y-5,2.2); f(ring(e),K); f(e,'#e8b95c'); f(e&(Y<y-7),'#fff1c0')
     all_=rm(0,0,W,GY)
     add=lambda fn,sx=5,sy=5,a=.42,only=all_: place(fn,sx,sy,a,only)
-    deck=rm(-44,220,750,240)|rm(1112,344,1906,364); FC.flipped(lambda:(FC.lid(MX(HA[1]),240),FC.lid(MX(HB[1]),364))); add(lambda:FC.flipped(lambda:FC.chimney(MX(352),MX(300),186,232,8,4)),7,2,.4,deck); add(lambda:FC.flipped(lambda:FC.chimney(MX(500),MX(400),134,232,10,6)),9,2,.4,deck); sh_=lambda dx,fn:(lambda:(origin(dx,0),fn(),origin(0,0))); behind(lambda:FC.aircon(731,592),731); add(pipe,0,0,0); lamp(856); add(crates,7,4,.45); PR.soft(lambda:PR.pegs(737,429),'#8b9fa6',.84,.92,3,1); PR.soft(lambda:(PR.rail(1876,1946,635),PR.herbs(1893,1931,630)),'#8b9fa6',.80,.90,3,2,.3); add(birdhouse,4,2); add(side_awning,0,8); behind(fish_sign,1887); add(stall,4,2,.4); add(fish_boxes,6,3,.45); add(sh_(60,hammock),5,2,.4,deck); add(coop,7,2,.4,deck); line()
+    deck=rm(-44,220,750,240)|rm(1112,344,1906,364); FC.flipped(lambda:(FC.lid(MX(HA[1]),240),FC.lid(MX(HB[1]),364))); add(lambda:FC.flipped(lambda:FC.chimney(MX(352),MX(262),186,232,8,4)),7,2,.4,deck); add(lambda:pots(186,(272,292)),3,2,.4); add(lambda:FC.flipped(lambda:FC.chimney(MX(500),MX(400),134,232,10,6)),9,2,.4,deck); add(lambda:pots(134,(404,424)),3,2,.4); sh_=lambda dx,fn:(lambda:(origin(dx,0),fn(),origin(0,0))); behind(lambda:FC.aircon(731,592),731); add(pipe,0,0,0); lamp(856); add(crates,7,4,.45); PR.soft(lambda:PR.pegs(737,429),'#8b9fa6',.84,.92,3,1); PR.soft(lambda:(PR.rail(1876,1946,635),PR.herbs(1893,1931,630)),'#8b9fa6',.80,.90,3,2,.3); add(birdhouse,4,2); add(side_awning,0,8); behind(fish_sign,1887); add(stall,4,2,.4); add(fish_boxes,6,3,.45); add(sh_(60,hammock),5,2,.4,deck); add(coop,7,2,.4,deck); line()
     S.mul(pm([(474,138),(456,132),(463,132),(481,138)]),(.72,.72,.80))      # shadow of the box on the chimney top
     for r_,a_ in ((74,.14),(56,.18),(40,.22)): S.mix(em(450,112,r_,r_*.8)&(Y<131),'#fff6c8',a_)
 main(); a=np.clip(im,0,255).astype(np.uint8); np.save('town.npy',a); cv2.imwrite('page/town.png',a[...,::-1]); print(a.shape)
@@ -270,4 +273,4 @@ ps={}; AT=[]
 for k,m in FC.POSTS.items():
     ys,xs=np.where(m); y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1; ps[k]=np.dstack([a[y0:y1,x0:x1],m[y0:y1,x0:x1].astype(np.uint8)*255]); x0-=LX; ps[k+'_at']=np.array([x0,y0]); AT.append([k,int(x0),int(y0)])
 np.savez('posts.npz',**ps)
-import re; g=open('page/game.js').read(); g=re.sub(r"const POSTS = \[\[.*?\]\];",'const POSTS = ['+', '.join("['%s', %d, %d]"%tuple(q) for q in AT)+'];',g); g=g.replace('X(592), Y(836)','X(580), Y(836)'); open('page/game.js','w').write(g); print(AT)
+import re; g=open('page/game.js').read(); g=re.sub(r"const POSTS = \[\[.*?\]\];",'const POSTS = ['+', '.join("['%s', %d, %d]"%tuple(q) for q in AT)+'];',g); open('page/game.js','w').write(g); print(AT)

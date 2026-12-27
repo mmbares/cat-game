@@ -20,7 +20,7 @@ const LEVEL = {
     ...at(...LIVING, [
       [103, 173, 252, 'bench by the front door'], [236, 277, 294, 'footstool'], [291, 335, 261, 'armchair seat'], [291, 333, 212, 'armchair back'], [296, 338, 168, 'wall shelf', '', 'books'],
       [176, 280, 126, 'mantel shelf', '', 'candles, a photo and a plant'], [376, 509, 225, 'cabinet under the window', '', 'a radio and a few books']]),
-    P(682, 730, 886, 'window sill'), P(784, 880, 848, 'roof of the firewood shelter'), P(908, 940, 904, 'trash can with its lid on'), P(814, 858, 794, 'crossbar of the street lamp'), P(829, 843, 700, 'street lamp'), P(928, 952, 690, 'birdhouse on the fence'),
+    P(682, 730, 886, 'window sill'), P(782, 836, 849, 'roof of the little free library'), P(921, 997, 922, 'bench seat'), P(913, 981, 888, 'back of the bench'), P(1025, 1057, 904, 'trash can with its lid on'), P(878, 892, 700, 'street lamp'), P(971, 995, 738, 'birdhouse on the fence'),
     P(1049, 1154, 736, 'awning over the delivery door', 'bounce'), P(728, 768, 592, 'air conditioner'), P(1148, 1212, 610, 'window sill'),
     ...at(...KITCHEN, [
       [10, 200, 232, 'kitchen counter', '', 'wooden spoons and a loaf'], [212, 248, 270, 'stool'], [210, 251, 184, 'wall shelf', '', 'spice jars'], [286, 346, 144, 'fridge'], [410, 459, 114, 'hanging pan rack', '', 'pans'], [478, 566, 102, 'dresser', '', 'plates']]),
@@ -40,7 +40,7 @@ const LEVEL = {
     W(1150, 722, 1198, 966, 'outside wall of the fish shop'), W(1838, 722, 1886, 966, 'outside wall of the fish shop'),       // a building is solid from the roof to the street
     W(1150, 356, 1694, 400, 'roof'), W(1748, 356, 1886, 400, 'roof')
   ],
-  climbs: [{ x: 738, y0: 644, y1: 760, wall: -1 }, { x: 1741, y0: 356, y1: 455, top: 356 }, { x: 654, y0: 404, y1: 512 }, { x: 179, y0: 232, y1: 332, top: 232 }],
+  climbs: [{ x: 738, y0: 644, y1: 800, wall: -1 }, { x: 1741, y0: 356, y1: 455, top: 356 }, { x: 654, y0: 404, y1: 512 }, { x: 179, y0: 232, y1: 332, top: 232 }],
   knocks: [
     { kind: 'mug', x: 180, y: 868, in: 0 }, { kind: 'vase', x: 350, y: 784, in: 0 }, { kind: 'clock', x: 246, y: 742, in: 0 }, { kind: 'globe', x: 486, y: 841, in: 0 },
     { kind: 'teapot', x: 1350, y: 610, in: 1 }, { kind: 'mug', x: 1432, y: 562, in: 1 }, { kind: 'vase', x: 1514, y: 522, in: 1 },

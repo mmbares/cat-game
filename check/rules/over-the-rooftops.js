@@ -2,7 +2,7 @@
 module.exports = {
   /* the run the demo goes through, in order: name, where to be, frames to rest there */
   route: ({ on, got, L }) => [['bench mug',got(0),8],['footstool',on(910,282,316),4],['chair seat',on(877,336,376),4],['chair back',on(828,336,372),4],['shelf vase',got(1),10],['mantel clock',got(2),16],['floor',on(936,240,600),2],['low window',on(886,700,728),14],
- ['firewood shelter',on(848,792,872),6],['lamp crossbar',on(794,818,854),6],['pipe',s=>s.climb===0,4],['pipe top',s=>s.climb===0&&s.y<=646,2],['AC pot',got(10),12],['pipe again',s=>s.climb===0,2],['pipe top',s=>s.climb===0&&s.y<=646,2],['lamp',on(700,829,843),12],['bird house',on(690,928,952),12],['awning, kitchen window',on(610,1150,1200),12],
+ ['little free library',on(849,788,830),6],['pipe',s=>s.climb===0,4],['pipe top',s=>s.climb===0&&s.y<=646,2],['AC pot',got(10),12],['lamp',on(700,878,892),12],['bird house',on(738,971,995),12],['awning, kitchen window',on(610,1150,1200),12],
  ['counter teapot',got(4),6],['kitchen shelf mug',got(5),8],['fridge vase',got(6),10],['pan rack',on(492,1612,1652),6],['dresser',on(480,1682,1760),6],['rope',s=>s.climb===1,2],['roof B',on(356,1750,1824),14],
  ['parasol, tank pot',got(12),12],['line',s=>s.on>=0&&L.plats[s.on].rope,4],['bedroom ledge',on(426,730,770),8],['bedroom sill',on(426,660,676),6],['bedroom floor',on(576,420,548),2],['bed, shelf globe',got(7),12],['bookcase clock',got(8),10],['wardrobe vase',got(9),8],['rope 2',s=>s.climb===3,2],['roof A',on(232,186,250),12],['small chimney',on(186,304,348),8],['box',s=>s.won,0]],
   /* ways through that must always work: from a spot, to a floor (its height, and the part of it) */
@@ -30,5 +30,5 @@ module.exports = {
   stripes: { red: ['#d9695a', '#f8a58c'], cream: ['#fbf0d6', '#fffdf0'] },   // the cloth that bounces, and nothing else, has these stripes
   boxy: ['box', 'box0', 'plank'],  // moving things on sheet.png that must lean like the houses do
   /* places in the picture that slope the other way on purpose: the lantern, washing line, hammock cloth, and joins that only look sloped */
-  slopes: [[805, 700, 870, 805], [760, 330, 1160, 500], [1530, 280, 1640, 330], [560, 770, 640, 930], [780, 840, 960, 980]]
+  slopes: [[855, 700, 920, 805], [760, 330, 1160, 500], [1530, 280, 1640, 330], [560, 770, 640, 930], [780, 840, 960, 980]]
 };

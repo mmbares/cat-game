@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Curtain call</title>
-<meta name="claude:search" content="Level 3 of a cat platformer, playable in plain shapes before any art is painted. The stairs of a two-story house are gated off, so the cat climbs the living room curtain, slips out of a half-open window, goes up the downspout, in at the bedroom and over the shut door, to a cardboard box in the kid’s room. Arrow keys and one jump button, a controller or touch, with a demo run and a map of the whole level.">
+<meta name="claude:search" content="Level 3 of a cat platformer, playable in plain shapes before any art is painted. The stairs of a two-story house are gated off, so the cat climbs the curtain at the living room window, slips out of a half-open window, goes up the downspout, in at the bedroom and over the shut door, to a cardboard box in the kid’s room. Arrow keys and one jump button, a controller or touch, with a demo run and a map of the whole level.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Pixelify+Sans:wght@600&display=swap">
 <style>
@@ -92,7 +92,7 @@ h2{font-size:26px}
 </style>
 <div class="wrap keys" id="keys">
 <span><b>Move</b> <kbd>Arrows</kbd> or <kbd>WASD</kbd></span>
-<span><b>Climb</b> <kbd>Up</kbd> and <kbd>Down</kbd> at a curtain or a downspout</span>
+<span><b>Climb</b> <kbd>Up</kbd> and <kbd>Down</kbd> at a curtain, a ladder, a pipe or ivy</span>
 <span><b>Jump</b> <kbd>Space</kbd></span>
 <span><b>Back to the last window or door</b> <kbd>R</kbd></span>
 <span><b>Controller</b> stick or D-pad, <kbd>A</kbd> jumps, <kbd>Y</kbd> goes back</span>
@@ -121,13 +121,13 @@ h2{font-size:26px}
 <li><i>1</i><span><b>Look around</b>The hall. A gate blocks the stairs, so the kitchen is the only way on.</span></li>
 <li><i>2</i><span><b>Warm up</b>The kitchen: a stool, a table and the counter, with easy jumps.</span></li>
 <li><i>3</i><span><b>Block</b>A second gate. Chair, sideboard, china cabinet, then over the top.</span></li>
-<li><i>4</i><span><b>Introduce</b>The living room curtain. Climb it to the curtain box. A miss costs nothing.</span></li>
-<li><i>5</i><span><b>Open</b>Along the bookcase and out over the half-open window, onto the porch.</span></li>
+<li><i>4</i><span><b>Introduce</b>The curtain at the living room window. A miss costs nothing.</span></li>
+<li><i>5</i><span><b>Open</b>Out over the half-open window, onto the porch. The vase on the bookcase is a side trip.</span></li>
 <li><i>6</i><span><b>Practice</b>A longer climb, up the downspout to the porch roof.</span></li>
 <li><i>7</i><span><b>Breathe</b>Across the porch roof and in under the bedroom window.</span></li>
-<li><i>8</i><span><b>Peak</b>These curtains hang from the ceiling, so there is no top to stand on. Leap from one to the other.</span></li>
+<li><i>8</i><span><b>Peak</b>Climb the blanket ladder, leap across to the ivy on the wall, and leap again to the wardrobe.</span></li>
 <li><i>9</i><span><b>Twist</b>The bedroom door is shut. Go through the small open window above it.</span></li>
-<li><i>10</i><span><b>Payoff</b>Up the bunk bed curtain, over the book shelf and into the box.</span></li>
+<li><i>10</i><span><b>Payoff</b>Up the bunk bed ladder, over the book shelf and into the box.</span></li>
 </ol></div></section>
 </main>
 <script src="engine.js"></script>
@@ -142,7 +142,7 @@ h2{font-size:26px}
 const m=document.getElementById('map'),c=m.getContext('2d'),T=30;c.imageSmoothingEnabled=false;c.translate(-LEVEL.left,-T);c.drawImage(__game.flat,LEVEL.left,0);c.drawImage(__game.front,LEVEL.left,0);
 c.fillStyle='#ffe6a3';c.strokeStyle='#16222c';c.lineWidth=2;c.beginPath();c.rect(LEVEL.goal[0]-2,LEVEL.goal[1]-2,54,28);c.fill();c.stroke();
 const p=LEVEL.spots[0],s=spawn(LEVEL,p.x,p.y,1);let n=0;for(const t of DEMO.split(' ')){const q=t.charCodeAt(0)-48,k={x:Math.floor(q%9/3)-1,y:q%9%3-1,jump:q>=9};for(let i=0;i<+t.slice(1);i++){const x=s.x,y=s.y;step(LEVEL,s,k);if((x!==s.x||y!==s.y)&&n++%4===0){c.fillStyle='#16222c';c.fillRect(s.x-3,s.y-13,6,6);c.fillStyle='#fdc274';c.fillRect(s.x-2,s.y-12,4,4)}}}
-c.font='700 20px Figtree, system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';[[1890,540],[1682,510],[1000,480],[648,520],[330,500],[4,520],[160,350],[610,190],[850,196],[1290,196]].forEach(([x,y],i)=>{c.fillStyle='#fbf0d6';c.beginPath();c.arc(x,y,18,0,7);c.fill();c.fillStyle='#7a3fc0';c.beginPath();c.arc(x,y,15.5,0,7);c.fill();c.fillStyle='#fff';c.fillText(i+1,x,y+1)});
+c.font='700 20px Figtree, system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';[[1890,540],[1682,510],[1000,480],[384,440],[250,496],[4,520],[160,350],[626,176],[850,196],[1290,196]].forEach(([x,y],i)=>{c.fillStyle='#fbf0d6';c.beginPath();c.arc(x,y,18,0,7);c.fill();c.fillStyle='#7a3fc0';c.beginPath();c.arc(x,y,15.5,0,7);c.fill();c.fillStyle='#fff';c.fillText(i+1,x,y+1)});
 }
 </script>
 </body>

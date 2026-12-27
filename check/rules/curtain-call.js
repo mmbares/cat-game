@@ -6,16 +6,15 @@ module.exports = {
     ['doorway, hall to kitchen', on(up(0), 1810, 1832), 2], ['stool', on(up(30), 1746, 1772), 4], ['alarm clock', got(0), 6], ['kitchen table', on(up(50), 1650, 1680), 4], ['counter', on(up(66), 1570, 1610), 4], ['plant on the spice shelf', got(2), 8], ['mug by the sink', got(1), 6],
     ['doorway, kitchen to dining room', on(up(0), 1440, 1460), 4], ['dining chair', on(up(34), 1368, 1394), 4], ['plant on the table', got(3), 8], ['along the table', on(up(50), 1208, 1230), 4], ['photo', got(4), 8], ['sideboard', on(up(72), 1064, 1090), 4], ['china cabinet', on(up(108), 960, 990), 10],
     ['over the gate', on(up(0), 800, 905), 6], ['snow globe', got(5), 6], ['sofa', on(up(75), 690, 760), 6],
-    ['living room curtain', s => s.climb === 1, 4], ['up it', s => s.climb === 1 && s.y < up(120), 2], ['curtain box', on(up(166), 590, 622), 8], ['along the curtain box', on(up(166), 498, 512), 4], ['vase', got(7), 8], ['metronome', got(6), 8],
-    ['curtain again', s => s.climb === 0, 4], ['curtain box again', on(up(166), 498, 522), 4], ['bookcase', on(up(126), 384, 420), 4], ['open top half of the window', on(up(104), 296, 330), 12],
-    ['back of the bench', on(up(64), 200, 250), 6], ['plant on the bench', got(8), 6], ['bench', on(up(34), 178, 215), 4], ['planter', on(up(16), 100, 134), 6], ['downspout', s => s.climb === 2, 4], ['up it', s => s.climb === 2 && s.y < up(150), 4], ['porch roof', on(up(U), 40, 70), 10],
+    ['metronome', got(6), 8], ['window curtain', s => s.climb === 0, 4], ['up it', s => s.climb === 0 && s.y < up(130), 4], ['vase', got(7), 8], ['open top half of the window', on(up(104), 296, 330), 12],
+    ['back of the bench', on(up(64), 200, 250), 6], ['plant on the bench', got(8), 6], ['bench', on(up(34), 178, 215), 4], ['planter', on(up(16), 100, 134), 6], ['downspout', s => s.climb === 1, 4], ['up it', s => s.climb === 1 && s.y < up(150), 4], ['porch roof', on(up(U), 40, 70), 10],
     ['across the porch roof', on(up(U), 210, 250), 6], ['bedroom window', on(up(U + 48), 296, 330), 12], ['piggy bank', got(9), 8], ['bed', on(up(U + 45), 470, 500), 6], ['headboard', on(up(U + 88), 534, 546), 6],
-    ['first bedroom curtain', s => s.climb === 3, 4], ['up it', s => s.climb === 3 && s.y < up(U + 150), 6], ['second bedroom curtain', s => s.climb === 4, 4], ['up that one', s => s.climb === 4 && s.y < up(U + 144), 6], ['wardrobe', on(up(U + 132), 750, 800), 8],
-    ['window above the door', on(up(U + 158), 880, 905), 12], ['second alarm clock', got(10), 8], ['bunk bed curtain', s => s.climb === 5, 4], ['up it', s => s.climb === 5 && s.y < up(U + 60), 4], ['top bunk', on(up(U + 112), 1140, 1178), 8], ['second snow globe', got(11), 8], ['box', s => s.won, 0]],
+    ['blanket ladder', s => s.climb === 2, 4], ['up it', s => s.climb === 2 && s.y < up(U + 146), 6], ['ivy', s => s.climb === 3, 4], ['up that', s => s.climb === 3 && s.y < up(U + 146), 6], ['wardrobe', on(up(U + 132), 750, 800), 8],
+    ['window above the door', on(up(U + 158), 880, 905), 12], ['second alarm clock', got(10), 8], ['bunk bed ladder', s => s.climb === 4, 4], ['up it', s => s.climb === 4 && s.y < up(U + 60), 4], ['top bunk', on(up(U + 112), 1140, 1178), 8], ['second snow globe', got(11), 8], ['box', s => s.won, 0]],
   /* things that need room around them in real life: what, from what, and how many pixels at least. 23 pixels are about a foot */
   apart: [
     ['kitchen counter', 'kitchen table', 38], ['kitchen counter', 'wall between the dining room and the kitchen', 20], ['kitchen stool', 'wall between the kitchen and the hall', 20], ['dining chair', 'wall between the dining room and the kitchen', 30], ['dining chair', 'sideboard', 28], ['sideboard', 'china cabinet', 38], ['china cabinet', 'dining room gate', 28],
-    ['end table', 'wall between the living room and the dining room', 20], ['sofa arm', 'curtain box over the doorway to the music room', 24], ['footboard', 'low chest of drawers', 16], ['headboard', 'top of the wardrobe', 69], ['top of the wardrobe', 'wall between the bedroom and the kid’s room', 60], ['porch bench', 'planter', 38],
+    ['end table', 'wall between the living room and the dining room', 20], ['footboard', 'low chest of drawers', 16], ['headboard', 'top of the wardrobe', 69], ['top of the wardrobe', 'wall between the bedroom and the kid’s room', 60], ['porch bench', 'planter', 38],
     ['toy chest', 'top bunk', 46], ['top of the closet', 'wall between the kid’s room and the upstairs hall', 36]
   ],
   /* ways through that must always work: from a spot, to a floor (its height, and the part of it) */
@@ -30,7 +29,7 @@ module.exports = {
   /* shortcuts that must stay closed: from a spot, to a floor, while staying inside a box (x0, y0, x1, y1) */
   never: [
     ['over the dining room gate without the china cabinet', [1277, up(50)], [up(0), 780, 905], [780, up(106), 1420, up(-10)]],
-    ['out of the living room without a curtain', [645, up(0)], [up(104), 282, 340], [345, up(230), 480, up(-10)]], ['up to the porch roof without the downspout', [150, up(-2)], [up(U), 40, 290], [60, up(400), 285, up(-30)]],
+    ['up the bookcase without the curtain', [645, up(0)], [up(126), 384, 440], [366, up(230), 700, up(-10)]], ['up to the porch roof without the downspout', [150, up(-2)], [up(U), 40, 290], [60, up(400), 285, up(-30)]],
     ['bedroom floor straight up to the wardrobe', [830, up(U)], [up(U + 132), 712, 800], [662, up(460), 860, up(U - 10)]],
     ['kid’s room floor straight up to the closet', [1290, up(U)], [up(U + 132), 1302, 1390], [1182, up(460), 1425, up(U - 10)]]
   ],

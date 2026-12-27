@@ -97,8 +97,8 @@ const BLOCKS = (() => {
     const lit = (x, h1, h0) => slab(x, -21, 30, h1, h0, C.lit), inner = (x, h1, h0) => slab(x, -30, 30, h1, h0, C.inner);
     sashes(-21, 30, 0, 1); sashes(-21, 30, U, 2);          // again, because the rooms cover their near edge
     for (const x of [DINE, MID]) inner(x, TOP, 0); inner(HALL, U - 20, 0); inner(END, TOP, 0); for (const x of [DINE, MID, HALL]) lit(x, 160, 0);
-    /* the small windows above the bedroom doors: the first is open, the second shut */
-    for (const [x, c] of [[DINE, C.lit], [MID, C.pane]]) { slab(x, -21, 30, U + OVERTOP, U + OVER, C.frame); slab(x, -18, 30, U + OVERTOP - 3, U + OVER + 2, c); }
+    /* the small open window above the bedroom door. The wall above the kid's room door is plain */
+    slab(DINE, -21, 30, U + OVERTOP, U + OVER, C.frame); slab(DINE, -18, 30, U + OVERTOP - 3, U + OVER + 2, C.lit);
     ell(1288, up(182), 26, 7, C.lit); rect(1287, up(210), 1289, up(188), K);
     const shut = (x, d0) => { slab(x, Math.max(d0, -20), 26, U + 154, U, C.back); for (const [a, b] of [[-12, 0], [6, 18]]) if (b > d0) for (const [h1, h0] of [[140, 82], [68, 14]]) slab(x, a, b, U + h1, U + h0, C.side); rect(x + 20, up(U + 78) + 6, x + 24, up(U + 78) + 10, C.lit); }; shut(DINE, -20); shut(MID, -20);
     /* everything the cat can stand on or climb */
@@ -128,7 +128,7 @@ const BLOCKS = (() => {
       /* the opening itself: nothing in front of the cat there */
       const x = OUT - ox; for (let i = 0; i < 30; i++) g.clearRect(x + i, up(h + a) + Math.round(i / 3), 1, a - b); g.clearRect(x + 30, up(h + a) + 11, 19, a - b - 1); edge(OUT, h + a); edge(OUT, h + b); }
     for (const [k, y, n] of [['proof', u + 1, 24], ['deck', up(-2) + 1, G - up(-2) + 10]]) { g.save(); g.beginPath(); g.rect(OUT - ox, y, 30, n); g.clip(); draw(all.find(p => p.look === k)); g.restore(); }          // the porch is fixed to this wall, so its near corner is in front of it
-    cut(DINE, TOP, U + OVERTOP, C.inner); edge(DINE, U + OVERTOP); cut(DINE, U + OVER, U, C.inner); edge(DINE, U + OVER); cut(MID, TOP, U, C.inner); slab(MID, 0, 30, U + OVERTOP, U + OVER, C.frame, false); slab(MID, 0, 30, U + OVERTOP - 3, U + OVER + 2, C.pane, false);
+    cut(DINE, TOP, U + OVERTOP, C.inner); edge(DINE, U + OVERTOP); cut(DINE, U + OVER, U, C.inner); edge(DINE, U + OVER); cut(MID, TOP, U, C.inner);
     for (const x of [DINE, MID]) shut(x, 0); for (const x of [DINE, MID, HALL]) { cut(x, U - 20, 160, C.inner); edge(x, 160); } cut(END, TOP, -20, C.inner);
     near(TURN, up(LAND), END, F); for (let i = N; i; i--) near(...steps(i)); rect(END + 30, up(LAND), END + 48, G + 10, C.cut); line(END + 30, up(LAND), END + 30, G + 10);
     for (const p of gates) gate(p, p.y + 78, 1); post(76, 24);

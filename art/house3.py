@@ -494,7 +494,7 @@ def main():
     S.mix(poly((338,up(156)),(338,up(104)),(430,fl+8),(560,fl+8))&r,'#fff0b8',.16)
     set_back(lambda:side_table(812,846,fl-42,fl,3),r,24); crisp(lambda:sofa(fl),r); set_back(lambda:side_table(454,488,fl-42,fl,4),r,24); set_back(lambda:bookcase(fl),r,24); crisp(curtain,r,4,2)
     # kid's room
-    fl=F1; r=room(DINE-24,MID,U_,TOP,paper_kid,lambda M:boards(M,F1,9),sc_kid,'#c2b48e',wood,lambda M:rug(1262,F1,84,((1,'#fffdf0'),(.92,'#5f86c0'),(.62,'#f2dfa0'),(.54,'#5f86c0')),M)); sidedoor(MID,F1,CREAMD); overwindow(MID,False)
+    fl=F1; r=room(DINE-24,MID,U_,TOP,paper_kid,lambda M:boards(M,F1,9),sc_kid,'#c2b48e',wood,lambda M:rug(1262,F1,84,((1,'#fffdf0'),(.92,'#5f86c0'),(.62,'#f2dfa0'),(.54,'#5f86c0')),M)); sidedoor(MID,F1,CREAMD)          # plain wall above this door: only the bedroom door has a window over it, because the cat goes through that one
     set_back(lambda:kids(fl),r,28); set_back(lambda:bookshelf(fl),r,22,3,6); PR.soft(lambda:PR.books(1201,fl-142,((5,17,'blue'),(6,14,'gold'),(4,18,'green'),(7,15,'red'),(5,17,'cream'))),'#c2b48e',.92,.96,2,1,.3); PR.soft(lambda:teddy(fl),'#c2b48e',.90,.95,4,2,.4); set_back(lambda:bunk(fl),r); set_back(lambda:toychest(fl),r,28)
     # bedroom
     r=room(OUT+30,DINE,U_,TOP,paper_bed,lambda M:boards(M,F1,6),sc_bed,'#93a0b4',wood,lambda M:rug(556,F1,96,((1,'#ead9b4'),(.92,'#7f6a9a'),(.66,'#ead9b4'),(.58,'#a58fbf')),M),side(DINE,-21,30,U_+OVERTOP,U_+OVER)); sidedoor(DINE,F1,CREAMD); overwindow(DINE,True)
@@ -508,8 +508,8 @@ def main():
     # near halves of the walls, and the sawn edges
     near(OUT,EAVE+4,U_+RAIL-1); near(OUT,U_+SILL-1,HEAD); near(OUT,RAIL+1,GROUND); front((X>=OUT)&(X<OUT+30)&(Y>F1+1)&(Y<F1+26)); front((X>=OUT)&(X<OUT+30)&(Y>up(-2)+1)&(Y<G+10))
     near(DINE,TOP,U_+OVERTOP); near(DINE,U_+OVER-1,U_); near(MID,TOP,U_); [near(x,CEIL,160) for x in (DINE,MID,HALL)]; near(END,TOP,0)
-    cut_wall(OUT,EAVE,U_+HEAD); cut_wall(OUT,U_+SILL,HEAD); cut_wall(OUT,SILL,GROUND); cut_wall(DINE,TOP,U_+OVERTOP); cut_wall(DINE,U_+OVER,U_); cut_wall(MID,TOP,U_+OVERTOP); cut_wall(MID,U_+OVER,U_); [cut_wall(x,CEIL,160) for x in (DINE,MID,HALL)]; cut_wall(END,EAVE,GROUND)
-    reveal(OUT,U_+HEAD,U_+SILL,(U_+HEAD,U_+RAIL)); reveal(OUT,HEAD,SILL,(RAIL,SILL)); reveal(DINE,U_+OVERTOP,U_+OVER); reveal(MID,U_+OVERTOP,U_+OVER,(U_+OVERTOP,U_+OVER))
+    cut_wall(OUT,EAVE,U_+HEAD); cut_wall(OUT,U_+SILL,HEAD); cut_wall(OUT,SILL,GROUND); cut_wall(DINE,TOP,U_+OVERTOP); cut_wall(DINE,U_+OVER,U_); cut_wall(MID,TOP,U_); [cut_wall(x,CEIL,160) for x in (DINE,MID,HALL)]; cut_wall(END,EAVE,GROUND)
+    reveal(OUT,U_+HEAD,U_+SILL,(U_+HEAD,U_+RAIL)); reveal(OUT,HEAD,SILL,(RAIL,SILL)); reveal(DINE,U_+OVERTOP,U_+OVER)
     FLR=('#c08a60','#e9bd8d'); cut_floor(OUT+48,FOOT+30,F1+10,up(CEIL)+10,FLR); cut_floor(OUT+30,END+48,F0+10,G+10,FLR); R(OUT+30,G+4,END+48,G+10,'#aeb8b4'); R(OUT+30,G+4,END+48,G+5,'#d6ddd6'); [R(x,G+4,x+1,G+10,'#7f8d8d') for x in range(OUT+60,END+48,34)]; T=up(EAVE); m=cutm(OUT+30,T+10,END+48,up(TOP)+10); f(m,'#b98a5e'); f(m&((X+2*Y)%11==0),'#a3764c'); [R(x,T+10,x+1,up(TOP)+10,'#6f5138') for x in range(OUT+80,END+48,58)]; R(OUT+30,T+10,END+48,T+14,'#8d5a4e'); R(OUT+30,T+10,END+48,T+11,'#c99a86'); R(OUT+30,T+14,END+48,T+15,K); R(OUT+30,up(TOP)+5,END+48,up(TOP)+10,'#f1e4c6'); R(OUT+30,up(TOP)+4,END+48,up(TOP)+5,K)
     f(ring(CUTS)&~CUTS&(X>=OUT+29)&(X<=END+48)&(Y>=T+9),K); front(CUTS|(grow(CUTS)&(X>=OUT+29)&(X<=END+48)&(Y>=T+9)))
     for x,h in ((OUT,RAIL+2),(OUT,U_+SILL),(DINE,U_+OVER)): crisp(lambda:thin_sill(x,h),np.ones((H,W),bool),3,3,.3)

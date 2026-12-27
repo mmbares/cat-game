@@ -8,13 +8,14 @@ LEVELS=[('level1','Level 1','Breakfast time','Get to the box on top of the china
         ('level2','Level 2','Out the window','Through the yard and into the greenhouse.','yard.png',(1990,286),'sit0',(2136,402)),
         ('level3','Level 3','Curtain call','The stairs are gated off, so climb: up the curtain, out over the porch and through the bedrooms.','house.png',(20,310),'sit0',(200,400)),
         ('level4','Level 4','Behind the walls','Up a tall house, through its vents and low gaps.','house.png',(880,164),'sit0',(1000,304)),
-        ('page','Level 8, a preview','Over the rooftops','Two houses, an alley and the roofs. Much harder. Levels 5 to 7 are not built yet.','town.png',(700,640),'sit0',(885,700)),
+        ('level5','Level 5','The hollow house','No stairs left. Knock ladders and planks into place to climb to the top.','house.png',(516,410),'sit0',(664,559)),
+        ('page','Level 8, a preview','Over the rooftops','Two houses, an alley and the roofs. Much harder. Levels 6 and 7 are not built yet.','town.png',(700,640),'sit0',(885,700)),
         ('testroom','Test room','Three new moves','Knock it into place, squeeze, wall kick. Plain shapes, to try how they feel.','flat.png',(280,316),'bat',(552,400))]
 # the cats on the front page: name, what to say, and how many different things to knock off, over all the levels, before the cat joins. art/catsheet.py draws them
 CATS=[('wonton','Wonton','Fluffy, and never impressed.',0),('charlie','Charlie','Quick paws, tidy white socks.',0),('biscuit','Biscuit','Warm, round and a little grumpy.',15)]
 UNCOUNTED={'testroom'}          # knock-offs here do not count toward a new cat
 CATPICS={c[0]:Image.open(f'play/cats/{c[0]}.png').convert('RGBA') for c in CATS}; WHERE=json.load(open('play/cats/where.json'))
-NEXT=4          # levels before this one offer a Next level button
+NEXT=5          # levels before this one offer a Next level button
 def png(im): o=io.BytesIO(); im.save(o,'PNG'); return 'data:image/png;base64,'+base64.b64encode(o.getvalue()).decode()
 def sprites(d): return json.loads(re.search(r'const SPR = (\{.*?\});',open(f'{d}/sprites.js').read(),re.S).group(1))
 def pose(c,p): x,y,w,h=WHERE[p]; return CATPICS[c].crop((x,y,x+w,y+h))

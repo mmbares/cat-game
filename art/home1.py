@@ -153,7 +153,7 @@ def wall_clock(x,y):
 def print_():
     R(640,130,720,200,'#f3ead2'); foliage([(680,176,5),(674,170,4),(686,170,4),(680,163,4)],.2,41,lo=2); f(ln(680,176,680,190),'#5e7a4a'); [f(em(a,b,2.6),'#e08d66') for a,b in ((674,166),(686,164),(680,158))]
 def living_scenery():
-    sash(60,184,146,300,lambda *a:morning(*a,71,'houses')); picture(342,178,414,228,hills); picture(200,216,224,250,boat)
+    sash(60,204,146,320,lambda *a:morning(*a,71,'houses')); picture(342,178,414,228,hills); picture(200,216,224,250,boat)
     v=N.vine; N.vine=vine; origin(-96,TOP); N.hanging_plant(); origin(0,0); N.vine=v
 def living_floor():
     d=lambda cy:cy-(Y+.5); oval=lambda cx,cy,rx,rd:np.sqrt(((X+.5-cx+3*d(cy))/rx)**2+(d(cy)/rd)**2); A=rm(28,BACK+1,LXB+40,NEAR)&~((X>=LXB)&(wall_of(LXB,LXF)[1]<NEAR+3))
@@ -165,8 +165,8 @@ def basket():
     c,l,d='#b98a52','#e0b67c','#7d5937'; o=em(84,413,37,9.5); S.mul(em(92,424,42,5)&(Y>=BACK),(.66,.64,.72)); f(grow(o),K); f(o,c); f(o&(((X//3)+(Y//2))%2==0),l); f(o&(((X//3)+(Y//2))%4==1),d); f(ring(em(84,411.6,31,6.4)),K); f(em(84,411.6,31,6.4),'#8d5637'); q=em(84,413,29,5.4); f(q,'#d98aa0'); f(em(80,411.4,20,3),'#f3b4bf'); f(rm(47,412,121,413)&o&~q,l)
     b=(em(84,414,37,9.5)&(Y>=416)); f(ring(b)&(Y>=416),K); f(b,c); f(b&(((X//3)+(Y//2))%2==0),l); f(b&(((X//3)+(Y//2))%4==1),d); f(b&(Y==416),'#f3d3a0')
 def kitchen_scenery():
-    sash(636,272,736,322,lambda *a:morning(*a,83,'houses'),.99,False); c=(636+736)//2; q=rm(c-2,272,c+2,322); f(ring(q)&rm(636,272,736,322),K); f(q,'#f1e6cb'); R(c+1,272,c+2,322,'#bfae93')
-    sash(970,232,1020,320,lambda *a:morning(*a,91)); sash(1284,240,1370,318,lambda *a:morning(*a,97),.46)
+    sash(636,272,736,320,lambda *a:morning(*a,83,'houses'),.99,False); c=(636+736)//2; q=rm(c-2,272,c+2,320); f(ring(q)&rm(636,272,736,320),K); f(q,'#f1e6cb'); R(c+1,272,c+2,320,'#bfae93')
+    sash(970,204,1020,320,lambda *a:morning(*a,91)); sash(1284,204,1370,320,lambda *a:morning(*a,97),.46)
     picture(664,148,696,190,print_); wall_clock(1160,168)
     # the duct behind the range hood runs up to the ceiling
     m=rm(1036,117,1062,262); f(ring(m),K); f(m,'#a9b9bd'); f(m&(X<1041),'#dfe8e6'); f(m&(X>=1055),'#7d9096'); [R(1036,y,1062,y+2,'#7d9096') for y in (164,214)]; S.drop(m,4,0,.36)
@@ -316,7 +316,7 @@ def main():
     layer(living_scenery,lroom); layer(living_floor,lroom); layer(kitchen_scenery,kroom); lf=lroom&(Y>=BACK)&~((X>=LXB)&(V<NEAR)); KU,KV,KA=wall_of(KXB,KXF); kf=kroom&(Y>=BACK)&~KA
     Q.P[2:]=P[2:]; T1,T2='#5d7c82','#8f8f76'; Q.push(lroom&~lf,T1,P[2],P[3],.86); Q.push(lf,'#83624c',.80,.95,.9,0); Q.push(kroom&~kf,T2,P[2],P[3],.86); Q.push(kf,'#a07a62',.78,.92,.9,0)
     # sun through the living room window, onto the basket
-    beam([(62,190),(146,190),(150,424),(20,424)],.10); S.mix(lf&pm([(34,412),(134,412),(150,426),(20,426)]),'#fff0b8',.30); beam([(972,236),(1020,236),(1012,342),(936,342)],.12); S.mix(rm(970,232,1020,320),'#fff3c4',.20); S.mix(rm(1284,240,1370,318),'#fff3c4',.12)
+    beam([(62,210),(146,210),(150,424),(20,424)],.10); S.mix(lf&pm([(34,412),(134,412),(150,426),(20,426)]),'#fff0b8',.30); beam([(972,208),(1020,208),(1012,342),(936,342)],.12); S.mix(rm(970,204,1020,320),'#fff3c4',.20); S.mix(rm(1284,204,1370,320),'#fff3c4',.12)
     PR.soft(basket,T1,.92,.96,3,2,.3); PR.soft(bowl,T2,.86,.92,3,2,.3)
     w=(lroom&~lf)|(kroom&~kf); add=lambda fn,sx=5,sy=3,a=.46,only=None: place(fn,sx,sy,a,w if only is None else only); anyw=lroom|kroom; soft=lambda fn,t,k=.80,sx=3,sy=2: PR.soft(fn,t,k,.90,sx,sy,.34)
     # living room

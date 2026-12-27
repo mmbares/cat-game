@@ -31,6 +31,7 @@ A new level appears in the build once it has a line in `LEVELS` in `play/build.p
 | `level4` | Behind the walls. `front.png` and `near.png` are the parts of its picture that go over the cat: the near halves of walls, the frames of the vents, and the fronts of solid furniture |
 | `page` | Over the rooftops |
 | `blockout4` | Level 4, Behind the walls, in plain shapes. Copy it to start a tall house, or a level with squeezing. Its picture has a front layer that goes over the cat |
+| `blockout5` | Level 5, The hollow house, in plain shapes: a house being renovated, where ladders, planks, a tool box and a dust sheet are knocked into place. Not in the build yet. Copy it to start a level where things fall and make a way. What can fall is in `pushes`, and `after`, `until` and `before` say which floors and walls come and go with it |
 | `testroom` | Test room for three new moves: knock it into place, squeeze and wall kick |
 | `blockout`, `blockout2` | Levels 1 and 2 in plain shapes. Copy `blockout2` to start a level that goes outside, or `blockout` for one that stays in one house |
 | `blockout3` | Level 3, Curtain call, in plain shapes. The stairs are gated off and the way up is outside. Copy it to start a house with two floors, things to climb or a side that shows how deep it is. Its picture has a front layer that goes over the cat |
@@ -40,9 +41,9 @@ A new level appears in the build once it has a line in `LEVELS` in `play/build.p
 
 Each folder has its own copy of `near.js`, all of them the same. It keeps the cat from being drawn through walls and furniture. When a level is drawn, give each wall in `level.js` an `edge`: how far its front is drawn past its right side.
 
-Each folder has its own copy of `engine.js`. There are two versions. `testroom`, `level4` and `blockout4` have the newer one with the three new moves. All the other folders share the older one, so copy a change to every folder that has the same version.
+Each folder has its own copy of `engine.js`. There are two versions. `testroom`, `level4`, `blockout4` and `blockout5` have the newer one with the three new moves. All the other folders share the older one, so copy a change to every folder that has the same version.
 
-`level4` and `blockout4` also share `sheet.png` and `sprites.js`, so copy those too.
+`level4`, `blockout4` and `blockout5` also share `sheet.png` and `sprites.js`, so copy those too.
 
 In `testroom`, `blockout3` and `blockout4`, `flat.png` is only the picture for the card on the front page. In `testroom` and `level4`, `sheet.png` includes the flattened cat, which the scripts in `art` can't redraw yet.
 
@@ -52,7 +53,7 @@ Run these from the top folder. The check needs Node. The rest needs Python 3.
 
     pip install -r requirements.txt
     python3 play/build.py             # makes out/Cat game.html, which is not kept in the repo
-    node check/check.js level1        # also level2, level3, level4, blockout3 or blockout4, or no name for Over the rooftops
+    node check/check.js level1        # also level2, level3, level4, blockout3, blockout4 or blockout5, or no name for Over the rooftops
     node check/test-room.js           # the test room
-    python3 check/browser.py level1   # also level2, level3, level4, blockout3, blockout4 or page; needs Chrome
+    python3 check/browser.py level1   # also level2, level3, level4, blockout3, blockout4, blockout5 or page; needs Chrome
     python3 check/menu.py             # the front page and the cats, after a build; needs Chrome

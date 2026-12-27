@@ -16,6 +16,7 @@ It ends with PASSED or FAILED. `FAIL` means fix it. `LOOK` means it works, but s
 | 1. The level file | Every floor, wall, knock-off, start and return point makes sense, every platform is a real thing with a use, every obstacle has its own reason to be there, things that need room around them have it, and whatever the cat knocks really falls off |
 | 2. Hidden edges and walls | The cat cannot stand on a hidden floor, get inside a wall or fall out of the level |
 | 3. Getting everywhere | Every floor, rope and knock-off can be reached, and the box can be reached from everywhere |
+| 3b. Knocking things into place | In a level where things fall and make a way: each one can be reached from everywhere before it, in order, none can be skipped, and the box can't be reached early. The other searches look at the level with everything down, and part 2 also before anything has fallen |
 | 4. Ways through | Every window, skylight and hole works in both directions, shortcuts stay closed, and the cat can't come up through furniture from below (in levels whose rules have a `behind` list) |
 | 5. The main route | The saved run still wins, and no jump on it needs perfect timing |
 | 6. Empty stretches | Finds long floors with nothing to do, and falls that take long to undo |

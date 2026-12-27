@@ -12,7 +12,7 @@ LEVELS=[('level1','Level 1','Breakfast time','Get to the box on top of the china
         ('page','Level 8, a preview','Over the rooftops','Two houses, an alley and the roofs. Much harder. Levels 6 and 7 are not built yet.','town.png',(700,640),'sit0',(885,700)),
         ('testroom','Test room','Three new moves','Knock it into place, squeeze, wall kick. Plain shapes, to try how they feel.','flat.png',(280,316),'bat',(552,400))]
 # the cats on the front page: name, what to say, and how many different things to knock off, over all the levels, before the cat joins. art/catsheet.py draws them
-CATS=[('wonton','Wonton','Fluffy, and never impressed.',0),('charlie','Charlie','Quick paws, tidy white socks.',0),('biscuit','Biscuit','Warm, round and a little grumpy.',15)]
+CATS=[('wonton','Wonton','Fluffy, and never impressed.',0),('charlie','Charlie','Quick paws, tidy white socks.',15),('biscuit','Biscuit','Warm, round and a little grumpy.',30)]
 UNCOUNTED={'testroom'}          # knock-offs here do not count toward a new cat
 CATPICS={c[0]:Image.open(f'play/cats/{c[0]}.png').convert('RGBA') for c in CATS}; WHERE=json.load(open('play/cats/where.json'))
 NEXT=5          # levels before this one offer a Next level button
@@ -116,14 +116,14 @@ const LEVELS={json.dumps([page(i,l[0],l[4]) for i,l in enumerate(LEVELS)]).repla
 const SHEETS={json.dumps([{c[0]:sheet(l[0],c[0]) for c in CATS} for l in LEVELS])},KEYS={json.dumps([None if l[0] in UNCOUNTED else l[0] for l in LEVELS])},CATS={json.dumps({c[0]:dict(name=c[1],need=c[3]) for c in CATS})};
 const POSES={json.dumps({c[0]:dict(face=png(pose(c[0],'sit0').crop((8,2,56,50))),**{p:png(pose(c[0],p)) for p in sorted({l[6] for l in LEVELS})}) for c in CATS})};
 const main=document.querySelector('main'),cards=[...document.querySelectorAll('[data-i]')];let frame=null,now=0;
-/* which cat, and what has been knocked off in each level. Kept in this browser; without storage it lasts until the page closes */
-const picks=[...document.querySelectorAll('.pick')],news=document.getElementById('news');let cat='{CATS[0][0]}',off={{}},timer=0;
+/* which cat, what has been knocked off in each level, and which cats have joined. A cat that has joined stays, even if a later build asks for more. Kept in this browser; without storage it lasts until the page closes */
+const picks=[...document.querySelectorAll('.pick')],news=document.getElementById('news');let cat='{CATS[0][0]}',off={{}},joined=[],timer=0;
 try{{const d=JSON.parse(localStorage.getItem('cat-game')||'{{}}');take(d)}}catch(e){{}}
-function take(d){{if(d&&d.off&&typeof d.off==='object')for(const k of KEYS)if(k&&Array.isArray(d.off[k]))add(k,d.off[k]);if(d&&CATS[d.cat]&&!locked(d.cat))cat=d.cat}}
+function take(d){{if(d&&d.off&&typeof d.off==='object')for(const k of KEYS)if(k&&Array.isArray(d.off[k]))add(k,d.off[k]);if(d&&Array.isArray(d.joined))joined=d.joined.filter(c=>CATS[c]);else if(total()>=15)joined=['biscuit'];/* older saves: Biscuit needed 15 */if(d&&CATS[d.cat]&&!locked(d.cat))cat=d.cat}}
 function add(k,a){{off[k]=[...new Set([...(off[k]||[]),...a.filter(Number.isInteger)])]}}
 function total(){{return Object.values(off).reduce((n,a)=>n+a.length,0)}}
-function locked(c){{return total()<CATS[c].need}}
-function save(){{try{{localStorage.setItem('cat-game',JSON.stringify({{cat,off}}))}}catch(e){{}}}}
+function locked(c){{return!joined.includes(c)&&total()<CATS[c].need}}
+function save(){{joined=Object.keys(CATS).filter(c=>!locked(c));try{{localStorage.setItem('cat-game',JSON.stringify({{cat,off,joined}}))}}catch(e){{}}}}
 function show(){{for(const b of picks){{const c=b.dataset.cat,l=locked(c),w=b.querySelector('.w'),n=CATS[c].need-total();b.setAttribute('aria-checked',c===cat);b.setAttribute('aria-disabled',l);b.tabIndex=c===cat?0:-1;w.textContent=l?`Knock off ${{n}} more ${{n===1?'thing':'things'}} to unlock.`:w.dataset.say}}
 document.querySelectorAll('.cat').forEach(e=>e.style.backgroundImage=`url(${{POSES[cat][e.dataset.pose]}})`)}}
 function pick(c){{if(locked(c))return;cat=c;save();show()}}
@@ -147,7 +147,7 @@ if(x&&x!==side)go(x,0);else if(y&&y!==rise)go(0,y);if(!mute&&(b[0]&&!was[0]||b[9
 addEventListener('focus',()=>frame&&frame.contentWindow.focus());
 /* as an artifact, a new build reloads the page: go back to the level that was open */
 const name=i=>cards[i].querySelector('b').textContent,hot=window.claude&&window.claude.hot,back=d=>{{if(d){{take(d);show()}}const i=d?cards.findIndex((c,i)=>name(i)===d.level):-1;if(i>=0)play(i)}};
-if(hot&&hot.snapshot)hot.snapshot(()=>({{level:frame?name(now):'',cat,off}}));hot&&hot.ready?hot.ready(back):back(hot&&hot.data);
+if(hot&&hot.snapshot)hot.snapshot(()=>({{level:frame?name(now):'',cat,off,joined}}));hot&&hot.ready?hot.ready(back):back(hot&&hot.data);
 </script>
 </body>
 </html>

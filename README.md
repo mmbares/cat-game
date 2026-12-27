@@ -34,6 +34,8 @@ A new level appears in the build once it has a line in `LEVELS` in `play/build.p
 | `check` | The level check and the browser test. See its [README](check/README.md) |
 | `art` | The code that draws everything. See its [README](art/README.md) |
 
+Each folder has its own copy of `near.js`, all of them the same. It keeps the cat from being drawn through walls and furniture. When a level is drawn, give each wall in `level.js` an `edge`: how far its front is drawn past its right side.
+
 Each folder has its own copy of `engine.js`. The levels and plain-shape versions share the same one, so copy a change to all five. The test room has a newer one with the three new moves, which the levels don't have yet.
 
 In `testroom`, `flat.png` is only the picture for its card on the front page. `sheet.png` includes the flattened cat, which the scripts in `art` can't redraw yet.

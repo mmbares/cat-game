@@ -7,7 +7,7 @@
    conditioner, 10 feet between the grill and any building, 3 feet of room to cook. The clothesline is by the laundry room, away from the smoke. */
 const FLOOR = 480, up = h => FLOOR - h;
 /* look names the kind of thing it is; the plain-shapes version in blockout2 draws each kind from it */
-const P = (x0, x1, h, use, look = 'box', holds = '', kind = '') => ({ x0, x1, y: up(h), kind, use, look, holds }), W = (x0, h1, x1, h0, use, why = '') => ({ x0, y0: up(h1), x1, y1: up(h0), use, why });
+const P = (x0, x1, h, use, look = 'box', holds = '', kind = '') => ({ x0, x1, y: up(h), kind, use, look, holds }), W = (x0, h1, x1, h0, use, why = '', edge = 1) => ({ x0, y0: up(h1), x1, y1: up(h0), use, why, edge });
 const LEVEL = {
   name: 'Out the window',
   left: -36, w: 2552, h: 560, x0: -4, x1: 2508, top: up(264),          // nothing lets the cat get higher than top, so the roofs need no floor
@@ -37,8 +37,9 @@ const LEVEL = {
   walls: [
     W(-20, 330, 548, 310, 'house roof'), W(-20, 310, 28, -20, 'outside wall of the house'), W(500, 310, 548, 168, 'outside wall of the house'), W(500, 98, 548, -20, 'outside wall of the house'), W(-20, 0, 548, -20, 'laundry room floor'),
     // the greenhouse walls are thin: the cat goes through between the near and the far edge of what is drawn
-    W(1526, 310, 2004, 290, 'greenhouse roof'), W(1526, 290, 1544, 154, 'glass wall of the greenhouse'), W(1526, 84, 1544, -20, 'glass wall of the greenhouse'), W(1526, 0, 2004, -20, 'greenhouse floor'),
-    W(1986, 290, 2004, 240, 'glass wall of the greenhouse'), W(1986, 184, 2004, 108, 'glass wall of the greenhouse'), W(1986, 38, 2004, -20, 'glass wall of the greenhouse'),
+    // so their near edge is drawn 30 past them (the last number, for near.js)
+    W(1526, 310, 2004, 290, 'greenhouse roof'), W(1526, 290, 1544, 154, 'glass wall of the greenhouse', '', 30), W(1526, 84, 1544, -20, 'glass wall of the greenhouse', '', 30), W(1526, 0, 2004, -20, 'greenhouse floor'),
+    W(1986, 290, 2004, 240, 'glass wall of the greenhouse', '', 30), W(1986, 184, 2004, 108, 'glass wall of the greenhouse', '', 30), W(1986, 38, 2004, -20, 'glass wall of the greenhouse', '', 30),
     W(2483, 290, 2534, -20, 'back yard fence', 'goes all the way round the yard and keeps it private')
   ],
   climbs: [],

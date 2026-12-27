@@ -6,7 +6,7 @@
    whole way round again. Things along one wall stand side by side, never one behind another, and the fridge has room to open. */
 const FLOOR = 420, up = h => FLOOR - h;
 /* form is how a thing is built (box, legs, shelf, hang); only the plain-shapes version of the level reads it */
-const P = (x0, x1, h, use, form = 'box', holds = '', kind = '') => ({ x0, x1, y: up(h), kind, use, form, holds }), W = (x0, h1, x1, h0, use, why = '') => ({ x0, y0: up(h1), x1, y1: up(h0), use, why });
+const P = (x0, x1, h, use, form = 'box', holds = '', kind = '') => ({ x0, x1, y: up(h), kind, use, form, holds }), W = (x0, h1, x1, h0, use, why = '', edge = 1) => ({ x0, y0: up(h1), x1, y1: up(h0), use, why, edge });
 const LEVEL = {
   name: 'Breakfast time',
   left: -36, w: 1660, h: 480, x0: -4, x1: 1640,
@@ -27,15 +27,16 @@ const LEVEL = {
     P(1104, 1216, 196, 'top of a kitchen cupboard', 'none'), P(1028, 1104, 168, 'top of the range hood', 'none'), P(950, 1028, 160, 'herb shelf across the window', 'shelf', 'pots of herbs'), P(862, 950, 196, 'top of a kitchen cupboard', 'none'),
     P(752, 850, 196, 'top of a china cupboard', 'none'), P(612, 752, 168, 'plate shelf over the window', 'shelf', 'plates standing up'), P(528, 612, 196, 'top of a china cupboard', 'none')
   ],
+  /* The last number is how far the front is drawn past the right side: 1 for the walls of the house, about 9 for furniture. near.js uses it. */
   /* Every wall and obstacle says what it is (use) and why a real house would have it there (why). "It stops the cat" is not a reason.
      Plain walls, floors and roofs explain themselves. */
   walls: [
     W(-20, 330, 1644, 310, 'ceiling'), W(-20, 310, 28, 0, 'outside wall'), W(1596, 310, 1644, 0, 'outside wall'), W(-20, 0, 1644, -20, 'ground'),
     W(480, 310, 528, 160, 'wall between the living room and the dining room'),                        // open below: an archway
-    W(830, 84, 878, 0, 'breakfast bar', 'the raised end of the counter, where people eat perched on stools'),
-    W(172, 18, 228, 0, 'low footstool', 'somewhere to put your feet up'), W(308, 34, 436, 0, 'couch', 'somewhere to sit'), W(308, 44, 326, 34, 'couch arm', 'part of the couch'), W(418, 44, 436, 34, 'couch arm', 'part of the couch'),
-    W(528, 196, 612, 134, 'china cupboard', 'the good plates'), W(752, 196, 850, 134, 'china cupboard', 'the good glasses, above the buffet'),
-    W(862, 196, 950, 134, 'kitchen cupboard', 'everyday plates and mugs'), W(1104, 196, 1216, 134, 'kitchen cupboard', 'cereal and cans'), W(1028, 168, 1104, 134, 'range hood', 'takes the steam from the stove below')
+    W(830, 84, 878, 0, 'breakfast bar', 'the raised end of the counter, where people eat perched on stools', 9),
+    W(172, 18, 228, 0, 'low footstool', 'somewhere to put your feet up', 10), W(308, 34, 436, 0, 'couch', 'somewhere to sit', 9), W(308, 44, 326, 34, 'couch arm', 'part of the couch', 10), W(418, 44, 436, 34, 'couch arm', 'part of the couch', 10),
+    W(528, 196, 612, 134, 'china cupboard', 'the good plates', 8), W(752, 196, 850, 134, 'china cupboard', 'the good glasses, above the buffet', 8),
+    W(862, 196, 950, 134, 'kitchen cupboard', 'everyday plates and mugs', 8), W(1104, 196, 1216, 134, 'kitchen cupboard', 'cereal and cans', 8), W(1028, 168, 1104, 134, 'range hood', 'takes the steam from the stove below', 11)
   ],
   climbs: [],
   /* Things to knock off belong where they are: a plate in a row of plates, a mug by the sink, cookies out of reach on top of the cupboards. */

@@ -1,7 +1,7 @@
 /* Draws the level, reads the controls and keeps score. The movement itself lives in engine.js. */
 {
 const $ = id => document.getElementById(id), L = LEVEL, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, coarse = matchMedia('(pointer:coarse)').matches;
-const view = document.createElement('canvas'), v = view.getContext('2d'), cv = $('game'), g = cv.getContext('2d');
+const behind = document.createElement('canvas'), view = document.createElement('canvas'), v = view.getContext('2d'), cv = $('game'), g = cv.getContext('2d');
 const pics = {}, clamp = (a, lo, hi) => Math.max(lo, Math.min(hi, a)), R = Math.round;
 let VW = 640, VH = 360, T = 0, mode = 'demo', place = -1, begin = 0, s, cam = { x: 0, y: 0 }, bits = [], fade = 0, after = null, wonT = 0, batT = 0, drops = [], mess = [], stride = 0, still = 0, squash = [], swing = 0, script = [], clock = 0, slow = false, solid = false, loud = false, key = { x: 0, y: 0, jump: false };
 /* ---------- controls: arrows and one button ---------- */
@@ -33,7 +33,7 @@ function controller() {
 /* ---------- sound, off until asked for ---------- */
 let ac = null; function beep(f0, f1, len, type = 'triangle', vol = .07, wait = 0) { if (!loud || mode === 'demo') return; try { ac = ac || new AudioContext(); const t = ac.currentTime + wait, o = ac.createOscillator(), a = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + len); a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + len); } catch (e) {} }
 /* ---------- flow ---------- */
-function put(i, off) { const p = L.spots[i]; s = spawn(L, p.x, p.y, p.face); s.spot = i; if (off) s.off = off.slice(); still = 0; bits = []; squash = []; batT = 0; fit(true); place = -1; show(); }
+function put(i, off) { NEAR.reset(); const p = L.spots[i]; s = spawn(L, p.x, p.y, p.face); s.spot = i; if (off) s.off = off.slice(); still = 0; bits = []; squash = []; batT = 0; fit(true); place = -1; show(); }
 const load = () => { script = DEMO.split(' ').map(t => [t.charCodeAt(0) - 48, +t.slice(1)]); };
 const next = () => { while (script.length && script[0][1] <= 0) script.shift(); if (!script.length) return { x: 0, y: 0, jump: false }; script[0][1]--; const c = script[0][0], q = c % 9; return { x: Math.floor(q / 3) - 1, y: q % 3 - 1, jump: c >= 9 }; };
 function wipe(fn) { fade = 1; after = fn; }
@@ -109,7 +109,10 @@ function draw() {
   /* things teeter when the cat comes near */
   L.knocks.forEach((t, i) => { if (s.off[i]) return; const near = Math.abs(t.x - s.x) < 64 && Math.abs(t.y - s.y) < 40; thing(t.kind, X(t.x), Y(t.y + (t.hung ? SPR[t.kind][3] - 6 : 0)), near && !calm ? Math.sin(T / 3.2) * .09 : 0); const p = (T + i * 53) % 210; if (p < 15) { const n = [1, 2, 2, 1, 0][Math.floor(p / 3)], a = X(t.x + 6), b = Y(t.y - 13); v.fillStyle = '#fffdf0'; v.fillRect(a - n, b, n * 2 + 1, 1); v.fillRect(a, b - n, 1, n * 2 + 1); } });
   if (squash[1] > 0) { const p = L.plats[squash[0]]; v.fillStyle = `rgba(255,253,240,${squash[1] / 30})`; v.beginPath(); v.ellipse(X(s.x), Y(p.y + 3), 26 - squash[1], 4, 0, 0, 7); v.fill(); }
-  if (!wonT) { const n = name(), r = SPR[n]; let to = 0; if (s.on >= 0) { const w = span(); if (w) { const m = Math.min(8, (w[1] - w[0]) / 2); to = clamp(s.x, w[0] + m, w[1] - m) - s.x; } } off += (to - off) * .4; const cl = s.climb >= 0; v.save(); v.translate(R(X(s.x + (cl ? -s.face * 9 : off))), R(Y(s.y))); if (s.face < 0) v.scale(-1, 1); v.drawImage(pics.sheet, r[0], r[1], r[2], r[3], -34, -48, r[2], r[3]); v.restore(); }
+  /* everything behind the cat, kept so that near.js can put back what the cat must not be drawn over */
+  if (behind.width !== VW || behind.height !== VH) { behind.width = VW; behind.height = VH; } behind.getContext('2d').drawImage(view, 0, 0);
+  if (!wonT) { const n = name(), r = SPR[n]; let to = 0, room = 99; if (s.on >= 0) { const w = span(); if (w) { room = Math.max(0, w[1] + 4 - s.x); const m = Math.min(8, (w[1] - w[0]) / 2); to = clamp(s.x, w[0] + m, w[1] - m) - s.x; } } off += (to - off) * .4; const by = NEAR.shift(L, s, n, room, T), cl = s.climb >= 0; v.save(); v.translate(R(X(s.x + (cl ? -s.face * 9 : off) + by)), R(Y(s.y))); if (s.face < 0) v.scale(-1, 1); v.drawImage(pics.sheet, r[0], r[1], r[2], r[3], -34, -48, r[2], r[3]); v.restore(); }
+  if (!wonT) NEAR.cover(L, s, (x, y, w, h) => { const a = Math.max(0, X(x)), b = Math.max(0, Y(y)), c = Math.min(VW, X(x) + w), d = Math.min(VH, Y(y) + h); if (c > a && d > b) v.drawImage(behind, a, b, c - a, d - b, a, b, c - a, d - b); });
   for (const p of POSTS) if (p[1] > cx - 20 && p[1] < cx + VW + 10) spr(p[0], X(p[1]), Y(p[2]));
   for (const q of drops) thing(q.k, X(q.x), Y(q.y), q.r, true);
   for (const b of bits) { const r = Math.max(1, R(b.r * (1 - b.t / b.n * .7))); v.fillStyle = b.c; v.fillRect(R(X(b.x) - r / 2), R(Y(b.y) - r / 2), r, r); }

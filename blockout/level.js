@@ -9,7 +9,7 @@ const FLOOR = 420, up = h => FLOOR - h;
 const P = (x0, x1, h, use, form = 'box', holds = '', kind = '') => ({ x0, x1, y: up(h), kind, use, form, holds }), W = (x0, h1, x1, h0, use, why = '') => ({ x0, y0: up(h1), x1, y1: up(h0), use, why });
 const LEVEL = {
   name: 'Breakfast time',
-  left: -36, w: 1660, h: 480, x0: -4, x1: 1640,
+  edge: 15, left: -36, w: 1660, h: 480, x0: -4, x1: 1640,
   indoors: [28, up(310), 1596, up(0)],                  // the cat never gets outside this box
   plats: [
     P(28, 830, 0, 'living room and dining room floor', 'floor'), P(878, 1596, 0, 'kitchen floor', 'floor'),

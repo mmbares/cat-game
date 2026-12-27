@@ -10,7 +10,7 @@ const FLOOR = 480, up = h => FLOOR - h;
 const P = (x0, x1, h, use, look = 'box', holds = '', kind = '') => ({ x0, x1, y: up(h), kind, use, look, holds }), W = (x0, h1, x1, h0, use, why = '') => ({ x0, y0: up(h1), x1, y1: up(h0), use, why });
 const LEVEL = {
   name: 'Out the window',
-  left: -36, w: 2488, h: 560, x0: -4, x1: 2444, top: up(264),          // nothing lets the cat get higher than top, so the roofs need no floor
+  edge: 15, left: -36, w: 2488, h: 560, x0: -4, x1: 2444, top: up(264),          // nothing lets the cat get higher than top, so the roofs need no floor
   plats: [
     P(28, 500, 0, 'laundry room floor', 'floor'), P(548, 1526, -20, 'back yard grass', 'floor'), P(1574, 1986, 0, 'greenhouse floor', 'floor'), P(2034, 2416, -20, 'grass under the apple tree', 'floor'),
     // laundry room

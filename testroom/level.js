@@ -4,7 +4,7 @@ const FLOOR = 480, up = h => FLOOR - h;
 const P = (x0, x1, h, use, more = {}) => ({ x0, x1, y: up(h), kind: '', use, look: 'box', holds: '', ...more }), W = (x0, h1, x1, h0, use, more = {}) => ({ x0, y0: up(h1), x1, y1: up(h0), use, ...more }), G = (x0, x1, h, more = {}) => ({ x0, x1, y0: up(h + 14), y1: up(h), ...more });
 const LEVEL = {
   name: 'Test room',
-  left: 0, w: 2900, h: 560, x0: 36, x1: 2852,
+  edge: 15, left: 0, w: 2900, h: 560, x0: 36, x1: 2852,
   plats: [
     P(0, 2900, 0, 'floor', { look: 'floor' }),
     // 1. knock it into place
@@ -19,7 +19,7 @@ const LEVEL = {
     P(2414, 2560, 250, 'bookcase'), P(2554, 2734, 250, 'board, tipped over', { after: 5, wait: 14, look: 'none' }), P(2732, 2900, 250, 'far bookcase')
   ],
   walls: [
-    W(-40, 480, 28, 0, 'end wall'), W(2872, 480, 2940, 0, 'end wall'),
+    W(-40, 480, 28, 0, 'end wall', { edge: 0 }), W(2872, 480, 2940, 0, 'end wall', { edge: 0 }),
     W(300, 80, 420, 0, 'cupboard'), W(592, 80, 780, 0, 'second cupboard'), W(684, 170, 720, 80, 'stack of parcels', { until: 2, wait: 20, look: 'none' }),
     W(702, 110, 738, 80, 'fallen parcel', { after: 2, wait: 20, look: 'none' }), W(742, 140, 778, 80, 'two fallen parcels', { after: 2, wait: 20, look: 'none' }),
     W(280, 118, 314, 80, 'cardboard box', { before: 0, look: 'none' }), W(410, 260, 416, 80, 'board on its end', { until: 1, wait: 14, look: 'none' }), W(2552, 428, 2558, 250, 'board on its end', { until: 5, wait: 14, look: 'none' }),

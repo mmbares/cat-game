@@ -23,6 +23,7 @@ DARK = dict(GRAY, h='#b3b0ad', l='#8f8c8b', o='#706e70', s='#525158', x='#2b2b33
 # Wonton, second try. Fur close to the photos: ticked brown all over, a near-black crown and back, pale fur only at the cheeks and chin
 WONTON = dict(h='#b8a88d', l='#93846d', o='#716453', s='#53493f', x='#262123', d='#352e2b', A='#5c5047', B='#3f3733', C='#312b2b', D='#262224',
               W='#e8dcc4', w='#c6b69a', v='#908170', y='#675c50', E='#d07a34', Z='#8c431f', n='#9a5b52', p='#c09a80', q='#8d6458', m='#211b1d', i='#f4ead6')
+DEEP = dict(WONTON, h='#8c7c67', l='#695c4d', o='#4e453c', s='#3b342f', x='#1b181a', d='#252021', A='#483e38', B='#342d2a', C='#292423', D='#201c1d', W='#bfae91', w='#96866f', v='#6a5f51', y='#4c443b')
 BOX = dict(WONTON, h='#c4a87c', l='#9c8058', o='#776046', s='#574636', x='#241d18', d='#33291f', A='#6b5740', B='#4e3f31', C='#392e28', D='#292220', W='#e3cda3', w='#bda27a', v='#937a59', y='#6a5743')
 WINDOW = dict(WONTON, h='#a5a29f', l='#7d7a79', o='#5b595b', s='#434246', x='#1d1d22', d='#29292e', A='#56555a', B='#404045', C='#302f35', D='#242429', W='#dedbd6', w='#aeaaa6', v='#7f7c7c', y='#57555a', E='#c47a3c', p='#9f8a80')
 SOFA = dict(WONTON, h='#c8975a', l='#a37240', o='#7c532f', s='#593a26', x='#251a18', d='#382620', A='#6d4a30', B='#4f3527', C='#3a2822', D='#2a1f1e', W='#e6bf85', w='#bf9058', v='#93683f', y='#67482f', E='#dd8434')
@@ -42,6 +43,11 @@ CATS = dict(
  wonton10=dict(kind='persian', new='chair', name='Big jowls', coat=WONTON, fluff=2, fat=1.8, tail=(3.4, 4.4), stripes=True, head='JOWLS', pattern='bars'),
  wonton11=dict(kind='persian', new='chair', name='Wide and flat', coat=WONTON, fluff=2, fat=1.9, tail=(3.6, 4.6), stripes=False, head='WIDE', pattern='patches', off=-3),
  wonton12=dict(kind='persian', new='chair', name='Shaggy', coat=WONTON, fluff=3, fat=2.0, tail=(4.0, 5.2), stripes=False, head='SHAGGY', pattern='ticked'),
+ # one face between Moon face and Big jowls, in darker fur, with each of the four patterns
+ wonton13=dict(kind='persian', new='chair', name='Dark back', coat=DEEP, fluff=2, fat=1.7, tail=(3.4, 4.4), stripes=True, head='BACK', pattern='saddle'),
+ wonton14=dict(kind='persian', new='chair', name='Striped', coat=DEEP, fluff=2, fat=1.7, tail=(3.4, 4.4), stripes=True, head='STRIPED', pattern='bars'),
+ wonton15=dict(kind='persian', new='chair', name='Masked', coat=DEEP, fluff=2, fat=1.7, tail=(3.4, 4.4), stripes=False, head='MASKED', pattern='patches'),
+ wonton16=dict(kind='persian', new='chair', name='Streaked', coat=DEEP, fluff=2, fat=1.7, tail=(3.4, 4.4), stripes=False, head='STREAKED', pattern='ticked'),
  charlie=dict(kind='gray', name='Charlie', coat=GRAY, fat=0, tail=(2.1, 2.0), stripes=1, rings=True, patch=True),
  gray2=dict(kind='gray', name='Clean and simple', coat=BLUE, fat=.2, tail=(2.2, 2.1), stripes=0, rings=False, patch=False, big=True),
  gray3=dict(kind='gray', name='Bold tabby', coat=DARK, fat=.1, tail=(2.3, 2.3), stripes=2, rings=True, patch=True),
@@ -243,6 +249,12 @@ kkPPPPPPPPPMMMMM
 ...............k
 """)
 HEADS = {k: v.strip('\n').split('\n') for k, v in HEADS.items()}
+def blend(rows):
+    """The head between Moon face and Big jowls: a round dome over heavy cheeks. rows fills in the forehead, and the eyes if it goes that far."""
+    left = '...kI ...kP ..kPP ..kPP .kPPM .kPPM .kPPM kPPPM kPPPM kPPPP kPPPP'.split(); rows = rows.split(); rows += ['MMMMMMMMMMM', 'MMMMMMMMMMM', 'MMMMMMMMMMM', 'MMMMMMMMMMM', 'PMMMMMMMMMM'][len(rows) - 6:]
+    return ['............kkkk', '.........kkkDDDD', '..kk...kkDDDDDDD', '..kIkkkDDDDDDDDD', '..kIIDDDDDDDDDDD'] + [a + b for a, b in zip(left, rows)] + ['kPPPPPPMMMMMMMMM', '.kPPPPPPPPMMMMMM', '.kPPPPPPPPPPPPPP', '..kkPPPPPPPPPPPP', '....kkPPkPPPPPPP', '......kk.kPPkPPP', '..........kk.kkk']
+HEADS.update(BACK=blend('DDMMDDMMDDD MMMMDDMMMDD MMMMDDMMMDD MMMMMDDMMDD MMMMMDDMMDD MMMMMMMMMDD'), STRIPED=blend('DDMDDMMDDDD MMDDMMDDMDD MMMDMMDDMDD MMMDMMMDMMD MMMMMMMDMMD MMMMMMMMMDD'),
+             MASKED=blend('DDMMDDDMMDD MMMMMDDMMDD MMMMMDDMMDD MMMMMMDMMDD MMMMDDDMMDD MMDDDDDDDDD MDDDDDDDDDD DDDDDDDDDDD DDDDDDDDDDD MDDDDDDDDDD PMMDDDMMMMM'), STREAKED=blend('DMDDMDDMDDD MDMDDMDDMDD MDMMDMMDMDD MMMMDMMDMMD MMMMMMMDMMD MMMMMMMMMDD'))
 def wide_map(M):   # one more pixel of cheek on each side, from the eyes down
     return [('.' + a if i < 9 or i > 18 else a[0] + a[1] + a[1:] if a[0] == '.' else 'kP' + a[1:]) for i, a in enumerate(M)]
 def wonton_head(g, x, y, dx=0, blink=0, mood='calm', stripes=True):

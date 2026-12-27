@@ -28,7 +28,7 @@ module.exports = {
   /* wall kicks have to work for somebody who isn't exact: from a spot, to a floor, which side to jump to first (1 is right), and the share of sloppy tries that must make it without touching the ground again */
   kicks: [['first gap, the first time', [540, up(0)], [up(242), 580, 634], 1, .8], ['second gap', [1059, up(242)], [up(442), 1032, 1086], 1, .6], ['first gap, up to the roof', [540, up(430)], [up(626), 580, 700], -1, .6], ['back up from the laundry room', [1140, up(122)], [up(242), 1032, 1086], -1, .7]],
   jumps: { tightest: 4 }, empty: 540, detour: 20,
-  picture: null,
+  picture: 'house.png',
   stripes: { red: ['#d9695a', '#f8a58c'], cream: ['#fbf0d6', '#fffdf0'] },
   boxy: ['box', 'box0'],
   slopes: []

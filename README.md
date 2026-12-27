@@ -28,7 +28,7 @@ A new level appears in the build once it has a line in `LEVELS` in `play/build.p
 | `level1` | Breakfast time |
 | `level2` | Out the window |
 | `level3` | Curtain call. `house.png` is behind the cat, and `front.png` holds the parts that go over it: near halves of walls, stairs, gates and the porch post. `near.png` does the same for the near halves of the sofa and the bed, because the cat sits in them |
-| `level4` | Behind the walls. `front.png` and `near.png` are the parts of its picture that go over the cat: the near halves of walls, the frames of the vents, and the fronts of solid furniture |
+| `level4` | Behind the walls. `front.png` and `near.png` are the parts of its picture that go over the cat: the near halves of walls, the frames of the vents, and the fronts of solid furniture. In `level3` and `level4`, `weather.js` moves the leaves and the rain |
 | `page` | Over the rooftops |
 | `blockout4` | Level 4, Behind the walls, in plain shapes. Copy it to start a tall house, or a level with squeezing. Its picture has a front layer that goes over the cat |
 | `testroom` | Test room for three new moves: knock it into place, squeeze and wall kick |

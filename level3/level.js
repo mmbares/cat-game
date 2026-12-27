@@ -59,6 +59,8 @@ const LEVEL = {
     { x: 584, y0: up(U + 160), y1: up(U + 2), look: 'ladder' }, { x: 664, y0: up(U + 164), y1: up(U + 95), look: 'ivy' },
     { x: 1076, y0: up(U + 112), y1: up(U + 2), top: up(U + 112) }
   ],
+  /* leaves blow past outdoors, over the garden and the roof */
+  weather: { kind: 'leaves', out: [[-170, 0, 320, 654], [320, 0, 2286, 172], [2250, 172, 2286, 640]] },
   knocks: [
     { kind: 'clock', x: 1686, h: 50, in: 1 }, { kind: 'mug', x: 1526, h: 66, in: 1 }, { kind: 'pot', x: 1566, h: 116, in: 1 },
     { kind: 'pot', x: 1278, h: 50, in: 2 }, { kind: 'photo', x: 1097, h: 72, in: 2 },

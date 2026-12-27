@@ -57,6 +57,9 @@ const LEVEL = {
   lanes: [[318, 486, up(0), 8], [850, 958, up(0), 8], [336, 502, up(ONE), 8], [768, 834, up(ONE), 7], [890, 1040, up(TWO), 8]],
   climbs: [{ x: 1080, y0: up(ONE), y1: up(116), top: up(ONE), wall: 1 }, { x: 96, y0: up(560), y1: up(GROUND + 2), wall: 1 },
     ...[-154, -134, -114].map(x => ({ x, y0: up(GROUND + 118), y1: up(GROUND + 2), top: up(GROUND + 118) }))],
+  /* it rains on the garden and the roof. bolt: the lightning, first the thick line and then its branches, in the gap between the spruce and the house */
+  weather: { kind: 'rain', out: [[-340, 0, 158, 604], [158, 0, 1240, 138], [1186, 138, 1240, 604]], wet: [[-60, 156, 588, 600], [-90, 1160, 62, 132]],
+    bolt: [[[-122, 128], [-134, 186], [-118, 196], [-142, 268], [-128, 274], [-150, 372]], [[-118, 196], [-104, 232], [-110, 262]], [[-142, 268], [-164, 306]]] },
   knocks: [
     { kind: 'jar', x: 432, h: 72, in: 0 }, { kind: 'can', x: 820, h: 34, in: 1 }, { kind: 'soap', x: 962, h: ONE + 48, in: 2 }, { kind: 'mug', x: 726, h: ONE + 75, in: 2 },
     { kind: 'globe', x: 474, h: ONE + 75, in: 3 }, { kind: 'vase', x: 390, h: ONE + 122, in: 3 }, { kind: 'pot', x: 76, h: 276, in: 4 }, { kind: 'plane', x: -26, h: GROUND + 160, in: 4 }, { kind: 'ball', x: 495, h: TWO + 84, in: 5 }, { kind: 'teapot', x: 965, h: TWO + 75, in: 6 }

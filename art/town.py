@@ -1,5 +1,5 @@
 """Everything outside, at the size of the rooms: a front door is 154 tall. Street level is y=960."""
-import sys
+import os, sys
 from base import *
 import indoor as N
 from indoor import box3, WD
@@ -282,6 +282,7 @@ def main():
     # behind the roofs: soft extras
     PL=lambda:(planter(1206,1296,354,5),planter(1440,1486,354,6),planter(1836,1884,354,8),planter(590,670,230,9),S.antenna(672,230,70,'#3f5a66')); S.slabs,S.drop=old
     road=rm(-LX,988,W,H); Q.push(~road,'#8b9fa6',Hn.P[0]*1.02,Hn.P[1]); Q.push(road,'#5f7682',.75,.92,tint=0); pv=rm(700,942,W,992)|rm(-LX,942,20,992)|rm(-LX,966,W,992); im[pv]=np.minimum(255,im[pv]*1.06+4); OUT=im[:,::-1].copy()       # what the right-hand windows look out on
+    if os.environ.get('BACK'): np.save(os.environ['BACK'],np.clip(im,0,255))          # mood.py wants to know what is behind the houses
     # rooms, then the cut walls and floors round them
     for n,(x,y,h) in dict(r_living=(42,616,334),r_bedroom=(42,256,332),r_kitchen=(1198,378,332)).items(): a=np.load(n+'.npy').astype(np.float32); im[y:y+h,x+LX:x+670+LX]=a[:h]
     floor_slab(A0,A1,588,616)

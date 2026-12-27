@@ -34,3 +34,16 @@ How the cat goes with the furniture, in every level:
 - Inside a wall the cat is hidden: it shows through the opening, not over the wall. The opened duct of a vent starts behind the frame of the vent and has no left end.
 - Beside a low opening (`LEVEL.gaps`) a cat that sits still is drawn clear of the opening, so the wall never cuts its face (near.js). check/browser.py sits it at both ends of every gap to test this.
 - The tree that closes off a yard is the broad old spruce in art/spruce.py, on every level.
+
+## Light and weather
+
+Every finished level has a mood of its own, on purpose: Breakfast time is early morning, Out the window bright noon, Curtain call a windy afternoon, Behind the walls a stormy night, and Over the rooftops sunset. The scripts above paint every level in plain daylight. mood.py adds the mood:
+
+    python3 art/mood.py level3 page      only these levels
+    python3 art/mood.py                  all five, about 4 minutes
+
+- After a change to a level's picture, run mood.py for it **instead of** home1.py, home2.py, house3.py, house4.py or town.py. It runs them itself, in a folder of its own. Running one of those by hand puts plain daylight back into the level.
+- It only changes sky, light and colour, plus things that are only for looks (ceiling lamps, a mirror light, chimney smoke, fallen leaves, puddles). Floors and walls stay where they are.
+- It cuts `front.png`, `near.png` and the wall posts in `sheet.png` out of the lit picture again, so nothing that goes over the cat is in another light.
+- It leaves the light it used in `check/light`. The level check takes that light off again to look for outlines and stripes.
+- Rain, lightning and blowing leaves are drawn by the game: `weather.js` in `level3` and `level4` (the same file) and `weather` in their `level.js`. With reduced motion they hang still and there is no lightning.

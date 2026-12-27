@@ -159,7 +159,7 @@ def house_roof():
 OUT=None
 def stage(n,fn):
     """Slow stages are kept between runs while working: set KEEP=1 to use them."""
-    p=f'/tmp/h2_{n}.npy'
+    p=f'h2_{n}.npy'
     if os.environ.get('KEEP') and os.path.exists(p): im[:]=np.load(p); return
     fn(); np.save(p,im)
 def house():

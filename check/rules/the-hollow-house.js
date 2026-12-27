@@ -14,5 +14,10 @@ module.exports = {
     ['first ladder, going up', [1100, up(42)], [up(ONE), 1050, 1150]], ['plank, to the scaffold', [900, up(ONE + 42)], [up(ONE + 42), 600, 700]], ['plank, back again', [620, up(ONE + 42)], [up(ONE + 42), 890, 910]], ['scaffold to the first floor', [610, up(ONE + 42)], [up(ONE), 466, 500]], ['first floor back to the scaffold', [480, up(ONE)], [up(ONE + 42), 590, 700]],
     ['second ladder, going up', [178, up(ONE + 44)], [up(TWO), 150, 200]], ['loose plank', [400, up(TWO)], [up(TWO), 610, 720]], ['long ladder', [640, up(TWO)], [up(TWO), 890, 930]], ['up the dust sheet', [1160, up(TWO)], [up(TWO + 132), 1180, 1206]]
   ],
-  never: [], jumps: { tightest: 4 }, empty: 540, detour: 20, picture: null
+  never: [], jumps: { tightest: 4 }, empty: 540, detour: 20,
+  picture: 'house.png',
+  stripes: { red: ['#d9695a', '#f8a58c'], cream: ['#fbf0d6', '#fffdf0'] },   // the cloth that bounces from level 6 on, so no dust sheet here may have these stripes
+  boxy: ['box', 'box0'],
+  /* dark slivers between the crooked boards on the side windows, and a gleam on the dark glass of the clock */
+  slopes: [[0, 200, 60, 800], [336, 335, 360, 375]]
 };

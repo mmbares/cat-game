@@ -12,12 +12,13 @@ Every picture in the game is made by these scripts. Run them from the `cat-game`
     CANVAS=640x360 python3 art/sheet2.py
     CANVAS=2456x710 LEFT=170 python3 art/house3.py
     CANVAS=1580x830 LEFT=340 python3 art/house4.py
+    CANVAS=1630x890 LEFT=230 python3 art/house5.py
 
-The first three make Over the rooftops, the next two make Breakfast time, and the next two make Out the window (home2.py uses yard2.py and green2.py). house3.py makes Curtain call and house4.py makes Behind the walls: house.png behind the cat, and front.png (walls) and near.png (furniture) over it. Whatever is nearer than the cat goes over it. In a room, paint things from right to left: a thing stands in front of the left side of its right-hand neighbour.
+The first three make Over the rooftops, the next two make Breakfast time, and the next two make Out the window (home2.py uses yard2.py and green2.py). house3.py makes Curtain call and house4.py makes Behind the walls, and house5.py makes The hollow house: house.png behind the cat, and front.png (walls) and near.png (furniture) over it. Whatever is nearer than the cat goes over it. In a room, paint things from right to left: a thing stands in front of the left side of its right-hand neighbour.
 
 In Curtain call, furniture that the cat jumps up in front of stands back against the wall (set_back in house3.py). Furniture that the cat sits in is solid, with its near half over the cat.
 
-sheet4.py makes the moving things for Behind the walls. It needs only Pillow: `python3 art/sheet4.py`. It writes to `blockout4`, so copy `sheet.png` and `sprites.js` from there to `level4`.
+sheet4.py makes the moving things for Behind the walls. It needs only Pillow: `python3 art/sheet4.py`. It writes to `blockout4`, so copy `sheet.png` and `sprites.js` from there to `level4`. sheet5.py makes the sheet for The hollow house: `CANVAS=640x360 python3 art/sheet5.py`.
 
 sheet3.py makes the moving things for Curtain call, both the plain shapes and the painted level. It needs only Pillow: `python3 art/sheet3.py`.
 

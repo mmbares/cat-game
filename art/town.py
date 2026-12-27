@@ -97,21 +97,33 @@ def pots(y,xs,h=24):
         for a,b,c,d in ((x-7,y-h,x+7,y-1),(x-9,y-h-4,x+9,y-h+1),(x-9,y-4,x+9,y-1)): f(ring(rm(a,b,c,d)),K)
         for a,b,c,d in ((x-7,y-h,x+7,y-1),(x-9,y-h-4,x+9,y-h+1),(x-9,y-4,x+9,y-1)): R(a,b,c,d,'#c4694c'); R(a,b,a+3,d,'#e89672'); R(c-4,b,c,d,'#8a4640')
         R(x-9,y-h-4,x+9,y-h-3,'#f3b08c'); R(x-7,y-h+1,x+7,y-h+3,'#7d3d38'); R(x-6,y-h-4,x+6,y-h-2,'#3a2226')
-def log_store():
-    """Firewood for the living room stove, kept dry under a roof beside the house. The cat stands on the roof (784 to 880, 848 up)."""
-    a,b,y0,y1,rise=808,898,866,962,14; F,T,E,v,dep=FC.blockL(a,b,y0,y1,rise,'#33231f','#33231f','#8a5d3c')
-    [f(E&(v>=q)&(v<q+1),'#5c3e2a') for q in range(y0+8,y1,9)]; f(E&(a-1-X<4),'#a8744a'); f(E&(a-1-X>=3*rise-4),'#6f472e')
-    r=random.Random(8); C=(('#e0b27c','#c08a56','#8a5c3a'),('#d3a06a','#b27c4b','#7d5236'),('#ecc592','#c9975f','#94653f')); M=rm(a+6,y0,b-6,y1-7)
-    for j,y in enumerate(range(y1-14,y0+12,-12)):          # split logs, seen from the end, stacked right up under the roof
-        for x in range(a+12+(j%2)*7,b-8,14):
-            c,d,k=r.choice(C); s=r.choice((6.6,7,7.4)); e=em(x,y,s,s*.92); f(grow(e)&M,K); f(e&M,k); f(em(x,y,s-1.2,s*.92-1.2)&M,c); f(em(x,y,s-3,s-3.4)&M,d); f(em(x,y,s-4,s-4.4)&M,c); f(em(x,y,1)&M,k)
-    S.mul(M&(Y<y0+16),(.62,.60,.70)); S.mul(M&(X<a+11),(.74,.72,.80))
-    for x in (a,b-7): R(x-1,y0,x+8,y1,K); R(x,y0,x+7,y1,'#ad7748'); R(x,y0,x+2,y1,'#dca86e'); R(x+5,y0,x+7,y1,'#7c5237')
-    R(a,y1-7,b,y1-6,K); R(a,y1-6,b,y1,'#ad7748'); R(a,y1-6,b,y1-5,'#dca86e')
-    F,T,E,v,dep=FC.blockL(a-3,b+4,855,864,rise,'#c98f5c','#e6b67e','#94643f','#f6d3a0','#c08a56'); f(F&(Y>=862),'#8a5c42'); [f(T&(np.abs(X-x+3*(dep-1))<=1),'#c08a56') for x in range(a+14,b,17)]; f(T&(dep==1),'#f9dcae'); [f(F&(X==x),'#8f6040') for x in range(a+14,b,17)]
-    S.mul(rm(a,865,b,869),(.70,.68,.76))
+def library():
+    """Little free library: a book cabinet on a post, take one or leave one. The cat stands on its roof (772 to 820, 848 up)."""
+    m=rm(803,918,813,960); f(ring(m),K); f(m,'#9b6a4a'); R(803,918,806,960,'#c08a60'); R(811,918,813,960,'#6f4836'); m=rm(794,956,822,962); f(ring(m),K); f(m,'#8a5c42'); R(794,956,822,957,'#c08a60')
+    a,b,y0,y1=788,828,860,920; F,T,E,v,dep=FC.blockL(a,b,y0,y1,8,'#c9604f','#c9604f','#8a3b38','#f0907a','#a84a44'); f(E&(v>=y1-4),'#6b2c2e'); [f(E&(X==x),'#7a3334') for x in range(a-20,a,7)]; R(a,y0,a+2,y1,'#f0907a'); R(b-2,y0,b,y1,'#9c3f3c'); R(a,y1-4,b,y1,'#9c3f3c')
+    # glass door with a pale frame, and two shelves of books behind it
+    m=rm(a+4,y0+6,b-4,y1-7); f(ring(m),K); f(m,'#f1e6cb'); f(m&((X<a+5)|(Y<y0+7)),'#fffdf0'); f(m&(X>=b-5),'#bfae93'); G=rm(a+7,y0+9,b-7,y1-10); f(ring(G),'#4a302a'); f(G,'#4a302a'); r=random.Random(21)
+    for q in (y0+28,y1-10):
+        x=a+8
+        while x<b-10:
+            w=r.choice((3,4,4)); h=r.randint(12,16); c,l,d=r.choice([PR.BK[k] for k in ('teal','gold','blue','cream','green')]); w=min(w,b-7-x); R(x,q-h,x+w,q,c); R(x,q-h,x+1,q,l); R(x+w-1,q-h+1,x+w,q,d); x+=w+(r.random()<.2)
+        R(a+7,q,b-7,q+2,'#c08a56') if q<y1-10 else None
+    for k in (0,5): S.mix(G&(X+Y*.6>=a+26+y0*.6+k*2)&(X+Y*.6<a+30+y0*.6+k*2-(k>0)*2),'#e8f6f6',.30)
+    e=em(b-5.5,y0+31,1.6); f(grow(e),K); f(e,'#ffd27a')
+    # flat roof, a little wider than the box
+    F,T,E,v,dep=FC.blockL(a-4,b+4,852,860,10,'#6d8d97','#a9c4c9','#4b6873','#d8e8e6','#8fb0b8'); f(F&(Y>=858),'#4f6d78'); [f(F&(X==x),'#4f6d78') for x in range(a+6,b,10)]; [f(T&(np.abs(X-x+3*(dep-1))<=1),'#8fb0b8') for x in range(a+6,b+20,10)]; S.mul(rm(a,861,b,864),(.72,.70,.78))
+def bench():
+    """Park bench beside the library, to sit and read on. The cat uses the seat (860 to 936, 922 up) and the top of the back (852 to 920, 888 up); it is drawn 10 further left and moved."""
+    I=('#2b4257','#4d6d84','#1a2a39'); W3=('#c98f58','#e6b67e','#97643e'); x0,x1=865,941
+    def bar(x,a,b,w=4): R(x-1,a-1,x+w+1,b+1,K); R(x,a,x+w,b,I[0]); R(x,a,x+1,b,I[1])
+    def slat(a,b,y,h): m=rm(a,y,b,y+h); f(ring(m),K); f(m,W3[0]); R(a,y,b,y+1,W3[1]); R(a,y+h-1,b,y+h,W3[2]); [R(q,y+3,q+9,y+4,'#ad7646') for q in range(a+7,b-10,23)]
+    S.mul(pm([(x0-26,952),(x1-22,952),(x1+6,962),(x0+4,962)]),(.70,.72,.80))
+    for x in (x0-24,x1-34): bar(x,888,953)
+    slat(x0-28,x1-28,889,8); slat(x0-28,x1-28,900,8)
+    F,T,E,v,dep=FC.blockL(x0,x1,927,932,10,W3[0],W3[1],W3[2],'#f6d3a0','#c08a56'); f(F&(Y>=931),W3[2]); f(T&((dep==4)|(dep==7)),'#8f6040')
+    for x in (x0+3,x1-8): bar(x,933,961); m=pm([(x-26,904),(x+4,914),(x+4,918),(x-26,908)]); f(ring(m),K); f(m,I[0]); f(m&np.roll(~m,1,0),I[1]); bar(x,915,926)
 def trash_can():
-    """The household's metal trash can, lid on. The cat stands on the lid (908 to 940, 904 up; it is drawn 8 further left and moved)."""
+    """The household's metal trash can, lid on. The cat stands on the lid (962 to 994, 904 up; it is drawn 62 further left and moved)."""
     x0,x1,y0,y1=903,931,912,962; cx=(x0+x1)/2.; k=(X-x0)/float(x1-x0); body=rm(x0,y0,x1,y1-3)|(em(cx,y1-3,(x1-x0)/2.,3.4)&(Y>=y1-3)); f(ring(body),K); f(body,'#9fb0b6')
     for a_,b_,c in ((0,.10,'#7d9097'),(.16,.34,'#dfe8e6'),(.34,.46,'#bccace'),(.72,.88,'#7d9097'),(.88,1.01,'#5f7378')): f(body&(k>=a_)&(k<b_),c)
     for y in (y0+13,y0+31): S.mul(body&(Y>=y)&(Y<y+2),(.76,.76,.82)); S.mix(body&(Y==y+2),'#ffffff',.35)
@@ -128,10 +140,10 @@ def aircon():
 def pipe():
     drainpipe(738,644,722); c=('#5f8696','#a9cfd8','#35505e'); px=738; m=pm([(px-4,720),(px+4,720),(px+9,728),(px+4,733),(px-4,725)]); f(ring(m),K); f(m,c[0]); f(ln(px-2,721,px+3,729)&m,c[1]); f(em(px+7,730.5,2.4,2),'#22343e')
 def lamp(x=826,top=700):
-    """Old street lamp. The cat stands on its cap, and on the crossbar a ladder used to lean on (794 up)."""
+    """Old street lamp, close to the fence. The cat stands on its cap, and on the crossbar a ladder used to lean on (794 up)."""
     P_=('#2b4257','#4d6d84','#1a2a39'); 
-    for a,b,c,d in ((x-13,936,x+14,GY),(x-9,896,x+10,936),(x-4,top+82,x+5,896)): f(ring(rm(a,b,c,d)),K); R(a,b,c,d,P_[0]); R(a+2,b,a+4,d,P_[1]); R(c-3,b,c,d,P_[2]); R(a,b,c,b+2,'#7c9db0')
-    for y in (top+120,870): R(x-6,y,x+7,y+5,P_[1]); R(x-6,y+4,x+7,y+5,P_[2])
+    for a,b,c,d in ((x-13,GY-38,x+14,GY-14),(x-9,GY-78,x+10,GY-38),(x-4,top+82,x+5,GY-78)): f(ring(rm(a,b,c,d)),K); R(a,b,c,d,P_[0]); R(a+2,b,a+4,d,P_[1]); R(c-3,b,c,d,P_[2]); R(a,b,c,b+2,'#7c9db0')
+    for y in (top+120,856): R(x-6,y,x+7,y+5,P_[1]); R(x-6,y+4,x+7,y+5,P_[2])
     m=rm(x-22,top+95,x+23,top+99); f(ring(m),K); f(m,P_[0]); R(x-22,top+95,x+23,top+97,'#9fbccb'); [ (f(grow(em(q+.5,top+97,4.4)),K),f(em(q+.5,top+97,4.4),'#c98f35'),f(em(q-.5,top+95.6,1.5),'#ffe08a')) for q in (x-22,x+22)]
     g=pm([(x-18,top+30),(x+19,top+30),(x+11,top+74),(x-10,top+74)]); f(ring(rm(x-8,top+74,x+9,top+82)),K); R(x-8,top+74,x+9,top+82,P_[0]); f(ring(g),K); f(g,'#c98a55'); f(em(x+.5,top+52,12,16)&g,'#eab06c'); f(em(x+.5,top+50,7,10),'#ffe3a0'); f(em(x+.5,top+49,3,5),'#fffbe6'); f(g&(X<x-10+(Y-top-30)*.18),'#e9c48f'); f(g&(X>x+12-(Y-top-30)*.18),'#8a5a42'); [f(ln(q,top+30,q,top+74)&g,P_[0]) for q in (x-6,x+6)]
     t=pm([(x-24,top+30),(x-12,top+12),(x+13,top+12),(x+25,top+30)]); f(ring(t),K); f(t,P_[0]); f(t&(X<x-4),P_[1]); R(x-24,top+27,x+25,top+30,'#9fbccb')
@@ -276,7 +288,7 @@ def main():
         sisal(x,y-2,y+100); e=em(x+.5,y-5,4.6)&~em(x+.5,y-5,2.2); f(ring(e),K); f(e,'#e8b95c'); f(e&(Y<y-7),'#fff1c0')
     all_=rm(0,0,W,GY)
     add=lambda fn,sx=5,sy=5,a=.42,only=all_: place(fn,sx,sy,a,only)
-    deck=rm(-44,220,750,240)|rm(1112,344,1906,364); FC.flipped(lambda:(FC.lid(MX(HA[1]),240),FC.lid(MX(HB[1]),364))); add(lambda:FC.flipped(lambda:FC.chimney(MX(352),MX(262),186,232,8,4)),7,2,.4,deck); add(lambda:pots(186,(272,292)),3,2,.4); add(lambda:FC.flipped(lambda:FC.chimney(MX(500),MX(400),134,232,10,6)),9,2,.4,deck); add(lambda:pots(134,(404,424)),3,2,.4); sh_=lambda dx,fn:(lambda:(origin(dx,0),fn(),origin(0,0))); behind(lambda:FC.aircon(731,592),731); add(pipe,0,0,0); lamp(836); add(log_store,7,4,.45); add(sh_(8,trash_can),5,3,.45); PR.soft(lambda:PR.pegs(737,429),'#8b9fa6',.84,.92,3,1); PR.soft(lambda:(PR.rail(1876,1946,635),PR.herbs(1893,1931,630)),'#8b9fa6',.80,.90,3,2,.3); add(sh_(-20,birdhouse),4,2); add(side_awning,0,8); behind(fish_sign,1887); add(stall,4,2,.4); add(fish_boxes,6,3,.45); add(sh_(60,hammock),5,2,.4,deck); add(coop,7,2,.4,deck); line()
+    deck=rm(-44,220,750,240)|rm(1112,344,1906,364); FC.flipped(lambda:(FC.lid(MX(HA[1]),240),FC.lid(MX(HB[1]),364))); add(lambda:FC.flipped(lambda:FC.chimney(MX(352),MX(262),186,232,8,4)),7,2,.4,deck); add(lambda:pots(186,(272,292)),3,2,.4); add(lambda:FC.flipped(lambda:FC.chimney(MX(500),MX(400),134,232,10,6)),9,2,.4,deck); add(lambda:pots(134,(404,424)),3,2,.4); sh_=lambda dx,fn:(lambda:(origin(dx,0),fn(),origin(0,0))); behind(lambda:FC.aircon(731,592),731); add(pipe,0,0,0); lamp(836); add(library,5,3,.45); add(sh_(62,trash_can),5,3,.45); add(sh_(10,bench),4,2,.4); PR.soft(lambda:PR.pegs(737,429),'#8b9fa6',.84,.92,3,1); PR.soft(lambda:(PR.rail(1876,1946,635),PR.herbs(1893,1931,630)),'#8b9fa6',.80,.90,3,2,.3); add(sh_(-20,birdhouse),4,2); add(side_awning,0,8); behind(fish_sign,1887); add(stall,4,2,.4); add(fish_boxes,6,3,.45); add(sh_(60,hammock),5,2,.4,deck); add(coop,7,2,.4,deck); line()
     S.mul(pm([(474,138),(456,132),(463,132),(481,138)]),(.72,.72,.80))      # shadow of the box on the chimney top
     for r_,a_ in ((74,.14),(56,.18),(40,.22)): S.mix(em(450,112,r_,r_*.8)&(Y<131),'#fff6c8',a_)
 main(); a=np.clip(im,0,255).astype(np.uint8); np.save('town.npy',a); cv2.imwrite('page/town.png',a[...,::-1]); print(a.shape)

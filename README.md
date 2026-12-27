@@ -7,7 +7,7 @@ A cozy 2D platformer about a cat, written in plain JavaScript. It runs in a web 
 - **One level:** double-click `index.html` in its folder.
 - **The whole game in one file:** run the build below, then double-click `out/Cat game.html`. It works offline.
 
-Arrow keys or WASD move, Space jumps, and R goes back to the last safe spot. A controller works too. On the front page, pick a cat, then a level. Wonton and Charlie are there from the start. Biscuit joins once you have knocked off 15 different things across the levels. A level opened on its own always has the ginger cat.
+Arrow keys or WASD move, Space jumps, and R goes back to the last safe spot. A controller works too. On the front page, pick a cat, then a level. Wonton is there from the start. Charlie joins once you have knocked off 15 different things across the levels, and Biscuit at 30. A level opened on its own always has the ginger cat.
 
 ## Latest build
 
@@ -36,7 +36,7 @@ A new level appears in the build once it has a line in `LEVELS` in `play/build.p
 | `testroom` | Test room for three new moves: knock it into place, squeeze and wall kick |
 | `blockout`, `blockout2` | Levels 1 and 2 in plain shapes. Copy `blockout2` to start a level that goes outside, or `blockout` for one that stays in one house |
 | `blockout3` | Level 3, Curtain call, in plain shapes. The stairs are gated off and the way up is outside. Copy it to start a house with two floors, things to climb or a side that shows how deep it is. Its picture has a front layer that goes over the cat |
-| `play` | Packs every level into one file, and swaps in the cat you pick. The list of cats, and how many knock-offs Biscuit needs, is in `play/build.py` |
+| `play` | Packs every level into one file, and swaps in the cat you pick. The list of cats, and how many knock-offs each one needs, is in `play/build.py` |
 | `check` | The level check and the browser test. See its [README](check/README.md) |
 | `art` | The code that draws everything. See its [README](art/README.md) |
 

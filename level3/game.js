@@ -1,4 +1,4 @@
-/* Reads the controls, keeps score and draws the cat. The movement lives in engine.js, the pictures are painted by art/house3.py: house.png behind the cat, front.png over it. */
+/* Reads the controls, keeps score and draws the cat. The movement lives in engine.js, the pictures are painted by art/house3.py: house.png behind the cat, front.png and near.png over it. */
 {
 const $ = id => document.getElementById(id), L = LEVEL, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, coarse = matchMedia('(pointer:coarse)').matches;
 const view = document.createElement('canvas'), v = view.getContext('2d'), cv = $('game'), g = cv.getContext('2d');
@@ -33,7 +33,7 @@ function controller() {
 /* ---------- sound, off until asked for ---------- */
 let ac = null; function beep(f0, f1, len, type = 'triangle', vol = .07, wait = 0) { if (!loud || mode === 'demo') return; try { ac = ac || new AudioContext(); const t = ac.currentTime + wait, o = ac.createOscillator(), a = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + len); a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + len); } catch (e) {} }
 /* ---------- flow ---------- */
-function put(i, off) { NEAR.reset(); const p = L.spots[i]; s = spawn(L, p.x, p.y, p.face); s.spot = i; if (off) s.off = off.slice(); still = 0; bits = []; squash = []; lane = 0; batT = 0; fit(true); place = -1; show(); }
+function put(i, off) { NEAR.reset(); const p = L.spots[i]; s = spawn(L, p.x, p.y, p.face); s.spot = i; if (off) s.off = off.slice(); still = 0; bits = []; squash = []; batT = 0; fit(true); place = -1; show(); }
 const load = () => { script = DEMO.split(' ').map(t => [t.charCodeAt(0) - 48, +t.slice(1)]); };
 const next = () => { while (script.length && script[0][1] <= 0) script.shift(); if (!script.length) return { x: 0, y: 0, jump: false }; script[0][1]--; const c = script[0][0], q = c % 9; return { x: Math.floor(q / 3) - 1, y: q % 3 - 1, jump: c >= 9 }; };
 function wipe(fn) { fade = 1; after = fn; }
@@ -98,14 +98,6 @@ function span() { const p = L.plats[s.on]; if (!p) return null; const q = L.plat
 function name() { if (s.climb >= 0) return 'climb' + (Math.abs(s.vy) > 10 ? Math.floor(s.y / 12) & 1 : 0); if (s.on < 0) return s.vy < 60 ? 'jump' : 'fall'; if (batT) return 'bat'; if (Math.abs(s.vx) > 24) return 'run' + Math.floor(stride / 11) % 6; const w = span(); if (key.y < 0) return 'look'; if (w && w[1] - w[0] < 20 || L.plats[s.on].rope) return 'perch' + [0, 1, 0, 2][Math.floor(T / 14) % 4]; return still < 6 ? 'perch0' : still > 40 && T % 210 < 8 ? 'blink' : 'sit' + (Math.floor(T / 34) & 1); }
 let off = 0;
 const GATES = L.walls.filter(w => /gate/.test(w.use));
-/* On the floor the cat walks along the front of the furniture, so it is drawn a little lower than the furniture's feet and is clearly nearer to us. On top of
-   something, or close beside a gate, it is halfway back again. Its movement does not change. */
-const LANE = 7; let lane = 0;
-function nearer() {
-  let p = null; for (const q of L.plats) if (q.y >= s.y - 1 && s.x > q.x0 - 7 && s.x < q.x1 + 7 && (!p || q.y < p.y)) p = q; let to = 0;
-  if (p && s.climb < 0 && /floor|deck/.test(p.look)) { to = LANE * clamp(1 - (p.y - s.y) / 44, 0, 1); for (const w of GATES) if (s.y > w.y0 + 2 && s.y - 30 < w.y1) to = Math.min(to, LANE * clamp((Math.max(w.x0 - s.x, s.x - w.x1) - 14) / 20, 0, 1)); }
-  lane += (to - lane) * .3; return lane;
-}
 /* you can see through a gate, so nothing hides a tail that sticks through it. Whatever would be on the other side of the bars isn't drawn */
 function behindGates(X, Y) { for (const w of GATES) { if (s.y <= w.y0 + 2 || s.y - 46 >= w.y1 || s.x > w.x0 && s.x < w.x1) continue; const right = s.x >= w.x1, x = X(right ? w.x1 + 1 : w.x0 + 4), y = Y(w.y0); v.beginPath(); v.rect(0, 0, VW, y); v.rect(right ? x : 0, y, right ? VW - x : x, VH); v.clip(); } }
 function thing(k, x, y, r = 0, rest) { const q = SPR[k]; v.save(); if (rest && r) y -= (Math.abs(Math.sin(r)) * (q[2] - 4) + Math.abs(Math.cos(r)) * q[3] - q[3]) / 2; v.translate(R(x), R(y)); if (r) { v.translate(0, -q[3] / 2); v.rotate(r); v.translate(0, q[3] / 2); } v.drawImage(pics.sheet, q[0], q[1], q[2], q[3], -(q[2] >> 1), -q[3] + 1, q[2], q[3]); v.restore(); }
@@ -120,9 +112,10 @@ function draw() {
   /* things teeter when the cat comes near */
   L.knocks.forEach((t, i) => { if (s.off[i]) return; const near = Math.abs(t.x - s.x) < 64 && Math.abs(t.y - s.y) < 40; thing(t.kind, X(t.x), Y(t.y + (t.hung ? SPR[t.kind][3] - 6 : 0)), near && !calm ? Math.sin(T / 3.2) * .09 : 0); const p = (T + i * 53) % 210; if (p < 15) { const n = [1, 2, 2, 1, 0][Math.floor(p / 3)], a = X(t.x + 6), b = Y(t.y - 13); v.fillStyle = '#fffdf0'; v.fillRect(a - n, b, n * 2 + 1, 1); v.fillRect(a, b - n, 1, n * 2 + 1); } });
   if (squash[1] > 0) { const p = L.plats[squash[0]]; v.fillStyle = `rgba(255,253,240,${squash[1] / 30})`; v.beginPath(); v.ellipse(X(s.x), Y(p.y + 3), 26 - squash[1], 4, 0, 0, 7); v.fill(); }
-  if (!wonT) { const n = name(), r = SPR[n]; let to = 0, room = 99; if (s.on >= 0) { const w = span(); if (w) { room = Math.max(0, w[1] + 4 - s.x); const m = Math.min(8, (w[1] - w[0]) / 2); to = clamp(s.x, w[0] + m, w[1] - m) - s.x; } } off += (to - off) * .4; const by = NEAR.shift(L, s, n, room, T), cl = s.climb >= 0; v.save(); behindGates(X, Y); v.translate(R(X(s.x + (cl ? -s.face * 9 : off) + by)), R(Y(s.y + nearer()))); if (s.face < 0) v.scale(-1, 1); v.drawImage(pics.sheet, r[0], r[1], r[2], r[3], -34, -48, r[2], r[3]); v.restore(); }
+  if (!wonT) { const n = name(), r = SPR[n]; let to = 0, room = 99; if (s.on >= 0) { const w = span(); if (w) { room = Math.max(0, w[1] + 4 - s.x); const m = Math.min(8, (w[1] - w[0]) / 2); to = clamp(s.x, w[0] + m, w[1] - m) - s.x; } } off += (to - off) * .4; const by = NEAR.shift(L, s, n, room, T), cl = s.climb >= 0; v.save(); behindGates(X, Y); v.translate(R(X(s.x + (cl ? -s.face * 9 : off) + by)), R(Y(s.y))); if (s.face < 0) v.scale(-1, 1); v.drawImage(pics.sheet, r[0], r[1], r[2], r[3], -34, -48, r[2], r[3]); v.restore(); }
   for (const q of drops) thing(q.k, X(q.x), Y(q.y), q.r, true);
   v.drawImage(pics.front, cx - L.left, cy, VW, VH, 0, 0, VW, VH);          // the near halves of walls, stairs and gates go over the cat
+  v.drawImage(pics.near, cx - L.left, cy, VW, VH, 0, 0, VW, VH);           // so do the near legs and front boards of tables, chairs and the bench
   for (const b of bits) { const r = Math.max(1, R(b.r * (1 - b.t / b.n * .7))); v.fillStyle = b.c; v.fillRect(R(X(b.x) - r / 2), R(Y(b.y) - r / 2), r, r); }
   if (fade > 0) { const q = after ? fade - 1 : fade, rad = Math.hypot(VW, VH) * .62 * (1 - clamp(q, 0, 1)); if (calm) { v.fillStyle = `rgba(20,33,43,${clamp(q, 0, 1)})`; v.fillRect(0, 0, VW, VH); } else { v.fillStyle = '#14212b'; v.beginPath(); v.rect(0, 0, VW, VH); v.arc(clamp(X(s.x), 0, VW), clamp(Y(s.y - 18), 0, VH), Math.max(0, rad), 0, Math.PI * 2, true); v.fill(); } }
   g.drawImage(view, 0, 0, VW, VH, 0, 0, cv.width, cv.height);
@@ -133,7 +126,7 @@ $('play').addEventListener('click', () => start(0)); $('again').addEventListener
 document.querySelectorAll('#parts button').forEach((b, i) => b.addEventListener('click', () => start(i))); toggle('slow', on => slow = on); toggle('sound', on => { loud = on; if (on) beep(520, 780, .1); }); $('full').addEventListener('click', () => { try { document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen().catch(() => {}); } catch (e) {} });
 addEventListener('resize', () => fit()); document.addEventListener('fullscreenchange', () => fit());
 let last = 0, acc = 0; function tick(now) { controller(); const dt = Math.min(.1, (now - last) / 1000); last = now; acc += dt * (slow ? .7 : 1); let n = 0; while (acc >= 1 / 60 && n < 7) { update(); acc -= 1 / 60; n++; } if (n === 7) acc = 0; draw(); requestAnimationFrame(tick); }
-let left = 3; const go = () => { if (--left) return; $('wait').hidden = true; const boot = d => { if (d && d.mode === 'play') { start(d.begin); clock = d.clock; put(d.spot, d.off); } else { demo(); if (calm) script = []; } requestAnimationFrame(t => { last = t; tick(t); }); }; const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ mode, begin, spot: Math.max(0, s.spot), clock, off: s.off })); hot && hot.ready ? hot.ready(boot) : boot(hot && hot.data); };
-for (const n of ['sheet', 'house', 'front']) { const i = pics[n] = new Image(); i.onload = go; i.onerror = () => { $('wait').textContent = 'A picture did not load. Reload the page to try again.'; }; i.src = n + '.png'; }
+let left = 4; const go = () => { if (--left) return; $('wait').hidden = true; const boot = d => { if (d && d.mode === 'play') { start(d.begin); clock = d.clock; put(d.spot, d.off); } else { demo(); if (calm) script = []; } requestAnimationFrame(t => { last = t; tick(t); }); }; const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ mode, begin, spot: Math.max(0, s.spot), clock, off: s.off })); hot && hot.ready ? hot.ready(boot) : boot(hot && hot.data); };
+for (const n of ['sheet', 'house', 'front', 'near']) { const i = pics[n] = new Image(); i.onload = go; i.onerror = () => { $('wait').textContent = 'A picture did not load. Reload the page to try again.'; }; i.src = n + '.png'; }
 window.__game = { get s() { return s; }, get mode() { return mode; }, get place() { return place; }, get drops() { return drops; }, get chimes() { return rung; }, pics, get cam() { return cam; }, start, demo, step: n => { for (let i = 0; i < n; i++) update(); draw(); }, view, press };
 }

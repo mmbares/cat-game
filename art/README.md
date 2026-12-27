@@ -12,7 +12,7 @@ Every picture in the game is made by these scripts. Run them from the `cat-game`
     CANVAS=640x360 python3 art/sheet2.py
     CANVAS=2456x710 LEFT=170 python3 art/house3.py
 
-The first three make Over the rooftops, the next two make Breakfast time, the next two make Out the window (home2.py uses yard2.py and green2.py), and the last one makes Curtain call, both the picture behind the cat and the front layer that goes over it.
+The first three make Over the rooftops, the next two make Breakfast time, the next two make Out the window (home2.py uses yard2.py and green2.py), and the last one makes Curtain call, both the picture behind the cat (house.png) and the parts that go over it (front.png for walls, near.png for furniture). Whatever is nearer than the cat goes over it. Closed furniture either blocks the cat or stands back against the wall, so the cat passes in front of it.
 
 sheet3.py makes the moving things for Curtain call, both the plain shapes and the painted level. It needs only Pillow: `python3 art/sheet3.py`.
 

@@ -42,5 +42,5 @@ module.exports = {
   stripes: { red: ['#d9695a', '#f8a58c'], cream: ['#fbf0d6', '#fffdf0'] },   // the cloth that bounces from level 6 on, so no curtain or blanket here may have these stripes
   boxy: ['box', 'box0'],
   /* places in the picture that slope the other way without being an edge that leans: rows of books, the bowls in the china cabinet, the needles of the evergreens, the soil */
-  slopes: [[400, 520, 460, 640], [980, 540, 1035, 585], [-170, 330, -85, 670], [-170, 665, 2286, 710]]
+  slopes: [[385, 510, 445, 640], [965, 535, 1022, 580], [-170, 330, -85, 670], [-170, 665, 2286, 710]]
 };

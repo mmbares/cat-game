@@ -3,6 +3,8 @@ Same tools, light and viewing direction as the other levels: depth runs up and t
 The cat walks halfway back. A room's back wall ends 10 above its floor line and the floor is cut away 10 below it.
 Things that stand side by side are painted from right to left, because the right end of each one is nearer to us than the left end of the next.
 Makes level3/house.png, which goes behind the cat, and level3/front.png with the near halves of walls, stairs, gates and posts, which go over it.
+level3/near.png has the near legs and front boards of tables, chairs, stools and the bench. Those go over the cat as well.
+Closed furniture is too tall to hop over here, so it stands against the back wall (set_back) and the cat walks past in front of it.
 The numbers for walls and windows are the same as in level3/level.js."""
 import sys, os
 from base import *
@@ -14,12 +16,17 @@ EAVE,DEEP,RISE=TOP+20,180,62; FOOT,TREAD,STEP,N_,LAND=GATE+10,22,15,7,120; TURN=
 F0,F1=up(0),up(U_); G=up(GROUND)
 FRONT=np.zeros((H,W),bool)
 def front(m): FRONT[m]=True
+NM=np.zeros((H,W),bool)
+def nearer(m): NM[m]=True
 def layer(fn,mask):
     keep=im.copy(); fn(); out=im.copy(); im[:]=keep; im[mask]=out[mask]
 def poly(*p): return pm(list(p))
 def stamp(m,c,line=K): f(ring(m),line); f(m,c)
 def knob(x,y,r=2.4): e=em(x,y,r); f(grow(e),K); f(e,'#ffd27a'); f(em(x-.6,y-.6,1),'#fff3c4')
 def crisp(fn,m,sx=5,sy=2,a=.42): return place(fn,sx,sy,a,m)
+def set_back(fn,m,d=30,sx=5,sy=2):
+    """Paint something half its depth further back, so that its front is where the cat walks and the cat is always in front of it."""
+    a,b=half(d); im[:]=np.roll(im,(b,a),(0,1)); crisp(fn,np.roll(m,(b,a),(0,1)),sx,sy); im[:]=np.roll(im,(-b,-a),(0,1))
 # ------------------------------------------------------------------ solid things. x0..x1 and y are where the cat stands, d is how deep it is
 def half(d): b=int(round(d/6.)); return 3*b,b
 def bx(x0,y,x1,base,c,d=30):
@@ -44,7 +51,8 @@ def legs(x0,x1,y,base,c=WD,d=30,apron=8,low=None):
     for x in (x0-a+3,x1-a-7): box3(x,y,x+5,base-b,*dk)
     if low: low()
     m=rm(x0+a+5,y+b,x1+a-5,y+b+apron+5); f(ring(m),K); f(m,dk[1] if c is WD else lt[0]); f(m&(Y>=y+b+apron+3),dk[0]); S.mul(m&(Y<y+b+8),(.82,.80,.86))
-    for x in (x0+a,x1+a-6): box3(x,y+b,x+6,base+b,*lt)
+    for x in (x0+a,x1+a-6): box3(x,y+b,x+6,base+b,*lt); nearer(rm(x-1,y+b,x+7,base+b+1))
+    nearer(rm(x0+a,y+b,x1+a+1,y+b+apron+6))
 def on_floor(x0,x1,base,d=30,k=.66):
     a,b=half(d); m=poly((x0-a+2,base-b-1),(x1-a+10,base-b-1),(x1+a+10,base+b+1),(x0+a+2,base+b+1)); S.mul(m,(k,k-.02,k+.08))
 def rowof(w,h,seed):
@@ -297,18 +305,18 @@ def brackets_(x0,x1,y,c=WALN):
 def spices(fl): brackets_(1516,1596,fl-116); slab(1516,1596,fl-116,5,22,WALNT,seed=4)
 def jars(fl):
     for i,c in enumerate(('#d9893f','#8dba5c','#b8433c','#e8c65a','#7a5138','#6f8f5a')):
-        x=1517+i*8; h=12 if i%3 else 14; y=fl-117; m=rm(x,y-h,x+6,y); f(ring(m)&(Y<y),K); f(m,c); R(x,y-h,x+1,y,'#fdf3dc'); R(x,y-h,x+6,y-h+3,'#e8dfc8'); R(x+1,y-6,x+5,y-3,'#fdf3dc')
+        x=1509+i*8; h=12 if i%3 else 14; y=fl-120; m=rm(x,y-h,x+6,y); f(ring(m)&(Y<y),K); f(m,c); R(x,y-h,x+1,y,'#fdf3dc'); R(x,y-h,x+6,y-h+3,'#e8dfc8'); R(x+1,y-6,x+5,y-3,'#fdf3dc')
 def chair(x0,x1,y,fl,back,c,seat):
     """A dining chair seen from its side. back: which end the chair's back is on."""
     on_floor(x0,x1,fl,24); xb=x0+2 if back<0 else x1-4; lt=(c['m'],c['l'],c['d'])
     def bk():
         for q in (39,27,15): m=poly((xb-9,y-q-3),(xb+10,y-q+3),(xb+10,y-q+10),(xb-9,y-q+4)); stamp(m,c['m']); f(m&~np.roll(m,1,0),c['l'])
         box3(xb-11,y-44,xb-7,y-3,*lt)
-    bk(); legs(x0,x1,y,fl,c,24,3); slab(x0,x1,y,5,24,seat); box3(xb+8,y-37,xb+13,y+4,*lt)
+    bk(); legs(x0,x1,y,fl,c,24,3); slab(x0,x1,y,5,24,seat); box3(xb+8,y-37,xb+13,y+4,*lt); nearer(rm(xb+7,y-38,xb+14,y+5))
 def dining(fl):
     C=shades(WALN[0],WALN[1],WALN[2],'#5f3b2b'); ST=('#d8a24a','#f6d58e','#a8762a','#7a5420')
     chair(1368,1394,fl-34,fl,1,C,ST); on_floor(1208,1346,fl,24,.72); legs(1208,1346,fl-50,fl,C,24,8); slab(1208,1346,fl-50,6,24,WALNT,seed=6); grain(1216,fl-51,1346,fl-47,14,('#9a6848','#dcae84'),4); chair(1160,1186,fl-34,fl,-1,C,ST)
-    # the sideboard
+def sideboard(fl):
     x0,x1,y=1064,1130,fl-72; on_floor(x0,x1,fl,28); a,b=half(28); F=bx(x0+1,y+5,x1-1,fl,WALN,28)[0]; m=(x0+x1)//2
     for p,q,k in ((x0+5,m-1,m+a-6),(m+1,x1-5,m+a+6)): fr(p,y+10,q,y+22,(WALN[0],WALN[1],WALN[4]),28); knob((p+q)//2+a,y+16+b,1.8); panel(p,y+25,q,fl-6,(WALN[0],WALN[1],WALN[4]),28); knob(k,y+44+b,1.8)
     slab(x0,x1,y,5,28,WALNT,seed=5)
@@ -403,7 +411,7 @@ def bunk(fl):
         for i,x in enumerate(range(x0+a+8,e-50,16)): f(T&(((u-x)/3.)**2+((d-3-(i%2)*4)/1.2)**2<1),c[3]); R(x,y+b+3+(i%2)*2,x+3,y+b+5+(i%2)*2,c[3])
     one(low,('#e0a23f','#f0bf5e','#b07a2a','#fff0c0','#94692a'),1); one(y,('#5f8f74','#82b592','#44705a','#e4f3d8','#375c4a'),2)
     for x in (x0+12,x1+9): box3(x,y+5,x+6,fl+5,*pn)
-    box3(x0+41,y+5,x0+46,fl+5,*pn); [box3(x0+17,q,x0+42,q+5,*pn) for q in range(y+24,fl,16)]
+    [box3(x0+q,y+5,x0+q+5,fl+5,*pn) for q in (27,56)]; [box3(x0+31,q,x0+57,q+5,*pn) for q in range(y+24,fl,16)]
 def teddy(fl):
     x,y=1240,fl+3; c,l,d='#b98a5e','#e0b586','#8a603c'
     for dx,dy,a_,b_ in ((-7,-44,3.6,3.6),(8,-44,3.6,3.6),(-12,-21,4,7),(13,-21,4,7),(.5,-15,11,12.5),(-8,-4,6,4.6),(9,-4,6,4.6),(.5,-36,9.4,8.6)): e=em(x+dx,y+dy,a_,b_); f(grow(e),K); f(e,c); f(em(x+dx-a_*.25,y+dy-b_*.3,a_*.55,b_*.5),l)
@@ -476,25 +484,25 @@ def main():
     front((X>=GATE+34)&(X<END+31)&(Y>up(LAND+N_*STEP+50))&(Y<F0+10)&(X>FOOT+26))
     # kitchen
     r=room(MID-24,HALL,0,CEIL,paper_kitchen,lambda M:checks(M,F0),sc_kitchen,'#a9b3b0','#a3adab',None,doorhole(HALL,F0)); archway(HALL,F0,r); fl=F0
-    crisp(lambda:kitchen(fl),r); crisp(lambda:counter(fl),r); crisp(lambda:spices(fl),r,3,6); PR.soft(lambda:jars(fl),'#a9b3b0',.90,.94,2,1,.3)
+    crisp(lambda:kitchen(fl),r); set_back(lambda:counter(fl),r); set_back(lambda:spices(fl),r,22,3,6); PR.soft(lambda:jars(fl),'#a9b3b0',.90,.94,2,1,.3)
     # dining room
     r=room(DINE-24,MID,0,CEIL,paper_dining,lambda M:boards(M,F0,7),sc_dining,'#93a69a',wood,lambda M:rug(1268,F0,132,((1,'#e6d6ac'),(.93,'#6f4f6f'),(.74,'#e6d6ac'),(.69,'#8f6f8f'),(.40,'#e6d6ac'),(.35,'#6f4f6f')),M),doorhole(MID,F0)); archway(MID,F0,r)
     crisp(pendant,r,4,5,.3); [S.mix(em(1288,up(176),a_,a_*.6)&r,'#fff0b8',.07) for a_ in (34,52,74)]
-    crisp(lambda:dining(fl),r); crisp(lambda:china(fl),r); gate(GATE2,F0)
+    crisp(lambda:dining(fl),r); set_back(lambda:sideboard(fl),r,28); set_back(lambda:china(fl),r,28); gate(GATE2,F0)
     # living room
     r=room(OUT+30,DINE,0,CEIL,paper_living,lambda M:boards(M,F0),sc_living,'#b9a883','#8a6750',lambda M:rug(706,F0,128,((1,'#ead9b4'),(.94,'#8f4f42'),(.78,'#f0dfba'),(.72,'#c98a35'),(.44,'#f0dfba'),(.38,'#2f7f80')),M),doorhole(DINE,F0)); archway(DINE,F0,r)
     S.mix(poly((338,up(156)),(338,up(104)),(430,fl+8),(560,fl+8))&r,'#fff0b8',.16)
-    crisp(lambda:side_table(804,838,fl-42,fl,3),r); crisp(lambda:sofa(fl),r); crisp(lambda:side_table(454,488,fl-42,fl,4),r); crisp(lambda:bookcase(fl),r); crisp(curtain,r,4,2)
+    crisp(lambda:side_table(804,838,fl-42,fl,3),r); set_back(lambda:sofa(fl),r); crisp(lambda:side_table(454,488,fl-42,fl,4),r); set_back(lambda:bookcase(fl),r,24); crisp(curtain,r,4,2)
     # kid's room
     fl=F1; r=room(DINE-24,MID,U_,TOP,paper_kid,lambda M:boards(M,F1,9),sc_kid,'#c2b48e',wood,lambda M:rug(1262,F1,84,((1,'#fffdf0'),(.92,'#5f86c0'),(.62,'#f2dfa0'),(.54,'#5f86c0')),M)); sidedoor(MID,F1,CREAMD); overwindow(MID,False)
-    crisp(lambda:kids(fl),r); crisp(lambda:bookshelf(fl),r,3,6); PR.soft(lambda:PR.books(1210,fl-139,((5,17,'blue'),(6,14,'gold'),(4,18,'green'),(7,15,'red'),(5,17,'cream'))),'#c2b48e',.92,.96,2,1,.3); PR.soft(lambda:teddy(fl),'#c2b48e',.90,.95,4,2,.4); crisp(lambda:bunk(fl),r); crisp(lambda:toychest(fl),r)
+    set_back(lambda:kids(fl),r,28); set_back(lambda:bookshelf(fl),r,22,3,6); PR.soft(lambda:PR.books(1201,fl-142,((5,17,'blue'),(6,14,'gold'),(4,18,'green'),(7,15,'red'),(5,17,'cream'))),'#c2b48e',.92,.96,2,1,.3); PR.soft(lambda:teddy(fl),'#c2b48e',.90,.95,4,2,.4); set_back(lambda:bunk(fl),r); set_back(lambda:toychest(fl),r,28)
     # bedroom
     r=room(OUT+30,DINE,U_,TOP,paper_bed,lambda M:boards(M,F1,6),sc_bed,'#93a0b4',wood,lambda M:rug(556,F1,96,((1,'#ead9b4'),(.92,'#7f6a9a'),(.66,'#ead9b4'),(.58,'#a58fbf')),M),side(DINE,-21,30,U_+OVERTOP,U_+OVER)); sidedoor(DINE,F1,CREAMD); overwindow(DINE,True)
     S.mix(poly((338,up(U_+100)),(338,up(U_+50)),(356,fl+8),(470,fl+8))&r,'#fff0b8',.16)
-    crisp(lambda:bedroom(fl),r); crisp(ladder,r,4,3); crisp(ivy,r,3,3); crisp(wallbox,r,4,5); crisp(lambda:bed(fl),r); crisp(lambda:dresser(fl),r)
+    set_back(lambda:bedroom(fl),r); crisp(ladder,r,4,3); crisp(ivy,r,3,3); set_back(wallbox,r,18,4,5); set_back(lambda:bed(fl),r); set_back(lambda:dresser(fl),r,24)
     roof()
     # the porch, back to front
-    ow=rm(-LX,0,OUT+30,G+10); wall_=(X>=OUT-DEEP-30)&(X<OUT+30)&(Y<G-40); under_porch(); crisp(deck,ow&(Y>G-70),5,3); [crisp(lambda x=x:post(x,-22),wall_) for x in (76,270)]; crisp(planter,ow); crisp(bench,ow); downspout(36); 
+    ow=rm(-LX,0,OUT+30,G+10); wall_=(X>=OUT-DEEP-30)&(X<OUT+30)&(Y<G-40); under_porch(); crisp(deck,ow&(Y>G-70),5,3); [crisp(lambda x=x:post(x,-22),wall_) for x in (76,270)]; set_back(planter,ow,24); crisp(bench,ow); downspout(36); 
     crisp(porch_roof,wall_,4,8,.34); post(76,24); front(rm(76+24-7,F1+30,76+24+8,up(-2)+9))
     evergreen(0); front(evergreen(0))
     # near halves of the walls, and the sawn edges
@@ -507,5 +515,5 @@ def main():
     for x,h in ((OUT,RAIL+2),(OUT,U_+SILL),(DINE,U_+OVER)): crisp(lambda:thin_sill(x,h),np.ones((H,W),bool),3,3,.3)
     save()
 def save(out=None):
-    out=out or os.environ.get('OUTDIR','level3'); a=np.clip(im,0,255).astype(np.uint8); cv2.imwrite(f'{out}/house.png',a[...,::-1]); q=np.dstack([a[...,::-1],FRONT.astype(np.uint8)*255]); q[~FRONT]=0; cv2.imwrite(f'{out}/front.png',q); print(a.shape,int(FRONT.sum()))
+    out=out or os.environ.get('OUTDIR','level3'); a=np.clip(im,0,255).astype(np.uint8); cv2.imwrite(f'{out}/house.png',a[...,::-1]); q=np.dstack([a[...,::-1],FRONT.astype(np.uint8)*255]); q[~FRONT]=0; cv2.imwrite(f'{out}/front.png',q); q=np.dstack([a[...,::-1],NM.astype(np.uint8)*255]); q[~NM]=0; cv2.imwrite(f'{out}/near.png',q); print(a.shape,int(FRONT.sum()))
 if __name__=='__main__': main()

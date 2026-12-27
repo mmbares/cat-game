@@ -4,7 +4,7 @@
    halves of the walls and the cut edges of the house, which go over it. */
 const BLOCKS = (() => {
   const K = '#16222c', CUT = '#2b4750', TRIM = '#e4dcc3', LIT = '#ffd98c', DARK = '#17333c', WOOD = '#b98a5a';
-  let g, ox;
+  let g, ox, L0;
   const tone = (c, k) => { const n = parseInt(c.slice(1), 16), f = v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };
   const rect = (x0, y0, x1, y1, c) => { g.fillStyle = c; g.fillRect(x0 - ox, y0, x1 - x0, y1 - y0); };
   const line = (x0, y0, x1, y1, c = K, w = 1) => { g.fillStyle = c; const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let i = 0; i <= n; i++) g.fillRect(Math.round(x0 + (x1 - x0) * i / n) - ox, Math.round(y0 + (y1 - y0) * i / n), w, w); };
@@ -33,6 +33,14 @@ const BLOCKS = (() => {
     shelf: p => { box(p.x0, p.y, p.x1, p.y + 5, WOOD, 24); for (const [x, w, h, c] of [[p.x0 - 2, 6, 24, '#c0574a'], [p.x0 + 5, 7, 20, '#d9b35c']]) box(x, p.y - h, x + w, p.y - 1, c, 12); for (const x of [p.x0 + 14, p.x1]) quad([[x, p.y + 9], [x + 8, p.y + 9], [x + 3, p.y + 16], [x, p.y + 20]], tone(WOOD, -.4)); },
     footstool: (p, b) => { for (const x of [p.x0 + 14, p.x1 + 9]) pane(x, b - 6, x + 5, b + 5, '#7a5040'); box(p.x0, p.y, p.x1, b - 7, '#b5706a'); },
     flowerbox: p => { for (const [x, y, r] of [[p.x0 + 34, 14, 8], [p.x0 + 44, 9, 7], [p.x0 + 24, 9, 7]]) ell(x, p.y - y, r, r - 1, '#74ad8f', '#3f6f5c'); for (const [x, y, c] of [[31, 19, '#f6a8b6'], [42, 14, '#ffdc86'], [23, 12, '#fffdf0']]) ell(p.x0 + x, p.y - y, 3, 3, c); box(p.x0, p.y, p.x1, p.y + 20, '#b9824f', 24); },
+    /* a children's playhouse on short legs, built like a little castle: boards, a door only they fit through, and a lookout tower beside the flat roof */
+    playhouse: (p, b) => { const c = '#7fa9b5', t = L0.walls.find(w => /tower/.test(w.use)), X1 = t.x1, boards = (x0, x1, y0, y1) => { for (let y = y0 + 11; y < y1 - 2; y += 11) face(x0 + 1, y, x1 - 1, y + 1, tone(c, -.2), 26, null); };
+      for (const x of [p.x0 - 10, X1 - 20]) pane(x, b - 16, x + 6, b - 5, '#5e3f2c'); box(p.x0 + 3, p.y + 6, X1 - 3, b - 14, c, 26); boards(p.x0 + 3, X1 - 3, p.y + 6, b - 14);
+      face(p.x0 + 10, p.y + 28, p.x0 + 36, b - 15, '#d9b35c', 26); face(p.x0 + 30, p.y + 54, p.x0 + 33, p.y + 57, '#5e3f2c', 26, null); box(p.x0, p.y, t.x0 + 2, p.y + 7, '#8a6a9a');
+      box(t.x0 + 2, t.y0 + 6, t.x1 - 3, p.y + 8, c, 26); boards(t.x0 + 2, t.x1 - 3, t.y0 + 6, p.y + 14); ell(t.x0 + 27, t.y0 + 36, 9, 9, '#fffdf0'); ell(t.x0 + 27, t.y0 + 36, 6, 6, '#33565e'); box(t.x0, t.y0, t.x1, t.y0 + 7, '#8a6a9a');
+      for (const x of [p.x0 + 15, X1 + 6]) pane(x, b - 10, x + 7, b + 5, '#7a5a40'); },
+    /* a play kitchen for making mud pies: a worktop with a bowl sunk in it, a shelf, and an oven door */
+    mudkitchen: (p, b) => { box(p.x0, p.y, p.x1, b, WOOD, 24); face(p.x0 + 4, p.y + 8, p.x1 - 4, p.y + 14, '#7a5a40', 24); for (const x of [8, 18]) face(p.x0 + x, p.y + 9, p.x0 + x + 3, p.y + 12, LIT, 24, null); face(p.x0 + 4, p.y + 20, p.x1 - 4, b - 6, tone(WOOD, -.2), 24); face(p.x0 + 8, p.y + 25, p.x1 - 8, b - 14, DARK, 24); ell(p.x0 + 14, p.y, 8, 2, '#8a9aa0'); },
     dresser: (p, b) => { box(p.x0, p.y, p.x1, b, '#d9b35c'); for (const y of [8, 38]) { face(p.x0 + 5, p.y + y, p.x1 - 5, p.y + y + 25, '#e8cf8f'); face((p.x0 + p.x1) / 2 - 4, p.y + y + 10, (p.x0 + p.x1) / 2 + 4, p.y + y + 14, '#8a6a30', 30, null); } },
     chest: (p, b) => { box(p.x0, p.y, p.x1, b, '#c0574a', 28); face(p.x0, p.y + 10, p.x1, p.y + 11, K, 28, null); face((p.x0 + p.x1) / 2 - 4, p.y + 8, (p.x0 + p.x1) / 2 + 4, p.y + 16, '#e8cf8f', 28); },
     cubes: (p, b) => { box(p.x0, p.y, p.x1, b, '#5f98a0', 28); for (const y of [40, 79]) face(p.x0 + 5, p.y + y - 32, p.x1 - 5, p.y + y, '#33565e', 28); books(p.x0 + 7, p.x1 - 7, p.y + 40, 22, 28); face(p.x0 + 8, p.y + 63, p.x0 + 20, p.y + 79, '#e8cf8f', 28); },
@@ -55,6 +63,7 @@ const BLOCKS = (() => {
   /* where a duct comes out on the far side of a wall, which we can't see: a hood that sticks out */
   const hood = (x, y) => { box(x, y - 18, x + 16, y + 3, '#c9d4cf', 26); for (const q of [4, 8, 12]) face(x + 2, y - 18 + q, x + 11, y - 17 + q, '#7a958d', 26, null); face(x + 12, y - 16, x + 15, y + 1, DARK, 26, null); };
   function paint(L) {
+    L0 = L;
     const T = up(642), Gr = up(GROUND), S = L.side, deep = S.deep, flat = layer(L), X = 130, R1 = 1130;
     /* the garden: the lawn runs back along the whole side of the house */
     rect(L.left, 0, L.w, L.h, '#6aaaba'); for (const [x, y, a] of [[-150, 40, 60], [240, 22, 50], [1120, 34, 60]]) ell(x, y, a, 10, '#82bcc7', null);
@@ -82,7 +91,7 @@ const BLOCKS = (() => {
       line(...at(m, h1), ...at(m, h0), '#fffdf0', 2); line(...at(b, h), ...at(a, h), '#fffdf0', 2); quad([at(b + 5, h0 - 2), at(a - 5, h0 - 2), at(a - 5, h0 - 6), at(b + 5, h0 - 6)], '#fffdf0', '#5d776f'); });
     /* the two open windows the cat uses, with thin sills */
     const open = L.plats.filter(p => /window sill/.test(p.use)); for (const p of open) { quad([at(22, 770 - p.y + 69), at(-30, 770 - p.y + 69), at(-30, 770 - p.y - 1), at(22, 770 - p.y - 1)], '#fffdf0'); quad([at(19, 770 - p.y + 66), at(-30, 770 - p.y + 66), at(-30, 770 - p.y), at(19, 770 - p.y)], LIT); pane(160, p.y - 66 + 10, 184, p.y + 10, '#ffe9b8', null); quad([[X - 22, p.y - 7], [X + 32, p.y - 7], [X + 56, p.y + 1], [X + 2, p.y + 1]], '#ffe9b8', null); }
-    const c = L.climbs[1]; pane(c.x - 3, T - 10, c.x + 4, Gr - 9, '#dfe5dc'); for (let y = T + 40; y < Gr - 20; y += 78) pane(c.x - 6, y, c.x + 7, y + 6, '#a9b9bd'); LOOK.flowerbox(L.plats.find(p => p.look === 'flowerbox'));
+    const c = L.climbs[1]; pane(c.x - 3, T - 10, c.x + 4, Gr - 9, '#dfe5dc'); for (let y = T + 40; y < Gr - 20; y += 78) pane(c.x - 6, y, c.x + 7, y + 6, '#a9b9bd'); for (const k of ['flowerbox', 'playhouse', 'mudkitchen']) LOOK[k](L.plats.find(p => p.look === k), Gr);
     /* the roof, seen from above, as deep as the house, with a gutter and the furnace chimney far back */
     const top = (x, k) => [x - k, T - k / 3]; quad([top(X, deep), top(R1 + 24, deep), top(R1 + 24, -30), top(X, -30)], '#b9c7be'); for (const k of [60, 118, 176]) line(...top(X, k), ...top(R1 + 24, k), '#a3b3a9'); for (let x = X + 176; x < R1; x += 176) line(...top(x, deep), ...top(x, -30), '#a3b3a9');
     { const x = 700, y = T - 40, h = 44; box(x - 120, y - h, x - 84, y, '#b5705c', 24); face(x - 122, y - h - 4, x - 82, y - h + 4, '#d8b8a6', 24); }

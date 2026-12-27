@@ -55,13 +55,13 @@ function events(e) {
 }
 /* ---------- knock-offs ---------- */
 const CRUMBS = { jar: ['#cfe8ea', '#d9a066', '#fffdf0'], mug: ['#4f82a8', '#8fbdd4', '#fbf0d6'], vase: ['#54bdb0', '#a9e6d8', '#f6a8b6'], globe: ['#a9d6de', '#fffdf0', '#d9695a'], teapot: ['#f0bc4e', '#ffdc86', '#fbf0d6'], pot: ['#c4694c', '#5e9350', '#7a4f35'] };
-/* these do not break. They drop, bounce a little and stay where they land: [how bouncy, how far it ends up turned] */
-const WHOLE = { soap: [.25, 1.57], can: [.3, 1.2], ball: [.68, 6] }; let lies = [];
+/* these do not break. They drop, bounce a little and stay where they land (the toy glider sails down slowly): [how bouncy, how far it ends up turned] */
+const WHOLE = { soap: [.25, 1.57], can: [.3, 1.2], ball: [.68, 6], plane: [.12, .3] }; let lies = [];
 function knock(i) { const t = L.knocks[i], g = tumble(L, t, Math.sign(t.x - s.x) || s.face); drops.push({ k: t.kind, x: t.x, y: t.y + (t.hung ? SPR[t.kind][3] - 6 : 0), top: t.y + (t.hung ? SPR[t.kind][3] - 6 : 0), d: g.d, edge: g.edge, to: g.to, floor: g.floor, vy: -70, r: 0, t: 0 }); if (s.on >= 0) batT = 14; beep(520, 340, .07, 'square', .03); show(true); }
 function fallen() {
   for (const q of drops) {
     /* first it slides to the edge, rattling, and then it tips over and falls. q.r is how far it has turned */
-    q.t++; const over = q.d * (q.x - q.edge) >= 0, left = Math.abs(q.to - q.x); q.x = left < .8 ? q.to : q.x + Math.sign(q.to - q.x) * Math.max(.8, Math.min(3.4, left * .16)); q.vy = Math.min(420, q.vy + 15); q.y += q.vy / 60;
+    q.t++; const over = q.d * (q.x - q.edge) >= 0, left = Math.abs(q.to - q.x); q.x = left < .8 ? q.to : q.x + Math.sign(q.to - q.x) * Math.max(.8, Math.min(3.4, left * .16)); q.vy = Math.min(q.k === 'plane' ? 110 : 420, q.vy + 15); q.y += q.vy / 60;
     if (!over) { if (q.y >= q.top) { q.y = q.top; q.vy = 0; } q.r = q.d * Math.abs(Math.sin(q.t * .5)) * .13; if (q.t % 7 === 1) beep(240, 200, .03, 'square', .015); continue; }
     const [up, turn] = WHOLE[q.k] || [0, 0]; if (turn) { const to = turn < 3 ? turn * q.d : q.d * turn, f = Math.min(1, Math.max(0, (q.y - q.top) / Math.max(20, q.floor - q.top - 14))); q.r = up && q.hit ? to : to * f; } else q.r += q.d * .07;
     if (q.y >= q.floor && WHOLE[q.k]) { q.y = q.floor; q.hit = 1; if (up && q.vy > 90) { q.vy *= -up; beep(420, 260, .06, 'triangle', .05); } else { q.done = 1; lies.push({ k: q.k, x: q.x, y: q.floor, r: q.r }); beep(200, 120, .06, 'sine', .06); } }

@@ -17,4 +17,4 @@ trees.py paints trees to choose from. Run `TREE=none` with the home2.py line fir
 
 solid3.py is for things made of several parts, such as the couch. Describe the parts as solid shapes and it works out what is in front of what. Use it instead of painting the parts one over another by hand.
 
-cats.py draws eight cats to choose from, based on two real ones: `python3 art/cats.py` puts them in `out/cats`. The game still uses the ginger cat from cat.py.
+cats.py draws Charlie, whose design is final, and the Wonton designs still being chosen between: `python3 art/cats.py` puts every pose in `out/cats`. The game still uses the ginger cat from cat.py.

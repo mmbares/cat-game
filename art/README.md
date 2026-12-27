@@ -17,4 +17,4 @@ trees.py paints trees to choose from. Run `TREE=none` with the home2.py line fir
 
 solid3.py is for things made of several parts, such as the couch. Describe the parts as solid shapes and it works out what is in front of what. Use it instead of painting the parts one over another by hand.
 
-cats.py draws the two playable cats, Wonton and Charlie. Both designs are final: `python3 art/cats.py` puts every pose in `out/cats`. The game still uses the ginger cat from cat.py.
+cats.py draws the playable cats: Wonton, Charlie and Biscuit. After a change to one of them, run `CANVAS=640x360 python3 art/catsheet.py`. It puts every pose in `play/cats`, along with the cat in the box and the flattened crawl, and the build swaps those in by name. The levels' own `sheet.png` files keep the ginger cat from cat.py, so a new level needs nothing extra. If a level gets a new cat pose, add it to catsheet.py too. The build stops and says so if one is missing.

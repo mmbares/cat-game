@@ -1,5 +1,5 @@
-"""The two playable cats, both drawn from real ones: Wonton, a Persian, and Charlie, a gray tabby and white.
-They reuse every pose in cat.py, at the same height and with the feet in the same places. Matt chose both designs, so keep the pictures the same when changing this file.
+"""The playable cats, all drawn from real ones: Wonton, a Persian, Charlie, a gray tabby and white, and Biscuit, an orange cat with a flat face and short fur.
+They reuse every pose in cat.py, at the same height and with the feet in the same places. Matt chose the designs, so keep the pictures the same when changing this file.
 Run:  python3 art/cats.py [folder]   draws each cat's poses into that folder (out/cats by default).
 From other code:  use('wonton'), then call the poses, and colour them with paint_rgba()."""
 import os, sys
@@ -13,6 +13,8 @@ WONTON_FACE = dict(h='#8c7c67', l='#695c4d', o='#4e453c', s='#3b342f', x='#1b181
 WONTON_BODY = dict(WONTON_FACE, h='#93816b', l='#77695a', o='#5f5447', s='#463d36', d='#332b28', W='#b3a287', w='#93846e', v='#73675a', y='#574e44')
 CHARLIE = dict(h='#b9b8ba', l='#97969b', o='#787880', s='#5b5c67', x='#363842', d='#54555f', A='#8b8a90', B='#6b6b74', C='#53545e', D='#40414b',
                W='#fffdf3', w='#f1e9df', v='#c6ccdc', y='#929cb8', E='#a9c95f', Z='#6f9440', n='#ec8f8d', p='#e8b0a4', q='#bd8580', m='#4d3f47')
+BISCUIT = dict(h='#eebd85', l='#d8965a', o='#bd7340', s='#8f5230', x='#4a2a20', d='#96532d', A='#d98f50', B='#bd7038', C='#9c572d', D='#7c4326',
+               W='#f6d3a2', w='#e6b179', v='#c98a57', y='#a46a42', E='#c99a4e', Z='#8a6230', n='#d98673', p='#ecbfa6', q='#a8645a', m='#4a2a24')
 P = 4       # spare pixels on every side of cat.py's grid, for the fur
 moved = lambda *a: [(x + P, y + P) for x, y in a]
 mesh = lambda g: np.mgrid[0:g.shape[0], 0:g.shape[1]]
@@ -219,9 +221,93 @@ def charlie_loaf(blink=1):
     q = fill(g, moved((18, 18), (38, 18), (41, 23), (39, 28.6), (24, 28.8), (17, 25))); paint(g, q & b, 'WWwv', (.55, .0, -.4), R=5, line=None); dots(g, moved((31, 24), (32, 25), (32, 26), (32, 27)), 'v', 'Wwv')
     charlie_tail(g, moved((6, 24.6), (12, 26), (19, 25.6), (25, 25))); g[base:] = '.'; charlie_head(g, 17 + P, 3 + P, 1, blink); C.outline(g); return g
 
+# ---- Biscuit: a flat face like Wonton's on a sturdy, short-haired body
+# the left half of the head: M main fur, P pale cheeks, I inside the ear, O back of the ear
+BISCUIT_HEAD = """
+..kkk...........
+..kOOkk.........
+..kOIIOkk..kkkkk
+..kOIIIMMkkMMMMM
+...kOIIMMMMMMMMM
+...kOIMMMMMMMMMM
+...kOMMMMMMMMMMM
+..kMMMMMMMMMMMMM
+..kMMMMMMMMMMMMM
+.kMMMMMMMMMMMMMM
+.kMMMMMMMMMMMMMM
+.kPMMMMMMMMMMMMM
+kPPMMMMMMMMMMMMM
+kPPPMMMMMMMMMMMM
+kPPPPMMMMMMMMMMM
+kPPPPPMMMMMMMMMM
+kPPPPPPMMMMMMMMM
+.kPPPPPPPMMMMMMM
+.kPPPPPPPPPPPPPP
+..kkPPPPPPPPPPPP
+....kkkPPPPPPPPP
+.......kkkkkkkkk
+""".strip('\n').split('\n')
+def biscuit_head(g, x, y, dx=0, blink=0, mood='calm', stripes=True):
+    Z = np.pad(np.array([list(r + r[::-1]) for r in BISCUIT_HEAD]), ((0, 1), (1, 1)), constant_values='.'); h, w = Z.shape; t = grid(w, h); c = w // 2 - 1 + dx; T = tone(Z != '.', 10.)
+    shade(t, Z == 'M', 'hlos', T, (.6, .0, -.6)); shade(t, Z == 'P', 'Wwwv', T, (.62, .12, -.42)); shade(t, Z == 'O', 'ABCD', T, (.7, .2, -.4)); t[Z == 'I'] = 'p'; t[Z == 'k'] = 'k'
+    both = lambda Q, k, only='hlosWwvyABCD': dots(t, [(c - a, b) for a, b in Q] + [(c + a + 1, b) for a, b in Q], k, only)         # the same on both sides of the nose
+    both([(0, 4), (0, 5), (0, 6), (2, 5), (2, 6), (3, 7), (3, 8), (5, 4), (5, 5), (6, 6), (6, 7), (11, 11), (12, 11), (12, 14), (13, 14)], 's')       # faint stripes, running down into the frown
+    both([(a, b) for b, n in ((14, 4), (15, 5), (16, 4)) for a in range(n)], 'w'); both([(1, 14), (2, 14), (3, 14), (0, 18), (1, 18), (0, 19)], 'W')         # short muzzle and chin
+    both([(0, 9), (1, 9), (0, 10), (1, 10), (2, 11), (2, 12), (2, 13), (3, 13), (4, 14)], 's')       # dark smudge above and beside the nose
+    for sd in (-1, 1):
+        X = c - 7 if sd < 0 else c + 6; near = X + 3 if sd < 0 else X - 1; far = X - 1 if sd < 0 else X + 3        # near and far: the pixels beside the eye, seen from the nose
+        if blink: dots(t, [(X - 1, 12), (X, 13), (X + 1, 13), (X + 2, 13), (X + 3, 12)], 'x'); continue
+        t[11:13, X:X + 3] = 'E'; t[13, X:X + 3] = 'Z'; dots(t, [(X + a, 10) for a in range(3)] + [(near, 11), (far, 11), (far, 12), (near + sd, 13)], 'x'); dots(t, [(X + 1, 11), (X + 1, 12)], 'e'); dots(t, [(X, 11)], 'g')        # a heavy lid
+        if mood == 'focus': dots(t, [(X + a, 11) for a in range(3)], 'x')
+    both([(0, 11), (1, 11)], 'x'); both([(0, 12), (1, 12), (0, 13)], 'n')
+    if mood == 'open': both([(0, 14), (1, 15), (1, 16), (0, 17)], 'm'); both([(0, 15), (0, 16)], 'q')
+    else: both([(0, 14), (0, 15), (1, 16), (2, 16), (3, 17)], 'm')         # the mouth turns down
+    x += 12 - w // 2; H, W = g.shape; body = g != '.'
+    for j in range(h):
+        for i in range(w):
+            if t[j, i] != '.' and 0 <= y + j < H and 0 <= x + i < W: g[y + j, x + i] = 's' if t[j, i] == 'k' and j > 16 and body[y + j, x + i] else t[j, i]
+def bars(g, m, D, step, wide, lo=0, hi=1e9): g[m & (D % step < wide) & (D > lo) & (D < hi)] = 's'
+def biscuit_limb(g, path, far=0):
+    m = stroke(g, path, 3.3, 2.7); e = smooth(path, 14, False)[-1]; Y, X = mesh(g); D = np.hypot(X + .5 - e[0], Y + .5 - e[1])
+    paint(g, m, 'osss' if far else 'hlos', (.6, .1, -.45), R=3.2); bars(g, m, D, 3.6, 1.1, 5); paint(g, m & (D <= 3.6), 'vvyy' if far else 'Wwvy', (.5, .05, -.45), R=2.8, line=None)
+def biscuit_tail(g, path):
+    Q = smooth(path, 14, False); m = stroke(g, path, 2.7, 3.); s = length(Q); D = s[nearest(g, Q)]; paint(g, m, 'hlos', (.5, .05, -.45), R=2.8)
+    bars(g, m, D, 4.4, 1.5, 2, s[-1] - 3); paint(g, m & (D > s[-1] - 2.4), 'ABCD', (.5, .05, -.45), R=2.8, line=None)
+def biscuit_side(rump, mid, chest, hd, near, far, tl, dx=2, blink=0, mood='calm', W=64, H=44, rr=(5.6, 6.2)):
+    g = grid(W + 2 * P, H + 2 * P); rump, mid, chest = moved(rump, mid, chest)
+    for q in far: biscuit_limb(g, moved(*q), 1)
+    biscuit_tail(g, moved(*tl)); al, up = spine(g, rump, mid, chest); b = stroke(g, [rump, mid, chest], rr[0] + 1.3, rr[1] + 1.2); paint(g, b, 'hlos', (.6, .12, -.4), R=7)
+    paint(g, b & (up > 3.4 + np.sin(al * 17) * .8), 'ABCD', (.7, .2, -.35), R=7, line=None); paint(g, b & (up < -4.2), 'Wwvy', (.6, -.05, -.5), R=7, line=None)        # darker back, paler belly
+    bars(g, b & (up > -2.5) & (al < .85), al * 22 + np.abs(up) * .3, 5.2, 1.); locks(g, b, 31, 'h', 'lo', 5); locks(g, b, 32, 's', 'lo', 3)
+    for q in near: biscuit_limb(g, moved(*q))
+    q = stroke(g, [(chest[0], chest[1] - 2), (chest[0] + 2, chest[1] + 1)], 5.6, 5.4); paint(g, q, 'hlos', (.7, .1, -.45), R=6, line=None); locks(g, q, 41, 'W', 'hlo', 4)       # thick neck
+    biscuit_head(g, int(hd[0]) + P, int(hd[1]) + P + 1, dx, blink, mood); edge(g); return g
+def biscuit_sit(tl=0, blink=0):
+    g = grid(42 + 2 * P, 40 + 2 * P); base = 37 + P; Y, X = mesh(g); x_, y_ = X - P, Y - P; slant = y_ + (x_ // 3) * 1.
+    biscuit_tail(g, moved((14, 34), (8, 34.2), *(((3.4, 31.8), (2.4, 27.6)) if tl % 2 else ((3.6, 31.2), (3.4, 26.6))))); g[base:] = '.'
+    b = fill(g, moved((15, 16), (27, 16), (30.6, 22), (30.6, 30), (29.6, 37), (9.6, 37), (6.8, 32), (9, 24.4))); b[base:] = False; paint(g, b, 'hlos', (.6, .1, -.4), R=8)
+    paint(g, b & (x_ < 10.6 + 1.2 * np.sin(y_ * 1.1)), 'ABCD', (.8, .3, -.3), R=8, line=None); bars(g, b & (x_ < 17) & (y_ > 19) & (y_ < 26), slant, 4, 1.); locks(g, b & (x_ < 20), 32, 'h', 'lo', 4)
+    paint(g, fill(g, moved((16, 17), (30, 17), (31, 23), (29, 29), (25, 31), (19, 29), (16, 24))), 'Wwvy', (.75, .15, -.5), R=7, line=None)        # chest
+    for a, far in ((25, 1), (20, 0)):       # front legs, far one first
+        l = fill(g, moved((a, 27), (a + 5, 27), (a + 5.4, 37), (a - .4, 37)), False); keep = g[26 + P:28 + P].copy(); paint(g, l, 'osss' if far else 'hlos', (.4, -.1, -.5), R=3)
+        if not far: bars(g, l & (y_ > 28) & (y_ < 34), y_, 3, 1.)
+        paint(g, l & (Y >= base - 3), 'wvyy' if far else 'Wwvy', (.4, -.05, -.5), R=2.6, line=None); g[26 + P:28 + P] = keep
+    ha = fill(g, moved((8.6, 33), (11.4, 28), (16.4, 28), (19.4, 32), (19.4, 37), (10, 37))); ha[base:] = False; paint(g, ha, 'hlos', (.6, .1, -.42), R=5); bars(g, ha & (x_ < 16) & (y_ < 34), slant, 4, 1.)
+    w = fill(g, moved((13, 34.4), (18.6, 33.8), (20.4, 35.6), (20, 37.4), (12.4, 37.4))); w[base:] = False; paint(g, w, 'Wwvy', (.45, 0, -.5), R=2.4, line='s')
+    dots(g, moved((22, 36), (24, 36), (27, 36), (29, 36), (16, 36), (18, 36)), 'y', 'Wwv'); s = g[18 + P:22 + P]; s[np.isin(s, ['W', 'w'])] = 'v'; g[base:] = '.'       # toes, and the shadow under the chin
+    biscuit_head(g, 11 + P, 1 + P, 0, blink); edge(g); return g
+def biscuit_loaf(blink=1):
+    g = grid(46 + 2 * P, 29 + 2 * P); base = 28 + P; Y, X = mesh(g); x_, y_ = X - P, Y - P
+    b = fill(g, moved((3.4, 28), (2.2, 21), (6.4, 12.6), (16, 8.8), (28, 10), (37, 15), (40, 21), (38.6, 28))); b[base:] = False; paint(g, b, 'hlos', (.55, .1, -.4), R=9)
+    paint(g, b & (y_ < 14.6 + 1.2 * np.sin(x_ * .9)), 'ABCD', (.8, .35, -.3), R=9, line=None); bars(g, b & (y_ < 21) & (y_ > 9), x_ + y_ // 4, 5, 1.)
+    q = fill(g, moved((17, 17), (40, 17), (41, 23), (38, 28.8), (20, 28.8), (16, 24))); q[base:] = False; paint(g, q, 'Wwvy', (.7, .0, -.5), R=7, line=None)
+    for a in (24, 32): w = fill(g, moved((a, 26.4), (a + 2, 25), (a + 6, 25), (a + 7, 27), (a + 7, 29), (a, 29))); w[base:] = False; paint(g, w, 'Wwvy', (.4, 0, -.6), R=2.6, line='s')
+    biscuit_tail(g, moved((4.6, 24.6), (10, 25.8), (17, 25.8))); g[base:] = '.'; biscuit_head(g, 17 + P, 3 + P, 1, blink); edge(g); return g
+
 # ---- choosing a cat
 CATS = dict(wonton=dict(face=WONTON_FACE, body=WONTON_BODY, side=wonton_side, head=wonton_head, sit=wonton_sit, loaf=wonton_loaf),
-            charlie=dict(face=CHARLIE, body=CHARLIE, side=charlie_side, head=charlie_head, sit=charlie_sit, loaf=charlie_loaf))
+            charlie=dict(face=CHARLIE, body=CHARLIE, side=charlie_side, head=charlie_head, sit=charlie_sit, loaf=charlie_loaf),
+            biscuit=dict(face=BISCUIT, body=BISCUIT, side=biscuit_side, head=biscuit_head, sit=biscuit_sit, loaf=biscuit_loaf))
 GINGER = {n: getattr(C, n) for n in ('side', 'head', 'sit', 'loaf')}; K = CATS['wonton']
 def use(which):
     """Make every pose in cat.py draw this cat. use(None) goes back to the ginger one."""

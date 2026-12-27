@@ -115,7 +115,7 @@ h2{font-size:26px}
 <ul>
 <li><canvas width="96" height="72" data-p="squeeze"></canvas><span><b>Squeeze through low gaps</b>Just keep walking. The cat flattens itself.</span></li>
 <li><canvas width="96" height="72" data-p="vent"></canvas><span><b>Vents lead somewhere</b>An open cover in a wall is a way in. You see the inside once the cat is in it.</span></li>
-<li><canvas width="96" height="72" data-p="knock"></canvas><span><b>Knock things off</b>There are ten to find. One of them is stuck on a roof in the yard.</span></li>
+<li><canvas width="96" height="72" data-p="knock"></canvas><span><b>Knock things off</b>There are ten to find. One of them is out on the swing set.</span></li>
 </ul></div></section>
 </main>
 <script src="engine.js"></script>
@@ -127,8 +127,8 @@ h2{font-size:26px}
 <script src="game.js"></script>
 <script>
 { /* small pictures for the list, cut from the level's own art */
-const P={};let n=2;const D={squeeze:[884,494,'flat0',50,62],vent:[528,406,'look',16,43],knock:[-140,436,'bat',30,52]};
-const draw=()=>{if(--n)return;for(const c of document.querySelectorAll('.how canvas')){const x=c.getContext('2d'),[a,b,k,cx,cy]=D[c.dataset.p],r=SPR[k];x.imageSmoothingEnabled=false;x.drawImage(P.house,a-LEVEL.left,b,96,72,0,0,96,72);if(c.dataset.p==='knock'){const q=SPR.plane;x.drawImage(P.sheet,q[0],q[1],q[2],q[3],44,35,q[2],q[3])}x.drawImage(P.sheet,r[0],r[1],r[2],r[3],cx-34,cy-48,r[2],r[3])}};
+const P={};let n=2;const D={squeeze:[884,494,'flat0',50,62],vent:[528,406,'look',16,43],knock:[-70,380,'bat',18,48]};
+const draw=()=>{if(--n)return;for(const c of document.querySelectorAll('.how canvas')){const x=c.getContext('2d'),[a,b,k,cx,cy]=D[c.dataset.p],r=SPR[k];x.imageSmoothingEnabled=false;x.drawImage(P.house,a-LEVEL.left,b,96,72,0,0,96,72);if(c.dataset.p==='knock'){const q=SPR.plane;x.drawImage(P.sheet,q[0],q[1],q[2],q[3],28,27,q[2],q[3])}x.drawImage(P.sheet,r[0],r[1],r[2],r[3],cx-34,cy-48,r[2],r[3])}};
 for(const k of['house','sheet']){const i=P[k]=new Image();i.onload=draw;i.src=k+'.png'}
 }
 </script>

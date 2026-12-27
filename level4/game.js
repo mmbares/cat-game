@@ -1,4 +1,4 @@
-/* Reads the controls, keeps score and draws the cat. The movement lives in engine.js, the pictures are painted by art/house4.py: house.png behind the cat, front.png over it. */
+/* Reads the controls, keeps score and draws the cat. The movement lives in engine.js, the pictures are painted by art/house4.py: house.png behind the cat, front.png and near.png over it. */
 {
 const $ = id => document.getElementById(id), L = LEVEL, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, coarse = matchMedia('(pointer:coarse)').matches;
 const behind = document.createElement('canvas'), view = document.createElement('canvas'), v = view.getContext('2d'), cv = $('game'), g = cv.getContext('2d');
@@ -118,6 +118,7 @@ function draw() {
   for (const q of drops) thing(q.k, X(q.x), Y(q.y), q.r, true);
   v.drawImage(pics.front, cx - L.left, cy, VW, VH, 0, 0, VW, VH);          // the near halves of walls and the cut edges of the house go over the cat
   L.ways.forEach((w, i) => { if (open[i] > 0) { v.save(); v.translate(-cx, -cy); WAYS.draw(v, w, open[i]); v.restore(); } }); if (!wonT && deep) cat();
+  v.drawImage(pics.near, cx - L.left, cy, VW, VH, 0, 0, VW, VH);           // the near side of the furniture goes over the cat in any case, also while it crawls
   for (const b of bits) { const r = Math.max(1, R(b.r * (1 - b.t / b.n * .7))); v.fillStyle = b.c; v.fillRect(R(X(b.x) - r / 2), R(Y(b.y) - r / 2), r, r); }
   if (fade > 0) { const q = after ? fade - 1 : fade, rad = Math.hypot(VW, VH) * .62 * (1 - clamp(q, 0, 1)); if (calm) { v.fillStyle = `rgba(20,33,43,${clamp(q, 0, 1)})`; v.fillRect(0, 0, VW, VH); } else { v.fillStyle = '#14212b'; v.beginPath(); v.rect(0, 0, VW, VH); v.arc(clamp(X(s.x), 0, VW), clamp(Y(s.y - 18), 0, VH), Math.max(0, rad), 0, Math.PI * 2, true); v.fill(); } }
   g.drawImage(view, 0, 0, VW, VH, 0, 0, cv.width, cv.height);
@@ -128,7 +129,7 @@ $('play').addEventListener('click', () => start(0)); $('again').addEventListener
 document.querySelectorAll('#parts button').forEach((b, i) => b.addEventListener('click', () => start(i))); toggle('slow', on => slow = on); toggle('sound', on => { loud = on; if (on) beep(520, 780, .1); }); $('full').addEventListener('click', () => { try { document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen().catch(() => {}); } catch (e) {} });
 addEventListener('resize', () => fit()); document.addEventListener('fullscreenchange', () => fit());
 let last = 0, acc = 0; function tick(now) { controller(); const dt = Math.min(.1, (now - last) / 1000); last = now; acc += dt * (slow ? .7 : 1); let n = 0; while (acc >= 1 / 60 && n < 7) { update(); acc -= 1 / 60; n++; } if (n === 7) acc = 0; draw(); requestAnimationFrame(tick); }
-let left = 3; const go = () => { if (--left) return; $('wait').hidden = true; const boot = d => { if (d && d.mode === 'play') { start(d.begin); clock = d.clock; put(d.spot, d.off, d.moved); } else { demo(); if (calm) script = []; } requestAnimationFrame(t => { last = t; tick(t); }); }; const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ mode, begin, spot: Math.max(0, s.spot), clock, off: s.off, moved: s.moved })); hot && hot.ready ? hot.ready(boot) : boot(hot && hot.data); };
-for (const n of ['sheet', 'house', 'front']) { const i = pics[n] = new Image(); i.onload = go; i.onerror = () => { $('wait').textContent = 'A picture did not load. Reload the page to try again.'; }; i.src = n + '.png'; }
+let left = 4; const go = () => { if (--left) return; $('wait').hidden = true; const boot = d => { if (d && d.mode === 'play') { start(d.begin); clock = d.clock; put(d.spot, d.off, d.moved); } else { demo(); if (calm) script = []; } requestAnimationFrame(t => { last = t; tick(t); }); }; const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ mode, begin, spot: Math.max(0, s.spot), clock, off: s.off, moved: s.moved })); hot && hot.ready ? hot.ready(boot) : boot(hot && hot.data); };
+for (const n of ['sheet', 'house', 'front', 'near']) { const i = pics[n] = new Image(); i.onload = go; i.onerror = () => { $('wait').textContent = 'A picture did not load. Reload the page to try again.'; }; i.src = n + '.png'; }
 window.__game = { get s() { return s; }, get mode() { return mode; }, get place() { return place; }, get drops() { return drops; }, get typed() { return typed; }, get open() { return open; }, pics, get cam() { return cam; }, start, demo, step: n => { for (let i = 0; i < n; i++) update(); draw(); }, view, press };
 }

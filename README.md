@@ -27,7 +27,7 @@ A new level appears in the build once it has a line in `LEVELS` in `play/build.p
 |---|---|
 | `level1` | Breakfast time |
 | `level2` | Out the window |
-| `level4` | Behind the walls. `front.png` is the part of its picture that goes over the cat |
+| `level4` | Behind the walls. `front.png` and `near.png` are the parts of its picture that go over the cat: the near halves of walls, and the fronts of furniture |
 | `page` | Over the rooftops |
 | `blockout4` | Level 4, Behind the walls, in plain shapes. Copy it to start a tall house, or a level with squeezing. Its picture has a front layer that goes over the cat |
 | `testroom` | Test room for three new moves: knock it into place, squeeze and wall kick |

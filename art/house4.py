@@ -1,7 +1,8 @@
 """Level 4, Behind the walls, painted. Run:  CANVAS=1500x830 LEFT=260 python3 art/house4.py
 Same tools, light and viewing direction as the other levels: depth runs up and to the LEFT, 3 across for every 1 up.
 The cat walks halfway back. A room's back wall ends 10 above its floor line and the floor is cut away 10 below it.
-Makes level4/house.png, which goes behind the cat, and level4/front.png with the near halves of walls and the sawn edges, which go over it."""
+Makes level4/house.png, which goes behind the cat, and level4/front.png with the near halves of walls and the sawn edges, which go over it.
+level4/near.png has the fronts and near legs of the furniture. Those go over the cat as well, even while it crawls."""
 import sys, os
 from base import *
 import props as PR, facade as FC
@@ -29,13 +30,22 @@ def wood_front(F,c,seed,n=22):
 OAK=('#a5714d','#d9a472','#7d5139','#edc08e','#6f4836'); OAKT=('#e2b180','#f6d3a0','#a8734f','#6a4431'); PINE=('#cf9f66','#f0cc94','#a3764a','#fbe2b0','#99693f'); PINET=('#f0cc94','#fbe6ba','#c99a62','#8a5f3a')
 TEAL=('#2f8f8f','#6cc9bd','#23686d','#8fdccd','#1a5059'); STEEL=('#a9b9bd','#dfe8e6','#7d9096','#f4f8f6','#64787f'); WHITE=('#e9ebe4','#ffffff','#b9bfbb','#ffffff','#a3aca9'); PLUM=('#8a6a9a','#c3a6d0','#654a76','#dcc6e6','#553c66'); PLUMT=('#c3a6d0','#e6d3ee','#8a6a9a','#4c3459'); GOLD=('#e0b354','#f8dc92','#ad8233','#fff0bd','#94692a'); RED=('#c0574a','#ec8d7a','#8f3b36','#ffb9a4','#7a302e'); SKYB=('#6f9fcb','#a9cbe8','#4d79a5','#d0e4f4','#406892')
 def two(c): return (c[1],c[3],c[0],c[4])
+NM=np.zeros((H,W),bool)
+def nearer(m): NM[m]=True
+def solid(x0,x1,y,base,d=30):
+    """The front of a box stands nearer than the cat, which lives halfway back. It goes over the cat, into near.png."""
+    a,b=half(d); nearer(rm(x0+a,y+b,x1+a+1,y+b+7)|rm(x0+a+2,y+b,x1+a-1,base+b+1))
+def set_back(fn,d):
+    """Paint something half its depth further back, so that its front is where the cat walks, and the cat is always in front of it."""
+    a,b=half(d); keep=im.copy(); fn(); m=(im!=keep).any(2); new=im.copy(); im[:]=keep; ys,xs=np.where(m); im[ys-b,xs-a]=new[ys,xs]
 def legs(x0,x1,y,base,c=WD,d=30,apron=8,low=None):
     """Four legs and the board under the top. The top itself is a slab."""
     a,b=half(d); dk=(c['d'],'#8a5c42','#4a302a') if c is WD else c['dk']; lt=(c['m'],c['l'],c['d'])
     for x in (x0-a+3,x1-a-7): box3(x,y,x+5,base-b,*dk)
     if low: low()
     m=rm(x0+a+5,y+b,x1+a-5,y+b+apron+5); f(ring(m),K); f(m,dk[1] if c is WD else lt[0]); f(m&(Y>=y+b+apron+3),dk[0]); S.mul(m&(Y<y+b+8),(.82,.80,.86))
-    for x in (x0+a,x1+a-6): box3(x,y+b,x+6,base+b,*lt)
+    for x in (x0+a,x1+a-6): box3(x,y+b,x+6,base+b,*lt); nearer(rm(x-1,y+b,x+7,base+b+1))
+    nearer(rm(x0+a,y+b,x1+a+1,y+b+apron+6))
 def on_floor(x0,x1,base,d=30,k=.66):
     a,b=half(d); m=poly((x0-a+2,base-b-1),(x1-a+10,base-b-1),(x1+a+10,base+b+1),(x0+a+2,base+b+1)); S.mul(m,(k,k-.02,k+.08))
 # ------------------------------------------------------------------ rooms
@@ -204,22 +214,34 @@ def roof():
     for x in (x0-2,x0+20): m=rm(x,y-26,x+14,y-6); stamp(m,'#c4694c'); f(m&(X<x+3),'#e89672'); f(m&(X>x+10),'#8a4640'); m=rm(x-1,y-28,x+15,y-24); stamp(m,'#d77f5e'); R(x-1,y-28,x+15,y-27,'#f6b896')
     for x,s in ((330,1),(350,-1),(960,1)): S.pigeon(x,T-10,s)
 # ------------------------------------------------------------------ the yard
-PH=('#7fb0bd','#b4d6dd','#557f8e','#d5ebee','#48707e')
-def playhouse():
-    x0,X1,t0=-122,-36,-66; y,b=up(GROUND+100),up(GROUND); ty=up(GROUND+166); on_floor(x0,X1,b,30,.70)
-    for x in (x0-10,X1-20): box3(x,b-16,x+6,b-5,'#5c3e35','#7a5344','#3f2a26')
-    def boards_(x0,x1,y0,y1,E,V): [R(x0,q,x1,q+1,PH[4]) or R(x0,q+1,x1,q+2,PH[1]) for q in range(y0+11,y1-3,11)]; [f(E&(V==q),'#48707e') for q in range(y0+11,y1-3,11)]
-    F,T,E,V,dep=bx(x0+3,y+6,X1-3,b-14,PH,26); a,q=half(26); boards_(x0+3+a,X1-3+a,y+6+q,b-14+q,E,V); wood_front(F,(PH[2],PH[1]),3,18)
-    # its door, too small for anyone but children, with a heart cut in it
-    fr(x0+9,y+27,x0+38,b-15,('#f3ead2','#fffdf0','#c3b697'),26); fr(x0+13,y+31,x0+34,b-15,('#e2a83e','#ffd98a','#a8762a'),26); X0=x0+13+a; [R(X0+k,y+33+q,X0+k+1,b-16+q,'#c08a2f') for k in (7,14)]; [f(em(X0+c,y+44+q,2.4),'#7a4a24') for c in (8.6,12.4)]; f(poly((X0+6,y+45+q),(X0+15,y+45+q),(X0+10.5,y+50+q)),'#7a4a24'); knob(X0+17,y+62+q,1.8)
-    slab(x0,t0+3,y,7,30,PLUMT,seed=3)
-    F,T,E,V,dep=bx(t0+2,ty+6,X1-3,y+8,PH,26); boards_(t0+2+a,X1-3+a,ty+6+q,y+8+q,E,V); f(rm(t0+2+a,y+6+q,X1-3+a,y+12+q),PH[0])
-    cx,cy=t0+27,ty+38; [stamp(em(cx,cy,r_),c) for r_,c in ((9.5,'#f3ead2'),(6.5,'#2f5361'))]; R(cx-6,cy-.5,cx+7,cy+1,'#f3ead2'); R(cx-.5,cy-6,cx+1,cy+7,'#f3ead2'); S.mix(em(cx-2,cy-2,3)&em(cx,cy,6),'#c9ebef',.6)
-    slab(t0,X1,ty,7,30,PLUMT,seed=4)
-    for x in (x0+15,X1+6): box3(x,b-10,x+7,b+5,'#8a604a','#b98a66','#553a30')
-def mudkitchen():
-    x0,x1,y,b=-174,-146,up(GROUND+50),up(GROUND); on_floor(x0,x1,b,24,.70); F,T,E,V,dep=bx(x0+1,y+5,x1-1,b,PINE,24); a,q=half(24); wood_front(F,(PINE[2],PINE[3]),6,14); fr(x0+3,y+9,x1-3,y+17,('#a9774c','#d9a472','#7d5139'),24); [knob(x0+a+k,y+13+q,1.7) for k in (8,14,20)]
-    fr(x0+4,y+21,x1-4,b-5,('#b98350','#e6b67e','#8a5a3a'),24); m=rm(x0+a+8,y+27+q,x1+a-8,b-12+q); stamp(m,'#33454c'); f(m&(((X-x0)+(Y-y))%9<2),'#59717a'); slab(x0,x1,y,5,24,PINET,seed=2); e=em(x0+15,y,8.4,2.4); f(grow(e),K); f(e,'#7d9096'); f(em(x0+15,y+.6,6.6,1.5),'#5b4032')
+HOLDS=(('#d9695a','#f8a58c','#9c4238'),('#f2c14e','#ffe6a0','#b98a2a'),('#8a5fa8','#c39bdc','#5f3f78'),('#3f9a6c','#86d0a2','#2a6b4a'))
+def climbtower():
+    """A climbing tower for children: a deck on a box of boards, holds up the front, rails round the back."""
+    x0,x1,y,b=-164,-104,up(GROUND+118),up(GROUND); on_floor(x0,x1,b,30,.70); a,q=half(30); P_=('#b98350','#e6b67e','#85573a')
+    # behind the deck: two posts, a rail and thin uprights between them
+    for x in range(x0-a+12,x1-a-6,9): box3(x,y-31,x+2,y-q+1,'#a3683f','#cf9a62','#7a4a30')
+    for x in (x0-a+1,x1-a-7): box3(x,y-40,x+6,y-q+1,*P_)
+    box3(x0-a-1,y-37,x1-a+1,y-31,*P_)
+    F,T,E,V,dep=bx(x0+3,y+5,x1-3,b,PINE,30); [f(E&(V==k),'#7d5a38') for k in range(y+17,b-3,12)]
+    # the climbing wall: a painted board, bolted on, with a hold for every paw
+    m=rm(x0+a+6,y+q+12,x1+a-6,b+q-3); stamp(m,'#7fb2cf'); R(x0+a+6,y+q+12,x1+a-6,y+q+13,'#c3e2f0'); R(x0+a+6,y+q+12,x0+a+7,b+q-3,'#c3e2f0'); R(x1+a-8,y+q+13,x1+a-6,b+q-3,'#5b8ba8'); R(x0+a+7,b+q-5,x1+a-6,b+q-3,'#5b8ba8')
+    r=random.Random(5)
+    for i in range(15):
+        c,l,d=HOLDS[(i*3+i//3)%4]; cx=x0+a+14+(i%3)*14+(i//3%2)*5; cy=y+q+22+(i//3)*17+r.choice((-2,0,2)); w=4.2 if i%2 else 3.4; e=em(cx,cy,w,3.1); S.mul(em(cx+2,cy+3,w+.6,3.2)&m,(.70,.72,.80)); f(grow(e),K); f(e,c); f(e&(Y>cy+1),d); f(em(cx-1,cy-1.4,w*.55,1.1)&e,l)
+    slab(x0,x1,y,6,30,OAKT,seed=8)
+def swing():
+    """A swing under a beam. The beam rests on the tower and on a pair of legs: the far one is painted first, the near one goes over the cat."""
+    x0,x1,y,b=-110,-6,up(GROUND+160),up(GROUND); s0,s1,sy=-72,-42,up(GROUND+26); P_=('#b98350','#e6b67e','#85573a'); e=x1-9
+    def leg(k,c):
+        z=5*k; m=poly((e-3,y+4),(e+3,y+4),(e+3+3*z,b+z),(e-3+3*z,b+z)); stamp(m,c[0]); u=X-(e+3*z*np.clip((Y-y-4)/(b+z-y-4.),0,1)); f(m&(u<-1.6),c[1]); f(m&(u>1.4),c[2]); return m
+    # bare earth under the swing, where feet have worn the grass away
+    n=noise(6,3,17,2); m=em((s0+s1)/2,b-1,34+n*10,5.5); S.mix(m,'#b08a5a',.75); S.mix(em((s0+s1)/2,b,20+n*8,3),'#c9a472',.7); S.mul(em((s0+s1)/2,b+1,17,2.6),(.74,.72,.78))
+    S.mul(poly((e-14,b-6),(e+4,b-6),(e+32,b+5),(e+12,b+5)),(.8,.8,.86)); leg(-1.2,('#8a5f3a','#a87849','#6a4431')); box3(x0-1,y+6,x0+6,up(GROUND+118)+1,*P_)
+    for x in (s0+3,s1-4):
+        R(x-1,y+8,x+3,sy,K); R(x,y+8,x+2,sy,'#b9c7c9'); f(rm(x,y+8,x+2,sy)&((Y%4)==0),'#64787f'); f(rm(x,y+8,x+1,sy)&((Y%4)==2),'#ffffff')
+    F,T,E,V,dep=bx(x0,y,x1,y+8,('#b98350','#e6b67e','#85573a','#f6d3a0','#6f4430'),8); wood_front(F,('#9a693f','#dba870'),2,9)
+    for x in (s0+3,s1-4): box3(x-1,y+7,x+4,y+12,'#8d9aa0','#dfe8e6','#5d6f76')
+    bx(s0,sy,s1,sy+4,('#d98a3a','#f7c272','#9c5a24','#ffe0a8','#8a4c1e'),12); nearer(grow(leg(1.2,P_)))
 def evergreens():
     r=random.Random(8); A=np.zeros((H,W),bool); G=up(GROUND)
     for i,x in enumerate(range(-202,-320,-37)):
@@ -229,21 +251,20 @@ def evergreens():
     return A
 # ------------------------------------------------------------------ furniture, room by room. fl is the floor line
 def storage(fl):
+    # from right to left: a thing stands in front of the left side of its right-hand neighbour
+    x0,x1,y=478,522,fl-42; on_floor(x0,x1,fl); F,T,E,V,d=bx(x0,y,x1,fl,('#d0a06a','#ecc592','#a3764a','#f8dcae','#8f6540')); f(F&(np.mod(X+Y*0,9)==0)&(np.mod(Y,3)==0),'#c08f5a'); m=(x0+x1)//2; q=(np.abs(X-m-3*(-(y-Y)) )<5)&T; f(q,'#f6ead0'); R(m+11,y+6,m+20,y+17,'#efdcae'); R(m+11,y+16,m+20,y+17,'#c9b07a'); [R(x0+21,y+22+k,x0+21+w,y+24+k,'#8f6540') for k,w in ((0,16),(4,11))]; f(poly((x1+5,fl-7),(x1+9,fl-13),(x1+9,fl-7)),'#8f6540'); solid(x0,x1,y,fl)
     x0,x1,y=352,450,fl-72; on_floor(x0,x1,fl)
-    def low():
-        slab(x0+4,x1-6,fl-22,5,22,OAKT,seed=2); F,T,E,V,d=bx(x0+14,y+24,x0+38,fl-22,('#7d8fb8','#b4c5e6','#58688f','#d3def2','#4c5a80'),12); a,b=half(12); R(x0+14+a,y+30+b,x0+38+a,y+31+b,'#4c5a80'); fr(x0+22,y+35,x0+31,y+41,('#fbf6e4','#ffffff','#c9c2a8'),12); F,T,E,V,d=bx(x0+52,y+31,x0+78,fl-22,('#c0675a','#ec9a86','#8f4540','#ffc4b0','#7a3836'),12); fr(x0+60,y+38,x0+70,y+43,('#fbf6e4','#ffffff','#c9c2a8'),12)
-    legs(x0,x1,y,fl,apron=7,low=low); slab(x0,x1,y,7,30,OAKT,seed=6); grain(x0+18,y+2,x1+8,y+5,9,('#c4926a','#f6d3a0'),4)
+    legs(x0,x1,y,fl,apron=7); slab(x0,x1,y,7,30,OAKT,seed=6); grain(x0+18,y+2,x1+8,y+5,9,('#c4926a','#f6d3a0'),4)
     # a vice, screwed to the front of the top
     m=rm(x0+34,y+12,x0+52,y+20); stamp(m,'#4f7f9a'); R(x0+34,y+12,x0+52,y+13,'#9cc6da'); m=rm(x0+41,y+20,x0+45,y+29); stamp(m,'#8d9aa0'); R(x0+35,y+27,x0+52,y+29,K); R(x0+36,y+27,x0+51,y+28,'#dfe8e6')
-    x0,x1,y=478,522,fl-42; on_floor(x0,x1,fl); F,T,E,V,d=bx(x0,y,x1,fl,('#d0a06a','#ecc592','#a3764a','#f8dcae','#8f6540')); f(F&(np.mod(X+Y*0,9)==0)&(np.mod(Y,3)==0),'#c08f5a'); m=(x0+x1)//2; q=(np.abs(X-m-3*(-(y-Y)) )<5)&T; f(q,'#f6ead0'); R(m+11,y+6,m+20,y+17,'#efdcae'); R(m+11,y+16,m+20,y+17,'#c9b07a'); [R(x0+21,y+22+k,x0+21+w,y+24+k,'#8f6540') for k,w in ((0,16),(4,11))]; f(poly((x1+5,fl-7),(x1+9,fl-13),(x1+9,fl-7)),'#8f6540')
 def furnace_room(fl):
-    x0,x1,y=960,1012,fl-115; on_floor(x0,x1,fl)
+    x0,x1,y=960,1012,fl-115; solid(x0,x1,y,fl); on_floor(x0,x1,fl)
     for x,c in ((x0-4,('#c98a5a','#f0c096','#8f5a38')),(x0+12,('#b9c7c9','#f4f8f6','#7d9096'))): box3(x,up(190)+10,x+5,y-3,*c); box3(x-2,y-22,x+7,y-16,*c)
     F,T,E,V,d=bx(x0,y,x1,fl-3,WHITE); f(rm(x0+16,fl+1,x1+14,fl+5),'#33454c'); fr(x0+9,fl-44,x1-12,fl-16,('#b9c7c9','#eef4f1','#7d9096')); m=rm(x0+30,fl-34,x0+42,fl-22); stamp(m,'#33454c'); f(em(x0+36,fl-26,3.4,4.4),'#4f9ae0'); f(em(x0+36,fl-25,1.6,2.6),'#d9f0ff'); e=em(x0+42,y+28,6); f(grow(e),K); f(e,'#fdfaf0'); f(ln(x0+42,y+28,x0+45,y+25),'#d9695a'); [R(x0+15,q,x1+14,q+1,'#c2cac6') for q in (y+48,)]; R(x0+15,y+49,x1+14,y+50,'#ffffff')
-    x0,x1,y=872,930,fl-76; on_floor(x0,x1,fl,30,.74); ST=dict(m='#a9b9bd',l='#eef4f1',d='#7d9096',dk=('#6f838a','#94a5aa','#4d6069')); legs(x0,x1,y,fl,ST,apron=2); F,T,E,V,d=bx(x0,y,x1,y+26,STEEL); q=(d>2)&(d<8)&(X>x0+21-3*d)&(X<x1+9-3*d); f(ring(q)&T,'#64787f'); f(q,'#4d6069'); f(q&(d<4),'#7fb0ba'); R(x0+16,y+22,x1+14,y+24,'#c4cfcc')
+    x0,x1,y=872,930,fl-76; on_floor(x0,x1,fl,30,.74); ST=dict(m='#a9b9bd',l='#eef4f1',d='#7d9096',dk=('#6f838a','#94a5aa','#4d6069')); legs(x0,x1,y,fl,ST,apron=2); F,T,E,V,d=bx(x0,y,x1,y+26,STEEL); nearer(rm(x0+15,y+5,x1+16,y+32)); q=(d>2)&(d<8)&(X>x0+21-3*d)&(X<x1+9-3*d); f(ring(q)&T,'#64787f'); f(q,'#4d6069'); f(q&(d<4),'#7fb0ba'); R(x0+16,y+22,x1+14,y+24,'#c4cfcc')
     for a in (rm(x1-24,y-30,x1-20,y-4),rm(x1-38,y-30,x1-20,y-26),rm(x1-38,y-30,x1-34,y-20)): f(grow(a),K)
     R(x1-24,y-30,x1-20,y-4,'#b9c7c9'); R(x1-24,y-30,x1-23,y-4,'#ffffff'); R(x1-38,y-30,x1-20,y-26,'#dfe8e6'); R(x1-38,y-30,x1-20,y-29,'#ffffff'); R(x1-38,y-26,x1-34,y-20,'#b9c7c9')
-    x0,x1,y=800,842,fl-34; on_floor(x0,x1,fl,28); F,T,E,V,d=bx(x0,y,x1,fl,('#b98350','#e6b67e','#85573a','#f6d3a0','#6f4430'),28); a,b=half(28)
+    x0,x1,y=800,842,fl-34; solid(x0,x1,y,fl,28); on_floor(x0,x1,fl,28); F,T,E,V,d=bx(x0,y,x1,fl,('#b98350','#e6b67e','#85573a','#f6d3a0','#6f4430'),28); a,b=half(28)
     for q in (y+11,y+22): R(x0+a,q+b,x1+a,q+b+1,'#5c3a28'); R(x0+a,q+b+1,x1+a,q+b+2,'#dba870'); f(E&(V==q+b),'#5c3a28')
     for x in (x0+a,x1+a-6): R(x,y+b+1,x+6,fl+b-1,'#cf9a62'); R(x+5,y+b+1,x+6,fl+b-1,'#85573a'); [f(em(x+3,q+b,1),'#5c3a28') for q in (y+6,y+17,y+28)]
     [f(T&(np.abs(X-x+3*(d-1))<=1),'#a3683f') for x in (x0+a+14,x0+a+28)]
@@ -255,18 +276,19 @@ def bathroom(fl):
     x0,x1,y0,y1=888,984,up(262),up(228); a,b=half(30); on_floor(x0,x1,fl,30,.74)
     for x in (x0-6,x1-22): e=em(x,fl-5,4,7); f(grow(e),K); f(e,'#a8762a')
     # a roll-top tub: a round lip, sides that taper, and feet like paws
-    F=poly((x0+a,y0+b+5),(x1+a,y0+b+5),(x1+a-5,y1+b),(x0+a+5,y1+b)); u=x0+a-1-X; V=Y+np.floor(u/3.); E=(u>=0)&(u<30)&(V>=y0+b+5)&(V<y1+b); f(ring(F|E),K); f(E,'#a9bfc0'); f(E&(V>y1+b-6),'#8ba4a7'); f(F,'#f1f3ec'); f(F&(Y>y1+b-9),'#d5ded9'); f(F&(Y>y1+b-4),'#b3c2c0'); f(F&(X>x1+a-12),'#cfd9d5'); f(F&(Y<y0+b+9),'#c9d4d0'); f(F&(X>x0+a+6)&(X<x0+a+9)&(Y>y0+b+11)&(Y<y1+b-10),'#ffffff')
+    F=poly((x0+a,y0+b+5),(x1+a,y0+b+5),(x1+a-5,y1+b),(x0+a+5,y1+b)); u=x0+a-1-X; V=Y+np.floor(u/3.); E=(u>=0)&(u<30)&(V>=y0+b+5)&(V<y1+b); f(ring(F|E),K); nearer(F|rm(x0+a,y0+b,x1+a+1,y0+b+6)); f(E,'#a9bfc0'); f(E&(V>y1+b-6),'#8ba4a7'); f(F,'#f1f3ec'); f(F&(Y>y1+b-9),'#d5ded9'); f(F&(Y>y1+b-4),'#b3c2c0'); f(F&(X>x1+a-12),'#cfd9d5'); f(F&(Y<y0+b+9),'#c9d4d0'); f(F&(X>x0+a+6)&(X<x0+a+9)&(Y>y0+b+11)&(Y<y1+b-10),'#ffffff')
     slab(x0,x1,y0,6,30,('#ffffff','#ffffff','#e6ebe5','#a3b3b1')); d=y0+b-Y; q=(d>2)&(d<9)&(X>x0+a+8-3*d)&(X<x1+a-6-3*d); f(ring(q)&(d>1)&(d<10),'#8ba4a7'); f(q,'#9fd2dc'); f(q&(d<5),'#c9ebef'); [f(em(x,y0-q_,3.2)&q,'#ffffff') for x,q_ in ((930,1),(935,0),(941,1))]
-    for x in (x0+20,x1+9): e=em(x,fl,5,6); f(grow(e),K); f(e,'#e0b354'); f(em(x-1.5,fl-2,2,2.4),'#fff0bd')
+    for x in (x0+20,x1+9): e=em(x,fl,5,6); f(grow(e),K); nearer(grow(e)); f(e,'#e0b354'); f(em(x-1.5,fl-2,2,2.4),'#fff0bd')
     for m in (rm(x1-7,y0-26,x1-3,y0-3),rm(x1-19,y0-26,x1-3,y0-22),rm(x1-19,y0-26,x1-16,y0-18)): f(grow(m),K)
     R(x1-7,y0-26,x1-3,y0-3,'#e0b354'); R(x1-7,y0-26,x1-6,y0-3,'#fff0bd'); R(x1-19,y0-26,x1-3,y0-22,'#f8dc92'); R(x1-19,y0-22,x1-16,y0-18,'#ad8233')
-def toilet_vanity(fl):
+def toilet(fl):
     C=WHITE; on_floor(770,800,fl,26); bx(790,fl-76,804,fl-28,C,24); slab(788,806,fl-76,5,26,('#ffffff','#ffffff','#e6ebe5','#a3b3b1')); knob(805,fl-64,1.8)
     a,b=half(24); F=poly((772+a,fl-34+b),(792+a,fl-34+b),(789+a,fl-14+b),(788+a,fl+b),(776+a,fl+b),(776+a,fl-14+b)); u=776+a-1-X; E=(u>=0)&(u<20)&(Y+np.floor(u/3.)>=fl-34+b)&(Y+np.floor(u/3.)<fl+b-1); f(ring(F|E),K); f(E,'#b3c2c0'); f(F,'#f1f3ec'); f(F&(X>785+a),'#cfd9d5'); f(F&(Y>fl-16+b)&(Y<fl-13+b),'#cfd9d5'); slab(770,792,fl-40,6,24,('#eef4f1','#ffffff','#d5ded9','#8ba4a7'))
-    x0,x1,y=720,752,fl-75; on_floor(x0,x1,fl); bx(x0+2,y+5,x1-2,fl,TEAL); panel(x0+5,y+12,x1-5,fl-6,(TEAL[0],TEAL[1],TEAL[4])); knob(x1+8,y+42); slab(x0,x1,y,6,30,('#fbfbf4','#ffffff','#dfe5dc','#8ba4a7')); e=em(x0+21,y+1,9,2); f(e,'#b7dadb')
+def vanity(fl):
+    x0,x1,y=684,740,fl-75; on_floor(x0,x1,fl); solid(x0,x1,y,fl); bx(x0+2,y+5,x1-2,fl,TEAL); m=(x0+x1)//2; [panel(p,y+12,q,fl-6,(TEAL[0],TEAL[1],TEAL[4])) for p,q in ((x0+5,m-1),(m+1,x1-5))]; [knob(m+15+k,y+42) for k in (-6,6)]; slab(x0,x1,y,6,30,('#fbfbf4','#ffffff','#dfe5dc','#8ba4a7')); e=em(m-4,y+.5,15,2.6); f(ring(e),'#8ba4a7'); f(e,'#b7dadb'); f(em(m-4,y+1.4,11,1.4),'#dff1f2')
 def study(fl):
     # a red vase shelf, the desk, its chair, a footstool and the bookcase. Right to left
-    x0,x1,y=506,564,fl-110; on_floor(x0,x1,fl); F,T,E,V,d=bx(x0+2,y+5,x1-2,fl,OAK); wood_front(F,('#8a5c42','#c08a60'),9,14); a,b=half(30)
+    x0,x1,y=506,564,fl-110; solid(x0,x1,y,fl); on_floor(x0,x1,fl); F,T,E,V,d=bx(x0+2,y+5,x1-2,fl,OAK); wood_front(F,('#8a5c42','#c08a60'),9,14); a,b=half(30)
     for i,q in enumerate((36,68,101)): m=rm(x0+a+7,y+b+q-25,x1+a-7,y+b+q+1); f(ring(m),K); f(m,'#4a302a'); f(m&(Y<y+b+q-21),'#33211e'); bk(x0+a+8,y+b+q+1,rowof(x1-x0-16,21,30+i)); R(x0+a+6,y+b+q+1,x1+a-6,y+b+q+3,OAK[3])
     slab(x0,x1,y,6,30,OAKT,seed=5)
     x0,x1,y=412,488,fl-75; on_floor(x0,x1,fl,30,.72); legs(x0,x1,y,fl,apron=9); fr(x0+24,y+7,x1-26,y+14,(WD['m'],WD['l'],WD['d'])); knob((x0+x1)//2+14,y+15,1.8); slab(x0,x1,y,6,30,OAKT,seed=8)
@@ -276,7 +298,7 @@ def study(fl):
     for x in (x0-9,x1-16): box3(x,y-42,x+5,y,'#3f6a84','#7fb0c6','#2a4c62')
     for q in (40,27,14): box3(x0-7,y-q,x1-13,y-q+7,'#4f7f9a','#9cc6da','#2f587a')
     legs(x0,x1,y,fl,C,24,3); slab(x0,x1,y,5,24,('#9cc6da','#cfe5f0','#5d92b0','#2a4c62'))
-    x0,x1,y=206,240,fl-40; on_floor(x0,x1,fl)
+    x0,x1,y=206,240,fl-40; solid(x0,x1,y,fl-2); on_floor(x0,x1,fl)
     for x in (x0-10,x1-20): box3(x,fl-12,x+5,fl-5,WD['d'],'#8a5c42','#4a302a')
     for x in (x0+16,x1+8): box3(x,fl-6,x+6,fl+5,WD['m'],WD['l'],WD['d'])
     a,b=half(30); F,T,E,V,d=bx(x0,y+3,x1,fl-7,('#c06a62','#e79a8c','#8f4a48','#f7c3b4','#7c3d3e')); [f(F&(X==x),'#a35550') for x in range(x0+a+8,x1+a,9)]; f(F&(Y>=fl-7+b-5),'#e8b95c'); f(F&(Y>=fl-7+b-5)&(X%4==0),'#a8762a'); slab(x0,x1,y,7,30,('#ec9f90','#ffd0c2','#c97468','#8f4a48')); [f(em(x,y+c,1.4),'#8f4a48') for x,c in ((x0+8,-1),(x0+21,1),(x0+34,-1))]
@@ -292,28 +314,29 @@ def kids(fl):
         for i,x in enumerate(range(x0+a+44,x1+a-6,19)): R(x,y+b+(4 if i%2 else 7),x+3,y+b+(7 if i%2 else 10)-1,'#f2dfa0')
         q=T&(X<x0+a+40-3*d)&(d>1)&(d<9); f(ring(q)&T,K); f(q,'#fbf6e4'); f(q&(d>6),'#dcd8c6'); q=T&(X>=x0+a+40-3*d)&(X<x0+a+50-3*d); f(q,'#d0e4f4'); f(rm(x0+a+40,y+b,x0+a+50,y+b+11),'#d0e4f4'); R(x0+a+50,y+b,x0+a+51,y+b+11,'#4d79a5')
     bed(low,1); S.mul((X>=x0-a)&(X<x1+a)&(Y>=low-14)&(Y<low-6)&False,(.8,.8,.86)); bed(y,1)
-    for x in (x0+15,x1+8): box3(x,y+6,x+7,fl+5,PN['m'],PN['l'],PN['d'])
-    for x in (x0+34,x0+56): box3(x,y+7,x+5,fl+6,PN['m'],PN['l'],PN['d'])
-    for q in range(y+24,fl,17): box3(x0+37,q,x0+58,q+5,PN['m'],PN['l'],PN['d'])
-    x0,x1,y=462,498,fl-84; a,b=half(28); on_floor(x0,x1,fl,28); bx(x0+1,y+5,x1-1,fl,TEAL,28)
+    for x in (x0+15,x1+8): box3(x,y+6,x+7,fl+5,PN['m'],PN['l'],PN['d']); nearer(rm(x-1,y+5,x+8,fl+6))
+    [nearer(rm(x0+a,q+b,x1+a+1,q+b+19)) for q in (y,low)]
+    for x in (x0+34,x0+56): box3(x,y+7,x+5,fl+6,PN['m'],PN['l'],PN['d']); nearer(rm(x-1,y+6,x+6,fl+7))
+    for q in range(y+24,fl,17): box3(x0+37,q,x0+58,q+5,PN['m'],PN['l'],PN['d']); nearer(rm(x0+37,q-1,x0+58,q+6))
+    x0,x1,y=478,512,fl-84; solid(x0,x1,y,fl,28); a,b=half(28); on_floor(x0,x1,fl,28); bx(x0+1,y+5,x1-1,fl,TEAL,28)
     for q in (44,80): m=rm(x0+a+6,y+b+q-32,x1+a-6,y+b+q); f(ring(m),K); f(m,'#184450'); f(m&(Y<y+b+q-28),'#103440'); R(x0+a+6,y+b+q,x1+a-6,y+b+q+1,TEAL[3])
     bk(x0+a+7,y+b+44,rowof(23,24,8)); m=rm(x0+a+8,y+b+66,x0+a+18,y+b+80); f(ring(m)&(Y<y+b+80),K); f(m,'#e8b23f'); R(x0+a+8,y+b+66,x0+a+18,y+b+67,'#ffe08a'); e=em(x0+a+24,y+b+75,5); f(grow(e),K); f(e,'#d98aa0'); slab(x0,x1,y,6,28,two(TEAL))
-    x0,x1,y=420,456,fl-42; on_floor(x0,x1,fl,28); F,T,E,V,d=bx(x0,y,x1,fl,RED,28); R(x0+a,y+b+12,x1+a,y+b+13,K); R(x0+a,y+b+13,x1+a,y+b+14,RED[1]); f(E&(V==y+b+12),K); [R(x,y+b+1,x+4,fl+b-1,'#e0b354') or R(x+3,y+b+1,x+4,fl+b-1,'#94692a') for x in (x0+a+4,x1+a-8)]; fr(x0+14,y+8,x0+23,y+18,('#e0b354','#fff0bd','#94692a'),28); f(em(x0+a+18.5,y+b+14,1.6),K)
-    x0,x1,y=200,246,fl-72; on_floor(x0,x1,fl); bx(x0+1,y+5,x1-1,fl,GOLD); a,b=half(30); [panel(x0+4,y+9+q,x1-4,y+29+q,(GOLD[0],GOLD[1],GOLD[4])) or knob((x0+x1)//2+a-9,y+19+q+b) or knob((x0+x1)//2+a+9,y+19+q+b) for q in (0,21,42)]; slab(x0,x1,y,6,30,two(GOLD),seed=3)
+    x0,x1,y=436,472,fl-42; solid(x0,x1,y,fl,28); on_floor(x0,x1,fl,28); F,T,E,V,d=bx(x0,y,x1,fl,RED,28); R(x0+a,y+b+12,x1+a,y+b+13,K); R(x0+a,y+b+13,x1+a,y+b+14,RED[1]); f(E&(V==y+b+12),K); [R(x,y+b+1,x+4,fl+b-1,'#e0b354') or R(x+3,y+b+1,x+4,fl+b-1,'#94692a') for x in (x0+a+4,x1+a-8)]; fr(x0+14,y+8,x0+23,y+18,('#e0b354','#fff0bd','#94692a'),28); f(em(x0+a+18.5,y+b+14,1.6),K)
+    x0,x1,y=190,246,fl-72; solid(x0,x1,y,fl); on_floor(x0,x1,fl); bx(x0+1,y+5,x1-1,fl,GOLD); a,b=half(30); [panel(x0+4,y+9+q,x1-4,y+29+q,(GOLD[0],GOLD[1],GOLD[4])) or knob((x0+x1)//2+a-9,y+19+q+b) or knob((x0+x1)//2+a+9,y+19+q+b) for q in (0,21,42)]; slab(x0,x1,y,6,30,two(GOLD),seed=3)
 def tunnel(fl):
     """A cloth play tunnel on wire hoops, green and purple."""
-    x0,x1=348,404; cy=fl-16; on_floor(x0,x1,fl,30,.72)
+    x0,x1=328,384; cy=fl-16; own=np.zeros((H,W),bool); on_floor(x0,x1,fl,30,.72)
     for i,x in enumerate(range(x1-4,x0+2,-8)):
-        c=('#54b0a0','#94dccb','#2f7f76') if i%2 else ('#8a6fb0','#bda6dc','#5f4685'); e=em(x+2,cy,10,18); f(grow(e),K); f(e,c[0]); f(e&(Y<cy-9),c[1]); f(e&(Y>cy+8),c[2])
-    e=em(x0-1,cy,8.4,17); f(grow(e),K); f(e,'#e8b95c'); f(e&(Y>cy+4),'#a8762a'); e=em(x0-1,cy,6.6,14.6); f(e,'#17333c'); f(e&(X>x0),'#274a53')
+        c=('#54b0a0','#94dccb','#2f7f76') if i%2 else ('#8a6fb0','#bda6dc','#5f4685'); e=em(x+2,cy,10,18); f(grow(e),K); f(e,c[0]); f(e&(Y<cy-9),c[1]); f(e&(Y>cy+8),c[2]); own[grow(e)]=False; own[grow(e)]=i%2==0
+    e=em(x0-1,cy,8.4,17); f(grow(e),K); f(e,'#e8b95c'); f(e&(Y>cy+4),'#a8762a'); e=em(x0-1,cy,6.6,14.6); f(e,'#17333c'); f(e&(X>x0),'#274a53'); own[grow(em(x0-1,cy,8.4,17))]=False; nearer(own)      # the cat shows between the purple hoops as it crawls through
 def sewing(fl):
-    x0,x1,y=1046,1118,fl-130; on_floor(x0,x1,fl); a,b=half(30); bx(x0+2,y+5,x1-2,fl,PLUM); m=(x0+x1)//2
+    x0,x1,y=1046,1118,fl-130; solid(x0,x1,y,fl); on_floor(x0,x1,fl); a,b=half(30); bx(x0+2,y+5,x1-2,fl,PLUM); m=(x0+x1)//2
     for p,q in ((x0+5,m-1),(m+1,x1-5)): panel(p,y+11,q,fl-8,(PLUM[0],PLUM[1],PLUM[4]))
     [knob(x+a,y+68+b) for x in (m-6,m+6)]; R(x0+a+2,fl+b-6,x1+a-2,fl+b,PLUM[4]); slab(x0,x1,y,7,30,PLUMT,seed=2)
     x0,x1,y=950,1026,fl-75; on_floor(x0,x1,fl,30,.72); legs(x0,x1,y,fl,apron=9); fr(x0+20,y+7,x1-22,y+14,(WD['m'],WD['l'],WD['d'])); knob((x0+x1)//2+14,y+15,1.8); slab(x0,x1,y,6,30,OAKT,seed=9)
     # a tape measure that hangs over the front edge
     m=rm(x0+24,y+5,x0+28,y+30); stamp(m,'#ffdc5e'); [R(x0+24,q,x0+26,q+1,K) for q in range(y+8,y+30,3)]
-    x0,x1,q=985,1018,fl-94; F,T,E,V,d=bx(x0,q,x1,y-1,RED,14); a,b=half(14); R(x0+a,q+b+6,x1+a,q+b+7,K); fr((x0+x1)//2-4,q+4,(x0+x1)//2+4,q+10,('#e0b354','#fff0bd','#94692a'),14); f(T&(d>1)&((X+3*d)%6<2),'#ffb9a4')
+    x0,x1,q=985,1018,fl-94; solid(x0,x1,q,y,14); F,T,E,V,d=bx(x0,q,x1,y-1,RED,14); a,b=half(14); R(x0+a,q+b+6,x1+a,q+b+7,K); fr((x0+x1)//2-4,q+4,(x0+x1)//2+4,q+10,('#e0b354','#fff0bd','#94692a'),14); f(T&(d>1)&((X+3*d)%6<2),'#ffb9a4')
     x0,x1,y=906,934,fl-38; on_floor(x0,x1,fl,24); C=dict(m='#2f8f8f',l='#6cc9bd',d='#1a5059',dk=('#1f6468','#2f8f8f','#123f47')); legs(x0,x1,y,fl,C,24,3); slab(x0,x1,y,6,24,('#f0a694','#ffd0c2','#d27f70','#8f4a48'))
 # ---- scenery on the walls, which is softened
 def sc_storage(fl):
@@ -400,7 +423,7 @@ def main():
     crisp(lambda:hood(800,up(553)),rooms[-1]); crisp(lambda:sewing(up(TWO)),rooms[-1])
     rooms.append(room(675,1020,ONE,404,paper_bath,lambda M:checks(M,up(ONE)),sc_bath,'#8fb0b5','#a9bcbc',mats_bath)); fl=up(ONE)
     def g(): hood(675,up(329)); gap_low(1020,fl)
-    crisp(g,rooms[-1]); crisp(lambda:bathroom(fl),rooms[-1]); layer(screen,rooms[-1]); crisp(lambda:toilet_vanity(fl),rooms[-1])
+    crisp(g,rooms[-1]); crisp(lambda:bathroom(fl),rooms[-1]); layer(screen,rooms[-1]); crisp(lambda:set_back(lambda:toilet(fl),24),rooms[-1]); crisp(lambda:vanity(fl),rooms[-1])
     def base_wall(c,seed): return lambda x0,x1,t,fl:(stone_wall(x0,x1,t,fl,c,seed),joists(x0,x1,t))
     rooms.append(room(610,1020,0,190,base_wall('#9aa9ad',5),lambda M:slabs_floor(M,up(0)),sc_furnace,'#74878e','#8d999a')); crisp(lambda:vent(1020,up(115)),rooms[-1]); crisp(lambda:furnace_room(up(0)),rooms[-1])
     [S.mix(em(708,up(34),a_,a_*.6)&rooms[-1]&(X<790),'#ffb04d',.045) for a_ in (30,42,54,66)]
@@ -408,7 +431,7 @@ def main():
     rooms.append(room(184,575,ONE,404,paper_study,lambda M:boards(M,up(ONE)),sc_study,'#5d7c82','#83624c',mats_study)); crisp(lambda:vent(575,up(329),False),rooms[-1]); crisp(lambda:study(fl),rooms[-1]); crisp(lambda:study_shelf(fl),rooms[-1],3,6)
     rooms.append(room(184,560,0,190,base_wall('#b9b6a4',3),lambda M:slabs_floor(M,up(0)),sc_storage,'#8d9088','#8d999a')); crisp(lambda:cat_door(up(0)),rooms[-1]); PR.soft(lambda:bed_for_cat(up(0)),'#8d9088',.94,.96,3,2,.3); crisp(lambda:storage(up(0)),rooms[-1])
     G=up(GROUND); layer(lambda:(outside(),soil(160)),rm(100,G-60,160,H)&(X<160)); long_side(); way_out(ONE+75,'#4a7f7c'); way_out(TWO+70,'#7f93c0'); drainpipe(96); roof()
-    whole_=np.ones((H,W),bool); place(lambda:flowerbox(62,112,276 and up(276)),5,7,.40); place(playhouse,6,3,.36,rm(-LX,0,160,G+10)); place(mudkitchen,5,2,.36,rm(-LX,0,160,G+10))
+    whole_=np.ones((H,W),bool); place(lambda:flowerbox(62,112,276 and up(276)),5,7,.40); place(lambda:set_back(climbtower,30),6,3,.36,rm(-LX,0,160,G+10)); place(swing,4,2,.3,rm(-LX,0,160,G+10))
     # the sawn edges of the house, and the near halves of the walls: these go over the cat as well
     T=up(642); front=np.zeros((H,W),bool)
     def near(x,y0,y1): m=(X>=x)&(X<x+31)&(Y>=y0+np.floor((X-x)/3.))&(Y<y1+np.floor((X-x)/3.)); return m
@@ -424,7 +447,7 @@ def main():
     # the foot of each open window in the cut wall
     for h in (ONE+75,TWO+70): m=rm(158,up(h)+8,188,up(h)+14); stamp(m,'#f3f2df'); R(158,up(h)+8,188,up(h)+9,'#ffffff'); R(158,up(h)+13,188,up(h)+14,'#a9b5b4'); front|=grow(m); m=rm(160,up(h)-57,184,up(h)+8); f(m,'#ead9b4'); f(m&(X<163),'#cbbb98'); f(m&(X>=181),'#fffaf0'); S.mul(m&(Y<up(h)-48),(.76,.74,.80))
     front|=evergreens(); a=np.clip(im,0,255).astype(np.uint8); out='level4'
-    cv2.imwrite(f'{out}/house.png',a[...,::-1]); q=np.dstack([a[...,::-1],front.astype(np.uint8)*255]); q[~front]=0; cv2.imwrite(f'{out}/front.png',q); print(a.shape,int(front.sum()))
+    cv2.imwrite(f'{out}/house.png',a[...,::-1]); q=np.dstack([a[...,::-1],front.astype(np.uint8)*255]); q[~front]=0; cv2.imwrite(f'{out}/front.png',q); q=np.dstack([a[...,::-1],NM.astype(np.uint8)*255]); q[~NM]=0; cv2.imwrite(f'{out}/near.png',q); print(a.shape,int(front.sum()))
 def bed_for_cat(fl):
     c,l,d='#b98a52','#e0b67c','#7d5937'; x=214; o=em(x,fl+1,32,8.5); f(grow(o),K); f(o,c); f(o&(((X//3)+(Y//2))%2==0),l); f(o&(((X//3)+(Y//2))%4==1),d); q=em(x,fl-.6,25,5); f(ring(q),K); f(q,'#d98aa0'); f(em(x-3,fl-2,18,2.6),'#f3b4bf')
 if __name__=='__main__': main()

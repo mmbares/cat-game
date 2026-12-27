@@ -24,7 +24,8 @@ const go=()=>{if(!document.getElementById('wait').hidden)return setTimeout(go,40
 def page(i,d,pic):
     s=open(f'{d}/index.html').read(); s=re.sub(r'<link[^>]*fonts\.g[^>]*>\n?','',s); s=s.replace('</head>',FONTS+'</head>',1)
     pics={'sheet.png':uri(f'{d}/sheet.png','image/png'),pic:uri(f'{d}/{pic}','image/png')}
-    if os.path.exists(f'{d}/front.png'): pics['front.png']=uri(f'{d}/front.png','image/png')      # the part of the picture that goes over the cat
+    for n in ('front.png','near.png'):      # the parts of the picture that go over the cat
+        if os.path.exists(f'{d}/{n}'): pics[n]=uri(f'{d}/{n}','image/png')
     first="<script>{const F="+json.dumps(pics)+",d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,F[v]||v)}})}</script>\n"
     s=s.replace('<script src="engine.js">',first+'<script src="engine.js">',1); s=re.sub(r'<script src="([\w.]+)"></script>',lambda m:'<script>\n'+open(f'{d}/{m.group(1)}').read().replace('</script','<\\/script')+'\n</script>',s)
     return s.replace('</body>',BACK.replace('NEXT','true' if i<NEXT else 'false')+'</body>')

@@ -39,13 +39,12 @@ def set_back(fn,d):
     """Paint something half its depth further back, so that its front is where the cat walks, and the cat is always in front of it."""
     a,b=half(d); keep=im.copy(); fn(); m=(im!=keep).any(2); new=im.copy(); im[:]=keep; ys,xs=np.where(m); im[ys-b,xs-a]=new[ys,xs]
 def legs(x0,x1,y,base,c=WD,d=30,apron=8,low=None):
-    """Four legs and the board under the top. The top itself is a slab."""
+    """Four legs and the board under the top. The top itself is a slab. The cat walks in front of these: see lanes in level.js."""
     a,b=half(d); dk=(c['d'],'#8a5c42','#4a302a') if c is WD else c['dk']; lt=(c['m'],c['l'],c['d'])
     for x in (x0-a+3,x1-a-7): box3(x,y,x+5,base-b,*dk)
     if low: low()
     m=rm(x0+a+5,y+b,x1+a-5,y+b+apron+5); f(ring(m),K); f(m,dk[1] if c is WD else lt[0]); f(m&(Y>=y+b+apron+3),dk[0]); S.mul(m&(Y<y+b+8),(.82,.80,.86))
-    for x in (x0+a,x1+a-6): box3(x,y+b,x+6,base+b,*lt); nearer(rm(x-1,y+b,x+7,base+b+1))
-    nearer(rm(x0+a,y+b,x1+a+1,y+b+apron+6))
+    for x in (x0+a,x1+a-6): box3(x,y+b,x+6,base+b,*lt)
 def on_floor(x0,x1,base,d=30,k=.66):
     a,b=half(d); m=poly((x0-a+2,base-b-1),(x1-a+10,base-b-1),(x1+a+10,base+b+1),(x0+a+2,base+b+1)); S.mul(m,(k,k-.02,k+.08))
 # ------------------------------------------------------------------ rooms
@@ -136,8 +135,9 @@ def oval(cx,fl,rx,cols,M):
     d=fl-(Y+.5); A=M&(Y>=fl-9)&(Y<fl+9); e=lambda k:np.sqrt(((X+.5-cx+3*d)/rx)**2+(d/8.4)**2); m=(e(1)<=1)&A; S.mul(np.roll(m,(1,3),(0,1))&~m&A,(.64,.62,.70)); [f((e(1)<=a)&A,c) for a,c in cols]
 # ---- openings in the walls: a pale steel frame, a dark hole, and the cover hanging open below it
 def on_side(x,U0,U1,y0,y1): U=x+29-X; V=Y+np.floor(U/3.); return (U>=30-U1)&(U<30-U0)&(V>=y0+10)&(V<y1+10)
+def rim(m,q,x): nearer(grow(m)&~q&(X>=x))      # the near half of the frame goes over the cat, and over the end of the duct when that shows
 def vent(x,y,flap=True):
-    m=on_side(x,-19,19,y-19,y+5); stamp(m,'#c9d4cf'); f(m&~np.roll(m,1,0),'#f4f8f6'); f(m&~np.roll(m,-1,0),'#7d9096'); q=on_side(x,-14,14,y-14,y+1); f(ring(q),'#5f7378'); f(q,'#17333c'); f(q&~np.roll(q,5,0),'#0e222a')
+    m=on_side(x,-19,19,y-19,y+5); rim(m,on_side(x,-14,14,y-14,y+1),x); stamp(m,'#c9d4cf'); f(m&~np.roll(m,1,0),'#f4f8f6'); f(m&~np.roll(m,-1,0),'#7d9096'); q=on_side(x,-14,14,y-14,y+1); f(ring(q),'#5f7378'); f(q,'#17333c'); f(q&~np.roll(q,5,0),'#0e222a')
     if flap:
         m=poly((x-15,y+2),(x+14,y+11),(x+5,y+27),(x-24,y+18)); stamp(m,'#b9c7c4'); [f((np.abs((Y-(y+2+k*4))-(X-(x-15-k*2.2))/3.)<.7)&m&shrink(m,2),'#64787f') for k in (1,2,3)]; f(m&~np.roll(m,1,0),'#eef4f1'); [f(em(a,b,1.4),'#64787f') for a,b in ((x-11,y+6),(x+8,y+12))]
 def hood(x,y):
@@ -261,7 +261,7 @@ def furnace_room(fl):
     x0,x1,y=960,1012,fl-115; solid(x0,x1,y,fl); on_floor(x0,x1,fl)
     for x,c in ((x0-4,('#c98a5a','#f0c096','#8f5a38')),(x0+12,('#b9c7c9','#f4f8f6','#7d9096'))): box3(x,up(190)+10,x+5,y-3,*c); box3(x-2,y-22,x+7,y-16,*c)
     F,T,E,V,d=bx(x0,y,x1,fl-3,WHITE); f(rm(x0+16,fl+1,x1+14,fl+5),'#33454c'); fr(x0+9,fl-44,x1-12,fl-16,('#b9c7c9','#eef4f1','#7d9096')); m=rm(x0+30,fl-34,x0+42,fl-22); stamp(m,'#33454c'); f(em(x0+36,fl-26,3.4,4.4),'#4f9ae0'); f(em(x0+36,fl-25,1.6,2.6),'#d9f0ff'); e=em(x0+42,y+28,6); f(grow(e),K); f(e,'#fdfaf0'); f(ln(x0+42,y+28,x0+45,y+25),'#d9695a'); [R(x0+15,q,x1+14,q+1,'#c2cac6') for q in (y+48,)]; R(x0+15,y+49,x1+14,y+50,'#ffffff')
-    x0,x1,y=872,930,fl-76; on_floor(x0,x1,fl,30,.74); ST=dict(m='#a9b9bd',l='#eef4f1',d='#7d9096',dk=('#6f838a','#94a5aa','#4d6069')); legs(x0,x1,y,fl,ST,apron=2); F,T,E,V,d=bx(x0,y,x1,y+26,STEEL); nearer(rm(x0+15,y+5,x1+16,y+32)); q=(d>2)&(d<8)&(X>x0+21-3*d)&(X<x1+9-3*d); f(ring(q)&T,'#64787f'); f(q,'#4d6069'); f(q&(d<4),'#7fb0ba'); R(x0+16,y+22,x1+14,y+24,'#c4cfcc')
+    x0,x1,y=872,930,fl-76; on_floor(x0,x1,fl,30,.74); ST=dict(m='#a9b9bd',l='#eef4f1',d='#7d9096',dk=('#6f838a','#94a5aa','#4d6069')); legs(x0,x1,y,fl,ST,apron=2); F,T,E,V,d=bx(x0,y,x1,y+26,STEEL); q=(d>2)&(d<8)&(X>x0+21-3*d)&(X<x1+9-3*d); f(ring(q)&T,'#64787f'); f(q,'#4d6069'); f(q&(d<4),'#7fb0ba'); R(x0+16,y+22,x1+14,y+24,'#c4cfcc')
     for a in (rm(x1-24,y-30,x1-20,y-4),rm(x1-38,y-30,x1-20,y-26),rm(x1-38,y-30,x1-34,y-20)): f(grow(a),K)
     R(x1-24,y-30,x1-20,y-4,'#b9c7c9'); R(x1-24,y-30,x1-23,y-4,'#ffffff'); R(x1-38,y-30,x1-20,y-26,'#dfe8e6'); R(x1-38,y-30,x1-20,y-29,'#ffffff'); R(x1-38,y-26,x1-34,y-20,'#b9c7c9')
     x0,x1,y=800,842,fl-34; solid(x0,x1,y,fl,28); on_floor(x0,x1,fl,28); F,T,E,V,d=bx(x0,y,x1,fl,('#b98350','#e6b67e','#85573a','#f6d3a0','#6f4430'),28); a,b=half(28)
@@ -392,7 +392,7 @@ def cat_door(fl):
     p=on_side(560,-17,17,fl-22,fl+1); f(ring(p)&D,K); f(p,'#c9d4cf'); f(p&~np.roll(p,1,0),'#ffffff'); p=on_side(560,-14,14,fl-16,fl+1); f(ring(p)&D,'#5f7378'); f(p,'#17333c'); f(p&~np.roll(p,4,0),'#8fb9c4'); f(on_side(560,-20,-16,fl-80,fl-75),'#ffd27a')
 def gap_low(x,fl):
     """A gap at the foot of a wall, where the pipes come through."""
-    m=on_side(x,-19,19,fl-19,fl+1); stamp(m,'#c9d4cf'); f(m&~np.roll(m,1,0),'#f4f8f6'); q=on_side(x,-14,14,fl-14,fl+1); f(ring(q)&m,'#5f7378'); f(q,'#17333c'); f(q&~np.roll(q,5,0),'#0e222a')
+    m=on_side(x,-19,19,fl-19,fl+1); rim(m,on_side(x,-14,14,fl-14,fl+1),x); stamp(m,'#c9d4cf'); f(m&~np.roll(m,1,0),'#f4f8f6'); q=on_side(x,-14,14,fl-14,fl+1); f(ring(q)&m,'#5f7378'); f(q,'#17333c'); f(q&~np.roll(q,5,0),'#0e222a')
 def screen():
     x,y0,y1=888,up(404)+10,up(262); m=poly((x-15,y0-5),(x+15,y0+5),(x+15,y1+5),(x-15,y1-5)); S.mix(m,'#e9fbfb',.40); u=(X-x)+(Y-y0)*.35; S.mix(m&(np.mod(u,46)>8)&(np.mod(u,46)<14),'#ffffff',.45); S.mix(m&(np.mod(u,46)>18)&(np.mod(u,46)<20),'#ffffff',.45); f(ln(x-15,y0-5,x-15,y1-5,t=2),'#c9d4cf'); f(ln(x+15,y0+5,x+15,y1+5,t=2),'#f4f8f6'); f(ln(x+17,y0+5,x+17,y1+5),'#64787f')
 CUTS=[]

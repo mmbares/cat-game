@@ -38,8 +38,6 @@ const LEVEL = {
     W(-230, 640, -178, 158, 'row of tall evergreens', 'keeps the two gardens apart'),
     W(560, 190, 610, 14, 'wall between the storage room and the furnace room'),
     W(1020, 115, 1130, 0, 'furnace room wall'), W(1020, ONE, 1056, 129, 'furnace room wall'), W(1100, 250, 1130, 115, 'furnace room wall'), W(1020, 404, 1056, 228, 'bathroom wall'), W(1056, 404, 1130, 250, 'bathroom wall'),
-    // the cat can walk under a table, but not jump up through it
-    W(352, 72, 450, 66, 'work table', 'somebody mends things here', 15, 15), W(412, ONE + 75, 488, ONE + 69, 'desk', 'somebody works here', 15, 15), W(950, TWO + 75, 1026, TWO + 69, 'sewing table', 'somebody sews here', 15, 15),
     // furniture that is solid down to the floor: the cat goes over it, never through it
     ...[[478, 522, 0, 42, 'moving carton', 'somebody never finished unpacking'], [800, 842, 0, 34, 'wooden crate', 'garden things are kept in it'], [960, 1012, 0, 115, 'water heater', 'heats the water for the whole house'],
       [684, 740, ONE, 75, 'bathroom vanity', 'holds the washbasin'], [506, 564, ONE, 110, 'bookcase', 'somebody studies here'], [206, 240, ONE, 40, 'footstool', 'a place to sit by the window'],
@@ -55,6 +53,8 @@ const LEVEL = {
   /* the ways inside walls: [left, top, right, bottom] of each part, and the pipe the cat climbs in it. hood: a steel hood sticks out over its right end */
   ways: [{ parts: [[1020, 129, 1100, 115], [1056, 250, 1100, 115], [1020, 228, 1100, ONE]], pipe: [1086, 250, 115] }, { parts: [[575, 343, 675, 329]], hood: true }, { parts: [[700, 567, 800, 553]], hood: true }].map(w => ({ ...w, parts: w.parts.map(([a, h1, b, h0]) => [a, up(h1), b, up(h0)]), pipe: w.pipe && [w.pipe[0], up(w.pipe[1]), up(w.pipe[2])] })),
   /* the pipe behind the wall, the drainpipe, and the holds on the climbing wall: three lines up it, so the cat can start anywhere along its foot */
+  /* where the cat walks in front of the furniture: see lane in near.js */
+  lanes: [[318, 486, up(0), 8], [850, 958, up(0), 8], [336, 502, up(ONE), 8], [890, 1040, up(TWO), 8]],
   climbs: [{ x: 1080, y0: up(ONE), y1: up(116), top: up(ONE), wall: 1 }, { x: 96, y0: up(560), y1: up(GROUND + 2), wall: 1 },
     ...[-154, -134, -114].map(x => ({ x, y0: up(GROUND + 118), y1: up(GROUND + 2), top: up(GROUND + 118) }))],
   knocks: [

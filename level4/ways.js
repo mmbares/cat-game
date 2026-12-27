@@ -4,6 +4,8 @@ const WAYS = (() => {
   const K = '#16222c'; let c; const rect = (x0, y0, x1, y1, col) => { c.fillStyle = col; c.fillRect(x0, y0, x1 - x0, y1 - y0); };
   function draw(ctx, w, a) {
     c = ctx; c.save(); c.globalAlpha = a;
+    /* no left end: it starts behind the frame of the vent, which near.png draws over it, so the opening runs straight into the duct */
+    c.beginPath(); c.rect(Math.min(...w.parts.map(p => p[0])) + 14, -1e4, 1e5, 2e4); c.clip();
     for (const [e, col] of [[5, K], [4, '#a9b9bd'], [1, '#64787f'], [0, '#1d3b45']]) for (const [x0, y0, x1, y1] of w.parts) rect(x0 - e, y0 - e, x1 + e, y1 + 3 + e, col);
     /* the far side of the duct: seams, a little light along the bottom, and shade under the top */
     for (const [x0, y0, x1, y1] of w.parts) { rect(x0 - 3, y0 - 4, x1 + 3, y0 - 3, '#dfe8e6'); if (x1 - x0 > y1 - y0) for (let q = x0 + 12; q < x1 - 6; q += 20) { rect(q, y0, q + 1, y1 + 3, '#122a33'); rect(q + 1, y0, q + 2, y1 + 3, '#34596a'); } }

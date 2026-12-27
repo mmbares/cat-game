@@ -40,6 +40,8 @@ const LEVEL = {
     W(1150, 722, 1198, 966, 'outside wall of the fish shop'), W(1838, 722, 1886, 966, 'outside wall of the fish shop'),       // a building is solid from the roof to the street
     W(1150, 356, 1694, 400, 'roof'), W(1748, 356, 1886, 400, 'roof')
   ],
+  /* where the cat walks in front of the furniture: see lane in near.js */
+  lanes: [[42, 682, 936, 4], [730, 1150, 956, 10], [1886, 2112, 956, 8], [1198, 1838, 698, 4], [42, 682, 576, 4]],
   climbs: [{ x: 738, y0: 644, y1: 800, wall: -1 }, { x: 1741, y0: 356, y1: 455, top: 356 }, { x: 654, y0: 404, y1: 512 }, { x: 179, y0: 232, y1: 332, top: 232 }],
   knocks: [
     { kind: 'mug', x: 180, y: 868, in: 0 }, { kind: 'vase', x: 350, y: 784, in: 0 }, { kind: 'clock', x: 246, y: 742, in: 0 }, { kind: 'globe', x: 486, y: 841, in: 0 },

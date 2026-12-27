@@ -29,6 +29,16 @@ const NEAR = (() => {
       /* the top slants forward, 3 across for every 1 down */
       for (let k = 0; k < b; k++) again(x0, w.y0 + k, w.x1 + k * 3 - x0, 1); if (y1 > w.y0 + b) again(x0, w.y0 + b, w.x1 + a - x0, y1 - w.y0 - b); }
   }
-  return { shift, cover, edge, reset: () => { aside = 0; } };
+  /* On the floor the cat walks in front of a table, a chair or a counter, and jumps up in front of it to land on top. So there it is drawn a few pixels
+     lower than it is, with its paws just below the feet of the furniture. It eases back to the middle as it rises. Its movement does not change.
+     LEVEL.lanes: [left, right, height of the floor, pixels lower] */
+  let ahead = 0, at = 0;
+  function lane(L, s, now) {
+    let to = 0; if (s.climb < 0 && !s.flat) for (const [x0, x1, y, d] of L.lanes || []) { const up = y - s.y; if (up < 0 || up > 44 || s.on >= 0 && up) continue; to = Math.max(to, d * Math.max(0, Math.min(1, (Math.min(s.x - x0, x1 - s.x) + 16) / 16)) * (1 - up / 44)); }
+    for (let k = Math.max(0, Math.min(60, now - at)); k--;) ahead += (to - ahead) * .3; at = now; return ahead;
+  }
+  /* true while the cat is in front of the furniture. Then the arms of a chair or the posts of a bed do not go over it */
+  const inFront = () => ahead > 1.2;
+  return { shift, cover, edge, lane, inFront, reset: () => { aside = 0; ahead = 0; } };
 })();
 if (typeof module !== 'undefined') module.exports = NEAR;

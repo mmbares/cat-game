@@ -97,7 +97,9 @@ let off = 0;
 const open = L.ways.map(() => 0), within = (w, m) => w.parts.some(([x0, y0, x1, y1]) => s.x + m > x0 && s.x - m < x1 && s.y > y0 && s.y <= y1 + 1);
 function reveal() { L.ways.forEach((w, i) => { const inIt = within(w, 0) || open[i] > 0 && within(w, 26); open[i] = clamp(open[i] + (inIt ? .1 : -.06), 0, 1); }); }
 /* the cat is drawn over the front of the house only while it is in a way that has opened up. In the cat door the wall hides it */
-const tucked = () => L.ways.some((w, i) => open[i] > 0 && within(w, 0));
+const wayOf = m => L.ways.find((w, i) => open[i] > 0 && within(w, m)), tucked = () => !!wayOf(34);
+/* half out of a way: the part of the cat that is still in there shows only inside it */
+function halfOut(X, Y) { const w = !wayOf(0) && wayOf(34); if (!w) return; const a = Math.min(...w.parts.map(p => p[0])), b = Math.max(...w.parts.map(p => p[2])); v.beginPath(); if (s.x < a) v.rect(0, 0, X(a), VH); else v.rect(X(b), 0, VW, VH); for (const [x0, y0, x1, y1] of w.parts) v.rect(X(x0), Y(y0), x1 - x0, y1 + 3 - y0); v.clip(); }
 /* ---------- the laptop: walking on its keys types something ---------- */
 let typed = '', from = 0; function keys() { const [a, b, y] = L.laptop; if (s.on < 0 || s.y !== y || s.x < a || s.x > b || Math.abs(s.x - from) < 5) return; from = s.x; typed = (typed + 'hjkgfyuvbnm;'[(s.x * 7 + typed.length * 5) % 12]).slice(-15); beep(1500, 1100, .02, 'square', .02); }
 /* five letters to a line, too small to read */
@@ -115,7 +117,7 @@ function draw() {
   if (squash[1] > 0) { const p = L.plats[squash[0]]; v.fillStyle = `rgba(255,253,240,${squash[1] / 30})`; v.beginPath(); v.ellipse(X(s.x), Y(p.y + 3), 26 - squash[1], 4, 0, 0, 7); v.fill(); }
   /* everything behind the cat, kept so that near.js can put back what the cat must not be drawn over */
   if (behind.width !== VW || behind.height !== VH) { behind.width = VW; behind.height = VH; } behind.getContext('2d').drawImage(view, 0, 0);
-  const deep = tucked(), cat = () => { const n = name(), r = SPR[n]; let to = 0, room = 99; if (s.on >= 0) { const w = span(); if (w) { room = Math.max(0, w[1] + 4 - s.x); const m = Math.min(8, (w[1] - w[0]) / 2); to = clamp(s.x, w[0] + m, w[1] - m) - s.x; } } off += (to - off) * .4; const by = NEAR.shift(L, s, n, room, T), cl = s.climb >= 0, hug = clings(); v.save(); v.translate(R(X(s.x + (cl ? -s.face * 9 : hug ? -s.wside * 5 : off) + by)), R(Y(s.y + (hug ? 6 : 0)))); if (s.face < 0) v.scale(-1, 1); v.drawImage(pics.sheet, r[0], r[1], r[2], r[3], -34, -48, r[2], r[3]); v.restore(); };
+  const deep = tucked(), cat = () => { const n = name(), r = SPR[n]; let to = 0, room = 99; if (s.on >= 0) { const w = span(); if (w) { room = Math.max(0, w[1] + 4 - s.x); const m = Math.min(8, (w[1] - w[0]) / 2); to = clamp(s.x, w[0] + m, w[1] - m) - s.x; } } off += (to - off) * .4; const by = NEAR.shift(L, s, n, room, T), low = NEAR.lane(L, s, T), cl = s.climb >= 0, hug = clings(); v.save(); if (deep) halfOut(X, Y); v.translate(R(X(s.x + (cl ? -s.face * 9 : hug ? -s.wside * 5 : off) + by)), R(Y(s.y + (hug ? 6 : 0) + low))); if (s.face < 0) v.scale(-1, 1); v.drawImage(pics.sheet, r[0], r[1], r[2], r[3], -34, -48, r[2], r[3]); v.restore(); };
   if (!wonT && !deep) { cat(); NEAR.cover(L, s, (x, y, w, h) => { const a = Math.max(0, X(x)), b = Math.max(0, Y(y)), c = Math.min(VW, X(x) + w), d = Math.min(VH, Y(y) + h); if (c > a && d > b) v.drawImage(behind, a, b, c - a, d - b, a, b, c - a, d - b); }); }
   for (const q of drops) thing(q.k, X(q.x), Y(q.y), q.r, true);
   v.drawImage(pics.front, cx - L.left, cy, VW, VH, 0, 0, VW, VH);          // the near halves of walls and the cut edges of the house go over the cat

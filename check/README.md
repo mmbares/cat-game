@@ -1,0 +1,32 @@
+# Level check
+
+Run it after every change to the level, the movement or the picture. It needs only Node, and it changes nothing.
+
+    node check/check.js               everything, on Over the rooftops, about a minute
+    node check/check.js level1        the same for Breakfast time, about 10 seconds
+    node check/check.js level2        the same for Out the window, about a minute
+    node check/check.js --quick       skips the searches, about 2 seconds
+    node check/check.js --self-test   breaks the level on purpose in nineteen ways and makes sure each is caught
+
+It ends with PASSED or FAILED. `FAIL` means fix it. `LOOK` means it works, but somebody should decide whether it is good.
+
+| Part | What it makes sure of |
+|---|---|
+| 1. The level file | Every floor, wall, knock-off, start and return point makes sense, every platform is a real thing with a use, every obstacle has its own reason to be there, things that need room around them have it, and whatever the cat knocks really falls off |
+| 2. Hidden edges and walls | The cat cannot stand on a hidden floor, get inside a wall or fall out of the level |
+| 3. Getting everywhere | Every floor, rope and knock-off can be reached, and the box can be reached from everywhere |
+| 4. Ways through | Every window, skylight and hole works in both directions, and shortcuts stay closed |
+| 5. The main route | The saved run still wins, and no jump on it needs perfect timing |
+| 6. Empty stretches | Finds long floors with nothing to do, and falls that take long to undo |
+| 7. The picture | Once a level is drawn, the picture fits the level, something is drawn under every floor, no shelf is bare, and every slanted edge leans the same way |
+| 8. Stripes and moving things | Everything that bounces is red and cream striped, nothing else is, and the ending box leans like the houses |
+| 9. How hard it is | The level uses only what earlier levels taught, and its jumps, timing and falls suit its step in the guide |
+
+- `rules/` has one file per level, picked by the level's name: ways through, shortcuts, limits and the demo's route. Change it when that level is meant to change.
+- `guide.js` holds the numbers from the level design guide: difficulty steps, and the order things are taught in. They hold for every level.
+- `solve.js` finds a new run for the demo (`node check/solve.js level1`). Run it only when the route was meant to change.
+- `browser.py` plays the finished page with real buttons on desktop and phone sizes. It also needs Python, Playwright and Chrome.
+
+What it cannot tell you: whether a thing is recognizable at a glance, whether a room is cluttered, whether a jump feels good, or whether a level is fun. Those need a person to look.
+
+A new level starts in plain shapes: copy `blockout2` (or `blockout`, for a level that stays inside one house), change `level.js`, and `blocks.js` draws it. Give it a name of its own and its own file in `rules/`, because the check picks the rules by the level's name. `blockout2` is the first layout of Out the window, and the finished level has moved on since, so the check will complain about it as it is. Set `picture` to null in its rules until the art is ready. If the cat goes outside, set `top` in `level.js` to the highest it can ever get: the check then makes sure it never reaches the roofs.

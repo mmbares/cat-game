@@ -1,0 +1,139 @@
+/* Draws the level, reads the controls and keeps score. The movement itself lives in engine.js. */
+{
+const $ = id => document.getElementById(id), L = LEVEL, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, coarse = matchMedia('(pointer:coarse)').matches;
+const view = document.createElement('canvas'), v = view.getContext('2d'), cv = $('game'), g = cv.getContext('2d');
+const pics = {}, clamp = (a, lo, hi) => Math.max(lo, Math.min(hi, a)), R = Math.round;
+let VW = 640, VH = 360, T = 0, mode = 'demo', place = -1, begin = 0, s, cam = { x: 0, y: 0 }, bits = [], fade = 0, after = null, wonT = 0, batT = 0, drops = [], mess = [], stride = 0, still = 0, squash = [], swing = 0, script = [], clock = 0, slow = false, solid = false, loud = false, key = { x: 0, y: 0, jump: false };
+/* ---------- controls: arrows and one button ---------- */
+const held = { l: 0, r: 0, u: 0, d: 0, jump: 0 }; let tapped = 0, lastX = 1;
+const KEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', Space: 'jump' };
+const press = (k, on) => { held[k] = on ? 1 : 0; if (on) { if (k === 'l') lastX = -1; if (k === 'r') lastX = 1; if (k === 'jump') tapped = 1; } };
+addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = KEYS[e.code]; if (!k || (k === 'jump' && e.target.closest && e.target.closest('button'))) { if (e.code === 'KeyR' && mode === 'play') again(); return; } e.preventDefault(); if (!e.repeat) { if (mode !== 'play') start(0); press(k, true); } });
+addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) press(k, false); }); addEventListener('blur', () => { for (const k in held) held[k] = 0; });
+function buttons() { const k = { x: (held.l && held.r ? lastX : held.r - held.l) || pad.x, y: held.d - held.u || pad.y, jump: !!(held.jump || pad.jump || tapped) }; tapped = 0; return k; }
+{ const d = $('dpad'), knob = $('knob'); let id = null;
+  const aim = e => { const r = d.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, far = Math.hypot(x, y); held.l = held.r = held.u = held.d = 0; if (far > 12) { const a = R(Math.atan2(y, x) / (Math.PI / 4)); held.r = +(Math.abs(a) <= 1); held.l = +(Math.abs(a) >= 3); held.u = +(a < 0 && a > -4); held.d = +(a > 0 && a < 4); } const m = Math.min(1, 34 / (far || 1)); knob.style.transform = `translate(${x * m}px,${y * m}px)`; };
+  const end = e => { if (e.pointerId !== id) return; id = null; held.l = held.r = held.u = held.d = 0; knob.style.transform = ''; };
+  d.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; try { d.setPointerCapture(id); } catch (x) {} if (mode !== 'play') start(0); aim(e); }); d.addEventListener('pointermove', e => { if (e.pointerId === id) aim(e); }); d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
+  const b = $('t-jump'); b.addEventListener('pointerdown', e => { e.preventDefault(); if (mode !== 'play') start(0); press('jump', true); b.classList.add('on'); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => { press('jump', false); b.classList.remove('on'); }); }
+/* ---------- game controller: stick or D-pad to move, A, B or X to jump, Y or View to go back to the last window ---------- */
+const pad = { x: 0, y: 0, jump: false, was: [], side: 0, mute: true };          // mute: a button that is already down when the level starts is not a jump
+function controller() {
+  let p = null; for (const w of [window, parent]) try { p = p || [...w.navigator.getGamepads()].find(q => q && q.connected && q.buttons.length > 3) || null; } catch (e) {}          // some pages may not read controllers
+  if (!p) { pad.x = pad.y = pad.side = 0; pad.jump = false; pad.was = []; return; }
+  const b = p.buttons.map(q => q.pressed || q.value > .5), hit = i => b[i] && !pad.was[i], ax = p.axes[0] || 0, ay = p.axes[1] || 0, down = b[0] || b[1] || b[2];
+  const x = b[14] ? -1 : b[15] ? 1 : Math.abs(ax) > .4 ? Math.sign(ax) : 0, y = b[12] ? -1 : b[13] ? 1 : Math.abs(ay) > .6 && Math.abs(ay) > Math.abs(ax) * .7 ? Math.sign(ay) : 0, turn = x && x !== pad.side ? x : 0;
+  if (!down) pad.mute = false; pad.x = x; pad.y = y; pad.jump = false;
+  if (!$('over').hidden) {          /* the level is done: pick a button */
+    const o = [...$('over').querySelectorAll('button')].filter(q => !q.hidden), i = Math.max(0, o.indexOf(document.activeElement)); if (turn) o[clamp(i + turn, 0, o.length - 1)].focus({ preventScroll: true }); if (hit(0) || hit(9)) { pad.mute = true; o[i].click(); }
+  } else if (mode === 'demo') { if (hit(0) || hit(1) || hit(2) || hit(9)) { pad.mute = true; start(0); } }
+  else if (mode === 'play') { if (hit(3) || hit(8)) again(); if (hit(9) && window.padMenu) window.padMenu(); if (!pad.mute) { pad.jump = !!down; if (hit(0) || hit(1) || hit(2)) tapped = 1; } }
+  pad.side = x; pad.was = b;
+}
+/* ---------- sound, off until asked for ---------- */
+let ac = null; function beep(f0, f1, len, type = 'triangle', vol = .07, wait = 0) { if (!loud || mode === 'demo') return; try { ac = ac || new AudioContext(); const t = ac.currentTime + wait, o = ac.createOscillator(), a = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + len); a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + len); } catch (e) {} }
+/* ---------- flow ---------- */
+function put(i, off) { const p = L.spots[i]; s = spawn(L, p.x, p.y, p.face); s.spot = i; if (off) s.off = off.slice(); still = 0; bits = []; squash = []; batT = 0; fit(true); place = -1; show(); }
+const load = () => { script = DEMO.split(' ').map(t => [t.charCodeAt(0) - 48, +t.slice(1)]); };
+const next = () => { while (script.length && script[0][1] <= 0) script.shift(); if (!script.length) return { x: 0, y: 0, jump: false }; script[0][1]--; const c = script[0][0], q = c % 9; return { x: Math.floor(q / 3) - 1, y: q % 3 - 1, jump: c >= 9 }; };
+function wipe(fn) { fade = 1; after = fn; }
+function clean() { nest(); wonT = 0; fade = 0; after = null; drops = []; mess = []; }
+function start(i) { mode = 'play'; begin = i; clock = 0; clean(); put(L.starts[i].spot); $('over').hidden = $('hint').hidden = true; look(); cv.focus({ preventScroll: true }); }
+function demo() { mode = 'demo'; clean(); load(); put(0); $('over').hidden = true; $('hint').hidden = false; $('hint').textContent = 'Demo run. ' + (coarse ? 'Tap' : 'Click') + ' to play'; }
+function again() { if (fade || wonT || mode !== 'play') return; const o = s.off, i = Math.max(0, s.spot); wipe(() => put(i, o)); }
+/* after the box: hop back out and look for what is still standing */
+function keep() { const o = s.off; mode = 'play'; wonT = 0; put(5, o); s.x = 486; s.y = 134; s.face = 1; fit(true); $('over').hidden = true; look(); cv.focus({ preventScroll: true }); }
+function look() { const r = $('stage').getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * .4) $('stage').scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); }
+const puff = (x, y, n = 5) => { for (let i = 0; i < n; i++) bits.push({ x: x + (Math.random() - .5) * 16, y: y - 1, vx: (i % 2 ? 1 : -1) * (15 + Math.random() * 50), vy: -Math.random() * 30, t: 0, n: 12 + Math.random() * 9, c: i % 2 ? '#fff6dc' : '#d8cdb4', r: 3.2 }); };
+const ringOf = (x, y, c) => { for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; bits.push({ x, y, vx: Math.cos(a) * 80, vy: Math.sin(a) * 80, t: 0, n: 22, c, r: 3, soft: 1 }); } };
+function events(e) {
+  if (e & EV.jump) { puff(s.x, s.y); beep(300, 520, .1); } if (e & EV.land) { puff(s.x, s.y, 4); beep(150, 90, .06, 'sine', .08); }
+  if (e & EV.bounce) { puff(s.x, s.y, 6); beep(200, 760, .18); const i = L.plats.findIndex(p => p.kind === 'bounce' && s.x + 8 > p.x0 && s.x - 8 < p.x1 && Math.abs(p.y - s.y) < 14); if (i >= 0) squash = [i, 12]; }
+  if (e & EV.grab) beep(240, 300, .06); if (e & EV.knock) knock(s.hit);
+  if (e & EV.won) { wonT = 1; [523, 659, 784, 1047].forEach((f, i) => beep(f, f, .16, 'triangle', .07, i * .1)); ringOf(450, 108, '#ffe6a3'); if (mode === 'play') { mode = 'won'; finish(); } }
+}
+/* ---------- the bird in the birdhouse: sits on its porch, bolts when the cat lands on the roof ---------- */
+const ROOST = L.plats.findIndex(p => p.y === 690), HOME = [979, 742], bird = { st: 0, t: 0, x: 0, y: 0, vx: 0, vy: 0, d: -1 };
+const nest = () => { bird.st = 0; bird.t = 0; [bird.x, bird.y] = HOME; };
+function flutter() {
+  const b = bird; b.t++;
+  if (b.st === 0) { if (s.on === ROOST) { b.st = 1; b.t = 0; b.d = s.x > HOME[0] + 4 ? -1 : 1; [0, .07, .15].forEach((w, i) => beep(2500 + i * 250, 3300 - i * 300, .06, 'sine', .06, w)); } else if (Math.abs(s.x - b.x) < 260) b.d = s.x < b.x ? -1 : 1; }
+  else if (b.st === 1) { if (b.t > 9) { b.st = 2; b.t = 0; b.vx = b.d * 40; b.vy = -95; for (let i = 0; i < 7; i++) bits.push({ x: b.x + (Math.random() - .5) * 14, y: b.y - 8 + (Math.random() - .5) * 8, vx: (Math.random() - .5) * 90, vy: -10 - Math.random() * 40, t: 0, n: 30 + Math.random() * 22, c: ['#8cc6e6', '#4a93c4', '#fdf3dc'][i % 3], r: 2.6, soft: i % 2 }); } }
+  else if (b.st === 2) { b.vx += (b.d * 82 - b.vx) * .05; b.vy += (-205 - b.vy) * .035; b.x += b.vx / 60; b.y += (b.vy + Math.sin(b.t / 4.2) * 46) / 60; if (b.t > 420 || b.y < cam.y - 40 || b.x < cam.x - 40 || b.x > cam.x + VW + 40) { b.st = 3; b.t = 0; } }
+  else if (b.t > 240 && (HOME[0] < cam.x - 30 || HOME[0] > cam.x + VW + 30 || HOME[1] < cam.y - 10 || HOME[1] - 30 > cam.y + VH)) nest();        // back home once nobody is looking
+}
+function drawBird(X, Y) {
+  const b = bird; if (b.st === 3) return; let n, y = b.y, x = b.x;
+  if (b.st === 2) n = 'bird_fly' + [0, 1, 2, 1][Math.floor(b.t / 3) % 4]; else if (b.st === 1) { n = 'bird_alarm'; y -= [2, 4, 5, 5, 4, 4, 3, 3, 2, 2, 2][b.t] || 0; } else { const p = T % 260; n = Math.abs(s.x - x) < 90 && s.y < 720 && !calm ? 'bird_duck' : p < 14 || (p > 24 && p < 38) ? 'bird_tweet' : p > 150 && p < 200 ? 'bird_look' : 'bird_sit'; if (!calm && (p === 70 || p === 71 || p === 82 || p === 83)) y -= 1; }
+  const q = SPR[n]; v.save(); v.translate(R(X(x)), R(Y(y))); if (b.d < 0) v.scale(-1, 1); v.drawImage(pics.sheet, q[0], q[1], q[2], q[3], -18, -28, q[2], q[3]); v.restore();
+  if (b.st === 1) { v.fillStyle = '#fffdf0'; for (const [dx, dy, w, h] of [[-1, -31, 2, 5], [-15, -25, 3, 2], [12, -25, 3, 2]]) v.fillRect(R(X(x)) + dx, R(Y(y)) + dy, w, h); }
+}
+/* ---------- knock-offs ---------- */
+const CRUMBS = { mug: ['#4f82a8', '#8fbdd4', '#fbf0d6'], vase: ['#54bdb0', '#a9e6d8', '#f6a8b6'], globe: ['#a9d6de', '#fffdf0', '#d9695a'], clock: ['#d9695a', '#fffdf0', '#e8b95c'], teapot: ['#f0bc4e', '#ffdc86', '#fbf0d6'], pot: ['#c4694c', '#5e9350', '#7a4f35'], scales: ['#e8b95c', '#3f8f97', '#fffdf0'] };
+function knock(i) { const t = L.knocks[i], g = tumble(L, t, Math.sign(t.x - s.x) || s.face); drops.push({ k: t.kind, x: t.x, y: t.y, top: t.y, d: g.d, edge: g.edge, to: g.to, floor: g.floor, vy: -70, r: 0, t: 0 }); if (s.on >= 0) batT = 14; beep(520, 340, .07, 'square', .03); show(true); }
+function fallen() {
+  for (const q of drops) {
+    /* first it slides to the edge, rattling, and then it tips over and falls. q.r is how far it has turned */
+    q.t++; const over = q.d * (q.x - q.edge) >= 0, left = Math.abs(q.to - q.x); q.x = left < .8 ? q.to : q.x + Math.sign(q.to - q.x) * Math.max(.8, Math.min(3.4, left * .16)); q.vy = Math.min(420, q.vy + 15); q.y += q.vy / 60;
+    if (!over) { if (q.y >= q.top) { q.y = q.top; q.vy = 0; } q.r = q.d * Math.abs(Math.sin(q.t * .5)) * .13; if (q.t % 7 === 1) beep(240, 200, .03, 'square', .015); continue; }
+    q.r += q.d * .07;
+    if (q.y >= q.floor) { q.done = 1; const c = CRUMBS[q.k]; for (let i = 0; i < 12; i++) bits.push({ x: q.x + (Math.random() - .5) * 10, y: q.floor - 3, vx: (Math.random() - .5) * 170, vy: -40 - Math.random() * 110, t: 0, n: 20 + Math.random() * 14, c: c[i % 3], r: 4 }); for (let i = 0; i < 6; i++) mess.push([R(q.x - 13 + i * 5 + Math.random() * 3), q.floor - (i % 2), c[i % 3], 2 + i % 3]); beep(1900, 700, .05, 'square', .035); beep(2600, 1100, .09, 'triangle', .05, .04); beep(1500, 500, .08, 'square', .02, .07); } }
+  drops = drops.filter(q => !q.done);
+}
+const count = () => L.places.map((_, p) => [L.knocks.filter((k, i) => k.in === p && s.off[i]).length, L.knocks.filter(k => k.in === p).length]);
+const time = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}.${Math.floor(t * 10 % 10)}`;
+function finish() {
+  const c = count(), n = s.off.filter(Boolean).length, all = L.knocks.length, left = c.map(([a, b], p) => b - a ? `${L.places[p].toLowerCase()} ${b - a}` : '').filter(Boolean).join(', ');
+  $('done').textContent = `${time(clock / 60)}, ${n} of ${all} knocked off.`; $('left').textContent = left ? `Still standing: ${left}.` : 'Nothing left standing.'; $('keep').hidden = !left;
+  setTimeout(() => { if (mode === 'won') { $('over').hidden = false; (left ? $('keep') : $('again')).focus({ preventScroll: true }); } }, calm ? 300 : 1500);
+}
+function show(hit) { const p = L.placeAt(s.x, s.y), c = count(); if (p !== place || hit) { place = p; $('where').textContent = (mode === 'demo' ? 'Demo: ' : '') + L.places[p]; $('here').textContent = `${c[p][0]} of ${c[p][1]}`; $('all').textContent = `${s.off.filter(Boolean).length} of ${L.knocks.length}`; } document.querySelectorAll('#parts button').forEach((b, i) => b.setAttribute('aria-pressed', mode === 'play' && begin === i)); }
+function update() {
+  T++; for (const b of bits) { b.t++; b.x += b.vx / 60; b.y += b.vy / 60; b.vy += b.soft ? 0 : 4; b.vx *= .95; } bits = bits.filter(b => b.t < b.n); if (squash[1] > 0) squash[1]--; if (batT > 0) batT--; fallen(); flutter();
+  if (after) { if ((fade += .075) >= 2) { const f = after; after = null; fade = 1; f(); } return; } if (fade > 0) fade = Math.max(0, fade - .075);
+  if (wonT) { wonT++; if (mode === 'demo' && wonT > 170) wipe(demo); return follow(); }
+  const k = mode === 'demo' ? next() : buttons(); if (mode === 'play') clock++; const x0 = s.x; step(L, s, k); key = k; stride += Math.abs(s.x - x0); still = s.on >= 0 && Math.abs(s.vx) < 20 && !k.x ? still + 1 : 0;
+  events(s.ev); if (L.placeAt(s.x, s.y) !== place) show(); follow();
+}
+function target() { return [clamp(s.x - VW / 2 + s.face * 40, L.left, L.w - VW), clamp(s.y - 18 - VH * .56, 0, L.h - VH)]; }
+function follow() { const [x, y] = target(); cam.x += (x - cam.x) * .06; cam.y += (y - cam.y) * (s.vy > 250 ? .16 : .075); $('clock').textContent = time(mode === 'demo' ? 0 : clock / 60); }
+/* ---------- drawing ---------- */
+const spr = (n, x, y) => { const r = SPR[n]; v.drawImage(pics.sheet, r[0], r[1], r[2], r[3], R(x), R(y), r[2], r[3]); };
+function span() { const p = L.plats[s.on]; if (!p) return null; const q = L.plats.filter(q => !q.rope && q.y === p.y && s.x + 8 > q.x0 && s.x - 8 < q.x1); return p.rope || !q.length ? null : [Math.min(...q.map(a => a.x0)), Math.max(...q.map(a => a.x1))]; }
+function name() { if (s.climb >= 0) return 'climb' + (Math.abs(s.vy) > 10 ? Math.floor(s.y / 12) & 1 : 0); if (s.on < 0) return s.vy < 60 ? 'jump' : 'fall'; if (batT) return 'bat'; if (Math.abs(s.vx) > 24) return 'run' + Math.floor(stride / 11) % 6; const w = span(); if (key.y < 0) return 'look'; if (w && w[1] - w[0] < 20 || L.plats[s.on].rope) return 'perch' + [0, 1, 0, 2][Math.floor(T / 14) % 4]; return still < 6 ? 'perch0' : still > 40 && T % 210 < 8 ? 'blink' : 'sit' + (Math.floor(T / 34) & 1); }
+let off = 0;
+/* the near post of each window goes over the cat, so it really passes through the frame */
+const POSTS = [['postA', 706, 315], ['postB', 706, 785], ['postC', 1174, 491], ['postD', 1862, 523]];
+function thing(k, x, y, r = 0, rest) { const q = SPR[k]; v.save(); if (rest && r) y -= (Math.abs(Math.sin(r)) * (q[2] - 4) + Math.abs(Math.cos(r)) * q[3] - q[3]) / 2; v.translate(R(x), R(y)); if (r) { v.translate(0, -q[3] / 2); v.rotate(r); v.translate(0, q[3] / 2); } v.drawImage(pics.sheet, q[0], q[1], q[2], q[3], -(q[2] >> 1), -q[3] + 1, q[2], q[3]); v.restore(); }
+function draw() {
+  const cx = R(cam.x), cy = R(cam.y), X = x => x - cx, Y = y => y - cy; v.fillStyle = '#14212b'; v.fillRect(0, 0, VW, VH); v.drawImage(pics['town.png'], cx - L.left, cy, VW, VH, 0, 0, VW, VH);
+  spr('fire' + Math.floor(T / 7) % 6, X(248), Y(852)); spr('tank' + Math.floor(T / 10) % 12, X(580), Y(836));
+  { const won = wonT > 0, wob = won && wonT < 16 && !calm ? (wonT % 4 < 2 ? 1 : -1) : 0; spr(won ? wonT < 16 ? 'box' : wonT < 26 ? 'box2' : wonT % 130 > 112 ? 'box1' : 'box0' : 'box', X(408) + wob, Y(78)); if (!won) for (const [i, [x, y]] of [[406, 90], [494, 92], [448, 70], [412, 124]].entries()) { const p = (T / 9 + i * 7) % 24; if (p < 5) { const n = [1, 2, 3, 2, 1][Math.floor(p)]; v.fillStyle = '#fffbe0'; v.fillRect(X(x - n), Y(y), n * 2 + 1, 1); v.fillRect(X(x), Y(y - n), 1, n * 2 + 1); } } }
+  /* a breakable shelf holds a few books and a photo; when it goes, they go too, each its own way */
+  const KEPT = [['bk', 1, -34], ['pic', 20, 26]], sits = p => { for (const [n, dx] of KEPT) spr(n, X(p.x0 + dx), Y(p.y - SPR[n][3])); };
+  L.plats.forEach((p, i) => { if (p.kind !== 'loose') return; const f = s.fall[i], w = p.x1 - p.x0; if (f < 0) { const t = (MOVE.back + f) / 60; if (t < .9) for (const [n, dx, vx] of KEPT) { const r = SPR[n]; v.save(); v.translate(X(p.x0 + dx + r[2] / 2 + vx * t), Y(p.y - r[3] / 2 - 90 * t + 620 * t * t)); v.rotate(t * vx * .16); v.globalAlpha = clamp(2 - t * 2.3, 0, 1); v.drawImage(pics.sheet, r[0], r[1], r[2], r[3], -r[2] / 2, -r[3] / 2, r[2], r[3]); v.restore(); } else if (f > -24) { v.globalAlpha = 1 + f / 24; sits(p); v.globalAlpha = 1; } }
+    if (f >= 0) { const sh = f > 0 && !calm ? (f % 4 < 2 ? 1 : -1) : 0; spr('plank', X(p.x0 - 3) + sh, Y(p.y - 7) + (f > 0 ? 1 : 0)); for (const [n, dx] of KEPT) spr(n, X(p.x0 + dx) - sh, Y(p.y - SPR[n][3]) + (f > 0 ? 1 : 0)); } else { const t = (MOVE.back + f) / 60; if (t < .7) { const r = SPR.plank; v.save(); v.translate(X(p.x0 + w / 2), Y(p.y + 900 * t * t)); v.rotate(t * 3); v.globalAlpha = clamp(1.5 - t * 2, 0, 1); v.drawImage(pics.sheet, r[0], r[1], r[2], r[3], -r[2] / 2, -r[3] / 2, r[2], r[3]); v.restore(); } else if (f > -24) { v.globalAlpha = 1 + f / 24; spr('plank', X(p.x0 - 3), Y(p.y - 7)); v.globalAlpha = 1; } } });
+  for (const m of mess) { v.fillStyle = '#16222c'; v.fillRect(X(m[0] - 1), Y(m[1] - m[3] - 1), m[3] + 2, m[3] + 2); v.fillStyle = m[2]; v.fillRect(X(m[0]), Y(m[1] - m[3]), m[3], m[3]); }
+  /* things teeter when the cat comes near */
+  L.knocks.forEach((t, i) => { if (s.off[i]) return; const near = Math.abs(t.x - s.x) < 64 && Math.abs(t.y - s.y) < 40; thing(t.kind, X(t.x), Y(t.y), near && !calm ? Math.sin(T / 3.2) * .09 : 0); const p = (T + i * 53) % 210; if (p < 15) { const n = [1, 2, 2, 1, 0][Math.floor(p / 3)], a = X(t.x + 6), b = Y(t.y - 13); v.fillStyle = '#fffdf0'; v.fillRect(a - n, b, n * 2 + 1, 1); v.fillRect(a, b - n, 1, n * 2 + 1); } });
+  if (bird.st < 2) drawBird(X, Y);
+  if (squash[1] > 0) { const p = L.plats[squash[0]]; v.fillStyle = `rgba(255,253,240,${squash[1] / 30})`; v.beginPath(); v.ellipse(X(s.x), Y(p.y + 3), 26 - squash[1], 4, 0, 0, 7); v.fill(); }
+  if (!wonT) { const n = name(), r = SPR[n]; let to = 0; if (s.on >= 0) { const w = span(); if (w) { const m = Math.min(8, (w[1] - w[0]) / 2); to = clamp(s.x, w[0] + m, w[1] - m) - s.x; } } off += (to - off) * .4; const cl = s.climb >= 0; v.save(); v.translate(R(X(s.x + (cl ? -s.face * 9 : off))), R(Y(s.y))); if (s.face < 0) v.scale(-1, 1); v.drawImage(pics.sheet, r[0], r[1], r[2], r[3], -34, -48, r[2], r[3]); v.restore(); }
+  for (const p of POSTS) if (p[1] > cx - 20 && p[1] < cx + VW + 10) spr(p[0], X(p[1]), Y(p[2]));
+  if (bird.st === 2) drawBird(X, Y);
+  for (const q of drops) thing(q.k, X(q.x), Y(q.y), q.r, true);
+  for (const b of bits) { const r = Math.max(1, R(b.r * (1 - b.t / b.n * .7))); v.fillStyle = b.c; v.fillRect(R(X(b.x) - r / 2), R(Y(b.y) - r / 2), r, r); }
+  if (solid) { v.fillStyle = 'rgba(12,24,30,.5)'; v.fillRect(0, 0, VW, VH); v.fillStyle = 'rgba(185,140,240,.55)'; L.walls.forEach(w => v.fillRect(X(w.x0), Y(w.y0), w.x1 - w.x0, w.y1 - w.y0)); L.plats.forEach((p, i) => { v.fillStyle = p.kind === 'bounce' ? '#ee6f9d' : p.kind === 'loose' ? '#ffd98c' : '#fffdf0'; if (s.fall[i] < 0) return; if (p.rope) for (let x = p.x0; x < p.x1; x += 3) v.fillRect(X(x), Y(topOf(p, x)), 2, 3); else v.fillRect(X(p.x0), Y(p.y), p.x1 - p.x0, 3); }); v.fillStyle = '#7fc4ea'; L.climbs.forEach(c => v.fillRect(X(c.x - 2), Y(c.y0), 5, c.y1 - c.y0)); v.fillStyle = '#fdc274'; v.fillRect(X(s.x - 8), Y(s.y - 2), 16, 3); }
+  if (fade > 0) { const q = after ? fade - 1 : fade, rad = Math.hypot(VW, VH) * .62 * (1 - clamp(q, 0, 1)); if (calm) { v.fillStyle = `rgba(20,33,43,${clamp(q, 0, 1)})`; v.fillRect(0, 0, VW, VH); } else { v.fillStyle = '#14212b'; v.beginPath(); v.rect(0, 0, VW, VH); v.arc(clamp(X(s.x), 0, VW), clamp(Y(s.y - 18), 0, VH), Math.max(0, rad), 0, Math.PI * 2, true); v.fill(); } }
+  g.drawImage(view, 0, 0, VW, VH, 0, 0, cv.width, cv.height);
+}
+function fit(snap) { const w = cv.parentElement.clientWidth, tall = w < 560 && innerHeight > innerWidth; VW = tall ? 380 : 640; VH = 360; const k = clamp(Math.ceil(w * (devicePixelRatio || 1) / VW), 1, 4); if (cv.width !== VW * k || view.width !== VW) { view.width = VW; view.height = VH; cv.width = VW * k; cv.height = VH * k; cv.style.aspectRatio = `${VW} / ${VH}`; } g.imageSmoothingEnabled = v.imageSmoothingEnabled = false; if (s && snap !== false) { const [x, y] = target(); cam.x = x; cam.y = y; } }
+const toggle = (id, fn) => $(id).addEventListener('click', e => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); fn(on); if (mode === 'play') cv.focus({ preventScroll: true }); });
+$('play').addEventListener('click', () => start(0)); $('again').addEventListener('click', () => start(0)); $('keep').addEventListener('click', keep); for (const id of ['back', 't-back']) $(id).addEventListener('click', () => { again(); cv.focus({ preventScroll: true }); }); $('watch').addEventListener('click', () => { demo(); look(); }); $('hint').addEventListener('click', () => start(0)); cv.addEventListener('pointerdown', () => { cv.focus({ preventScroll: true }); if (mode === 'demo') start(0); });
+document.querySelectorAll('#parts button').forEach((b, i) => b.addEventListener('click', () => start(i))); toggle('slow', on => slow = on); toggle('solid', on => { solid = on; look(); }); toggle('sound', on => { loud = on; if (on) beep(520, 780, .1); }); $('full').addEventListener('click', () => { try { document.fullscreenElement ? document.exitFullscreen() : $('stage').requestFullscreen().catch(() => {}); } catch (e) {} });
+addEventListener('resize', () => fit()); document.addEventListener('fullscreenchange', () => fit());
+let last = 0, acc = 0; function tick(now) { controller(); const dt = Math.min(.1, (now - last) / 1000); last = now; acc += dt * (slow ? .7 : 1); let n = 0; while (acc >= 1 / 60 && n < 7) { update(); acc -= 1 / 60; n++; } if (n === 7) acc = 0; draw(); requestAnimationFrame(tick); }
+let left = 2; const go = () => { if (--left) return; $('wait').hidden = true; const boot = d => { if (d && d.mode === 'play') { start(d.begin); clock = d.clock; put(d.spot, d.off); } else { demo(); if (calm) script = []; } requestAnimationFrame(t => { last = t; tick(t); }); }; const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ mode, begin, spot: Math.max(0, s.spot), clock, off: s.off })); hot && hot.ready ? hot.ready(boot) : boot(hot && hot.data); };
+for (const n of ['sheet', 'town.png']) { const i = pics[n] = new Image(); i.onload = go; i.onerror = () => { $('wait').textContent = 'A picture did not load. Reload the page to try again.'; }; i.src = n === 'sheet' ? 'sheet.png' : n; }
+window.__game = { get s() { return s; }, get mode() { return mode; }, get place() { return place; }, get drops() { return drops; }, get bird() { return bird; }, get cam() { return cam; }, start, demo, step: n => { for (let i = 0; i < n; i++) update(); draw(); }, view, press };
+}

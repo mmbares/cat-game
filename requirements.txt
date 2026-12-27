@@ -1,0 +1,8 @@
+# build
+Pillow
+# browser test
+playwright
+# drawing code
+numpy
+opencv-python
+matplotlib

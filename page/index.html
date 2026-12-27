@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Over the rooftops</title>
+<meta name="claude:search" content="A playable test level for a pixel-art cat platformer, on one street with the houses cut open like a dollhouse. A ginger cat runs in and out of open windows with no loading, climbs drainpipes and curtains, crosses a washing line and knocks mugs, vases and flowerpots off shelves on the way to a cardboard box. Arrow keys and one jump button, or touch, with a demo run.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Pixelify+Sans:wght@600&display=swap">
+<style>
+:root{color-scheme:dark;--ground:#12363f;--deep:#0c2830;--ink:#fbf0d6;--soft:#b9cfc6;--wood:#a5714c;--lit:#e6b784;--shade:#6f4836;--coral:#d9695a;--goal:#b98cf0}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--ground);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Pixelify Sans",Figtree,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+p{margin:0}
+button{font:600 15px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);background:#1c4d58;border:0;border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+button:hover{background:#25616d}
+button[aria-pressed=true]{background:var(--ink);color:#12363f}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--goal);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1312px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding-top:20px;padding-bottom:12px}
+h1{font-size:clamp(30px,5vw,40px)}
+header p{color:var(--soft)}
+#stage{background:var(--wood);border-top:3px solid var(--lit);border-bottom:4px solid var(--shade);padding:9px}
+#stage:fullscreen{display:grid;place-items:center;background:#0c1a20;border:0;padding:0}
+.shell{position:relative;width:100%}
+#stage:fullscreen .shell{width:min(100vw,calc(100vh*16/9))}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:var(--deep);touch-action:none}
+#wait{position:absolute;inset:0;display:grid;place-items:center;background:var(--deep);font-size:18px}
+#hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--ink);color:#12363f;white-space:nowrap;box-shadow:0 3px 0 #0c1a20}
+#over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;background:rgba(12,40,48,.82);padding:16px}
+#over h2{font-size:clamp(28px,6vw,44px)}
+#over p{font-size:18px}
+.pair{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding-top:6px}
+#over button:focus{outline:3px solid var(--goal);outline-offset:2px}
+#over button{background:var(--ink);color:#12363f}
+#hud{display:flex;flex-wrap:wrap;gap:2px 22px;padding:10px 0 12px;font-size:16px}
+#hud b{font-weight:700;font-variant-numeric:tabular-nums}
+#where{font-weight:700;flex:1 1 150px}
+</style>
+<header class="wrap">
+<h1>Over the rooftops</h1>
+<p>Run in and out of the open windows, knock everything off the shelves and find the box on the roof. Arrows to move, one button to jump.</p>
+</header>
+<main>
+<div class="wrap">
+<div id="stage"><div class="shell">
+<canvas id="game" width="640" height="360" tabindex="0" role="application" aria-label="Game view. Arrow keys move, Space jumps."></canvas>
+<div id="wait">Loading the level</div>
+<button id="hint" hidden>Demo run. Click to play</button>
+<div id="over" hidden><h2>In the box</h2><p id="done"></p><p id="left"></p><div class="pair"><button id="keep">Keep looking</button><button id="again">Play again</button></div></div>
+</div></div>
+<div id="hud"><span id="where">Demo run</span><span>Knocked off here <b id="here">0 of 4</b></span><span>In total <b id="all">0 of 15</b></span><span>Time <b id="clock">0:00.0</b></span></div>
+</div>
+<style>
+#touch{display:none;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;user-select:none;-webkit-user-select:none}
+@media (pointer:coarse){#touch{display:flex}#keys,#back{display:none!important}}
+#dpad{position:relative;width:148px;height:148px;border-radius:50%;background:#0c2830;touch-action:none;flex:none}
+#dpad::before,#dpad::after{content:"";position:absolute;background:#1c4d58;border-radius:8px}
+#dpad::before{left:50px;top:12px;width:48px;height:124px}
+#dpad::after{left:12px;top:50px;width:124px;height:48px}
+#knob{position:absolute;left:49px;top:49px;width:50px;height:50px;border-radius:50%;background:var(--ink);z-index:1}
+.acts{display:flex;gap:12px;align-items:flex-end}
+.acts button{border-radius:50%;padding:0;touch-action:none}
+#t-jump{background:var(--coral);color:#fff;width:112px;height:112px;font-size:18px}
+#t-back{width:72px;height:72px;font-size:14px;line-height:1.15}
+.acts .on{filter:brightness(.82)}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){header,#hud{display:none}#stage{width:min(100%,calc((100vh - 6px)*16/9));margin:0 auto;padding:0;border:0}#touch{position:fixed;left:0;right:0;bottom:10px;max-width:none;padding-bottom:0;pointer-events:none;z-index:2}#touch>*{pointer-events:auto;opacity:.82}}
+</style>
+<div id="touch" class="wrap">
+<div id="dpad" role="group" aria-label="Direction pad"><div id="knob"></div></div>
+<div class="acts"><button id="t-back">Last window</button><button id="t-jump">Jump</button></div>
+</div>
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:18px}
+#play{background:var(--coral);color:#fff}
+#play:hover{background:#c95a4c}
+.keys{display:flex;flex-wrap:wrap;gap:8px 26px;padding-bottom:20px;color:var(--soft)}
+.keys b{color:var(--ink)}
+kbd{font:600 14px/1 Figtree,system-ui,sans-serif;display:inline-block;background:var(--ink);color:#12363f;border-radius:4px;padding:5px 8px;margin:0 2px;box-shadow:0 2px 0 var(--lit)}
+#parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-bottom:26px}
+@media(max-width:700px){#parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#parts button{min-height:52px;text-align:left;padding:8px 14px}
+h2{font-size:26px}
+</style>
+<div class="wrap keys" id="keys">
+<span><b>Move and climb</b> <kbd>Arrows</kbd> or <kbd>WASD</kbd></span>
+<span><b>Jump</b> <kbd>Space</kbd></span>
+<span><b>Back to the last window</b> <kbd>R</kbd></span>
+<span><b>Controller</b> stick or D-pad, <kbd>A</kbd> jumps, <kbd>Y</kbd> goes back</span>
+</div>
+<div class="wrap tools">
+<button id="play">Play from the start</button><button id="watch">Watch a run</button><button id="back">Back to the last window</button><button id="slow" aria-pressed="false">Slower, 70%</button><button id="solid" aria-pressed="false">Show what's solid</button><button id="sound" aria-pressed="false">Sound</button><button id="full">Full screen</button>
+</div>
+<div class="wrap"><h2 style="padding-bottom:10px">Start somewhere else</h2>
+<div id="parts"><button aria-pressed="false">Living room</button><button aria-pressed="false">Kitchen</button><button aria-pressed="false">Washing line</button><button aria-pressed="false">Bedroom</button></div>
+</div>
+<style>
+.how{background:var(--ink);color:#1d3a42;padding-top:26px;padding-bottom:34px}
+.how h2{padding-bottom:14px}
+.how ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px 28px}
+.how li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center}
+.how b{display:block}
+.how canvas{width:96px;height:72px;aspect-ratio:auto;image-rendering:pixelated;background:#a9c1b3}
+</style>
+<section class="how"><div class="wrap"><h2>One button does it</h2>
+<ul>
+<li><canvas width="96" height="72" data-p="jump"></canvas><span><b>Hold to jump higher</b>A quick tap gives a small hop.</span></li>
+<li><canvas width="96" height="72" data-p="window"></canvas><span><b>Open windows go both ways</b>Look for a window pushed up.</span></li>
+<li><canvas width="96" height="72" data-p="knock"></canvas><span><b>Knock things off</b>Just touch them. Mugs, vases, clocks and flowerpots.</span></li>
+<li><canvas width="96" height="72" data-p="bounce"></canvas><span><b>Striped cloth bounces</b>Hold jump as you land to go higher.</span></li>
+<li><canvas width="96" height="72" data-p="climb"></canvas><span><b>Pipes, ropes and curtains</b>The cat grabs on by itself. Up and down climb, jump lets go.</span></li>
+<li><canvas width="96" height="72" data-p="rope"></canvas><span><b>Washing lines hold a cat</b>Just walk across.</span></li>
+</ul></div></section>
+</main>
+<script src="engine.js"></script>
+<script src="level.js"></script>
+<script src="demo.js"></script>
+<script src="sprites.js"></script>
+<script src="game.js"></script>
+<script>
+{ /* small pictures for the list, cut from the level's own art */
+const P={};let n=2;const D={jump:[772,734,'jump',44,54],window:[668,826,'run1',50,60],knock:[1300,556,'bat',34,54],bounce:[1058,696,'jump',46,36],climb:[708,640,'climb0',40,62],rope:[890,366,'perch0',50,50]};
+const draw=()=>{if(--n)return;for(const c of document.querySelectorAll('.how canvas')){const x=c.getContext('2d'),[a,b,k,cx,cy]=D[c.dataset.p],r=SPR[k];x.imageSmoothingEnabled=false;x.drawImage(P.town,a-LEVEL.left,b,96,72,0,0,96,72);if(c.dataset.p==='knock'){const q=SPR.teapot;x.save();x.translate(68,50);x.rotate(.35);x.drawImage(P.sheet,q[0],q[1],q[2],q[3],-14,-14,q[2],q[3]);x.restore()}if(c.dataset.p==='window'){const w=SPR.postB;x.drawImage(P.sheet,r[0],r[1],r[2],r[3],cx-34,cy-48,r[2],r[3]);x.drawImage(P.sheet,w[0],w[1],w[2],w[3],695-a,767-b,w[2],w[3])}else if(k==='climb0'){x.save();x.translate(cx,0);x.scale(-1,1);x.drawImage(P.sheet,r[0],r[1],r[2],r[3],-34,cy-48,r[2],r[3]);x.restore()}else x.drawImage(P.sheet,r[0],r[1],r[2],r[3],cx-34,cy-48,r[2],r[3])}};
+for(const k of['town','sheet']){const i=P[k]=new Image();i.onload=draw;i.src=k+'.png'}
+}
+</script>
+</body>
+</html>

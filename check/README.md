@@ -28,7 +28,7 @@ It ends with PASSED or FAILED. `FAIL` means fix it. `LOOK` means it works, but s
 - `guide.js` holds the numbers from the level design guide: difficulty steps, and the order things are taught in. They hold for every level.
 - `solve.js` finds a new run for the demo (`node check/solve.js level1`). Run it only when the route was meant to change.
 - `browser.py` plays the finished page with real buttons on desktop and phone sizes. It also stands the cat beside every wall and piece of furniture and fails if the cat is drawn over its front. It also needs Python, Playwright and Chrome.
-- `menu.py` tries the front page of the finished build: picking a cat with the mouse, keyboard and controller, every cat in every level, unlocking Charlie and Biscuit, and older saved games. Run `play/build.py` first.
+- `menu.py` tries the front page of the finished build: picking a cat with the mouse, keyboard and controller, the level list, best times, every cat in every level, unlocking Charlie and Biscuit, and older saved games. Run `play/build.py` first.
 
 What it cannot tell you: whether a thing is recognizable at a glance, whether a room is cluttered, whether a jump feels good, or whether a level is fun. Those need a person to look.
 

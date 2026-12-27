@@ -17,7 +17,7 @@ module.exports = {
   ],
   jumps: { tightest: 4 }, empty: 540, detour: 20,
   picture: 'home.png',
-  stripes: { red: ['#d9695a', '#f8a58c'], cream: ['#fbf0d6', '#fffdf0'] },   // the cloth that bounces from level 4 on, so nothing here may have these stripes
+  stripes: { red: ['#d9695a', '#f8a58c'], cream: ['#fbf0d6', '#fffdf0'] },   // the cloth that bounces from level 6 on, so nothing here may have these stripes
   boxy: ['box', 'box0'],           // moving things on sheet.png that must lean like the house does
   /* places in the picture that slope the other way on purpose */
   slopes: [],

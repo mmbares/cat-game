@@ -38,6 +38,8 @@ const LEVEL = {
     W(528, 196, 612, 134, 'china cupboard', 'the good plates', 8), W(752, 196, 850, 134, 'china cupboard', 'the good glasses, above the buffet', 8),
     W(862, 196, 950, 134, 'kitchen cupboard', 'everyday plates and mugs', 8), W(1104, 196, 1216, 134, 'kitchen cupboard', 'cereal and cans', 8), W(1028, 168, 1104, 134, 'range hood', 'takes the steam from the stove below', 11)
   ],
+  /* where the cat walks in front of the furniture: see lane in near.js */
+  lanes: [[28, 830, up(0), 4], [878, 1596, up(0), 4]],
   climbs: [],
   /* Things to knock off belong where they are: a plate in a row of plates, a mug by the sink, cookies out of reach on top of the cupboards. */
   knocks: [

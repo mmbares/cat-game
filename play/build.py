@@ -6,13 +6,14 @@ FONTS='<style>'+''.join(f"@font-face{{font-family:'{n}';font-weight:{w};font-dis
 # folder, number, name, what to say, picture, where the thumbnail is cut from (level x, y), cat pose and where it stands
 LEVELS=[('level1','Level 1','Breakfast time','Get to the box on top of the china cupboard.','home.png',(226,246),'sit0',(317,376)),
         ('level2','Level 2','Out the window','Through the yard and into the greenhouse.','yard.png',(1990,286),'sit0',(2136,402)),
-        ('page','Level 6, a preview','Over the rooftops','Two houses, an alley and the roofs. Much harder. Levels 3 to 5 are not built yet.','town.png',(700,640),'sit0',(885,700)),
+        ('level4','Level 4','Behind the walls','Up a tall house, through its vents and low gaps.','house.png',(880,164),'sit0',(1000,304)),
+        ('page','Level 6, a preview','Over the rooftops','Two houses, an alley and the roofs. Much harder. Levels 3 and 5 are not built yet.','town.png',(700,640),'sit0',(885,700)),
         ('testroom','Test room','Three new moves','Knock it into place, squeeze, wall kick. Plain shapes, to try how they feel.','flat.png',(280,316),'bat',(552,400))]
 # the cats on the front page: name, what to say, and how many different things to knock off, over all the levels, before the cat joins. art/catsheet.py draws them
 CATS=[('wonton','Wonton','Fluffy, and never impressed.',0),('charlie','Charlie','Quick paws, tidy white socks.',0),('biscuit','Biscuit','Warm, round and a little grumpy.',15)]
 UNCOUNTED={'testroom'}          # knock-offs here do not count toward a new cat
 CATPICS={c[0]:Image.open(f'play/cats/{c[0]}.png').convert('RGBA') for c in CATS}; WHERE=json.load(open('play/cats/where.json'))
-NEXT=2          # levels before this one offer a Next level button
+NEXT=3          # levels before this one offer a Next level button
 def png(im): o=io.BytesIO(); im.save(o,'PNG'); return 'data:image/png;base64,'+base64.b64encode(o.getvalue()).decode()
 def sprites(d): return json.loads(re.search(r'const SPR = (\{.*?\});',open(f'{d}/sprites.js').read(),re.S).group(1))
 def pose(c,p): x,y,w,h=WHERE[p]; return CATPICS[c].crop((x,y,x+w,y+h))
@@ -38,6 +39,8 @@ const go=()=>{if(!document.getElementById('wait').hidden)return setTimeout(go,40
 def page(i,d,pic):
     s=open(f'{d}/index.html').read(); s=re.sub(r'<link[^>]*fonts\.g[^>]*>\n?','',s); s=s.replace('</head>',FONTS+'</head>',1)
     pics={'sheet.png':'@SHEET@',pic:uri(f'{d}/{pic}','image/png')}
+    for n in ('front.png','near.png'):      # the parts of the picture that go over the cat
+        if os.path.exists(f'{d}/{n}'): pics[n]=uri(f'{d}/{n}','image/png')
     first="<script>{const F="+json.dumps(pics)+",d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,F[v]||v)}})}</script>\n"
     s=s.replace('<script src="engine.js">',first+'<script src="engine.js">',1); s=re.sub(r'<script src="([\w.]+)"></script>',lambda m:'<script>\n'+open(f'{d}/{m.group(1)}').read().replace('</script','<\\/script')+'\n</script>',s)
     return s.replace('</body>',BACK.replace('NEXT','true' if i<NEXT else 'false')+'</body>')

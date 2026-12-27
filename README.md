@@ -27,7 +27,9 @@ A new level appears in the build once it has a line in `LEVELS` in `play/build.p
 |---|---|
 | `level1` | Breakfast time |
 | `level2` | Out the window |
+| `level4` | Behind the walls. `front.png` and `near.png` are the parts of its picture that go over the cat: the near halves of walls, the frames of the vents, and the fronts of solid furniture |
 | `page` | Over the rooftops |
+| `blockout4` | Level 4, Behind the walls, in plain shapes. Copy it to start a tall house, or a level with squeezing. Its picture has a front layer that goes over the cat |
 | `testroom` | Test room for three new moves: knock it into place, squeeze and wall kick |
 | `blockout`, `blockout2` | Levels 1 and 2 in plain shapes. Copy `blockout2` to start a level that goes outside, or `blockout` for one that stays in one house |
 | `play` | Packs every level into one file, and swaps in the cat you pick. The list of cats, and how many knock-offs Biscuit needs, is in `play/build.py` |
@@ -36,9 +38,11 @@ A new level appears in the build once it has a line in `LEVELS` in `play/build.p
 
 Each folder has its own copy of `near.js`, all of them the same. It keeps the cat from being drawn through walls and furniture. When a level is drawn, give each wall in `level.js` an `edge`: how far its front is drawn past its right side.
 
-Each folder has its own copy of `engine.js`. The levels and plain-shape versions share the same one, so copy a change to all five. The test room has a newer one with the three new moves, which the levels don't have yet.
+Each folder has its own copy of `engine.js`. The levels and plain-shape versions share the same one, so copy a change to all five. The test room, `level4` and `blockout4` have a newer one with the three new moves, which the other levels don't have yet.
 
-In `testroom`, `flat.png` is only the picture for its card on the front page. `sheet.png` includes the flattened cat, which the scripts in `art` can't redraw yet.
+`level4` and `blockout4` also share `sheet.png` and `sprites.js`, so copy those too.
+
+In `testroom` and `blockout4`, `flat.png` is only the picture for the card on the front page. `sheet.png` includes the flattened cat, which the scripts in `art` can't redraw yet.
 
 ## Build and check
 
@@ -46,7 +50,7 @@ Run these from the top folder. The check needs Node. The rest needs Python 3.
 
     pip install -r requirements.txt
     python3 play/build.py             # makes out/Cat game.html, which is not kept in the repo
-    node check/check.js level1        # also level2, or no name for Over the rooftops
+    node check/check.js level1        # also level2, level4 or blockout4, or no name for Over the rooftops
     node check/test-room.js           # the test room
-    python3 check/browser.py level1   # also level2 or page; needs Chrome
+    python3 check/browser.py level1   # also level2, level4, blockout4 or page; needs Chrome
     python3 check/menu.py             # the front page and the cats, after a build; needs Chrome

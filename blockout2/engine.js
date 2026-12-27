@@ -22,7 +22,7 @@ function step(L, s, k) {
     const c = L.climbs[s.climb]; s.x = c.x; s.vx = 0; s.rx = 0; if (c.wall) s.face = c.wall; else if (k.x) s.face = k.x;
     s.vy = k.y < 0 ? -M.climb : k.y > 0 ? M.slide : 0; s.ry += s.vy * dt; const n = Math.round(s.ry); s.ry -= n; s.y += n;
     if (s.y < c.y0) { if (c.top !== undefined) { s.y = c.top; s.climb = -1; s.vy = 0; s.on = L.plats.findIndex(p => !p.rope && p.y === c.top && over(p, s.x)); s.ev |= EV.land; } else { s.y = c.y0; s.vy = 0; } }
-    if (s.y > c.y1) { s.climb = -1; s.free = 20; }
+    if (s.y > c.y1) { s.y = c.y1 + 1; s.climb = -1; s.free = 20; }
     if (s.climb >= 0 && s.early > 0) { s.early = 0; s.climb = -1; s.free = 16; s.vy = -M.jump; s.hold = M.hold; s.vx = k.x * M.run; if (k.x) s.face = k.x; s.ev |= EV.jump; }
   } else {
     const a = s.on >= 0 ? 1 : M.air; if (Math.abs(s.vx) > M.run && Math.sign(s.vx) === k.x) s.vx = near(s.vx, M.run * k.x, M.brake * a * dt); else s.vx = near(s.vx, M.run * k.x, M.accel * a * dt);

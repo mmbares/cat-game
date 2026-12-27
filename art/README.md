@@ -10,11 +10,22 @@ Every picture in the game is made by these scripts. Run them from the `cat-game`
     CANVAS=640x360 python3 art/sheet1.py
     CANVAS=2588x560 LEFT=36 python3 art/home2.py
     CANVAS=640x360 python3 art/sheet2.py
+    CANVAS=1580x830 LEFT=340 python3 art/house4.py
 
-The first three make Over the rooftops, the next two make Breakfast time, and the last two make Out the window (home2.py uses yard2.py and green2.py).
+The first three make Over the rooftops, the next two make Breakfast time, the next two make Out the window (home2.py uses yard2.py and green2.py), and the last one makes Behind the walls: house.png behind the cat, and front.png (walls) and near.png (furniture) over it. In a room, paint things from right to left: a thing stands in front of the left side of its right-hand neighbour.
+
+sheet4.py makes the moving things for Behind the walls. It needs only Pillow: `python3 art/sheet4.py`. It writes to `blockout4`, so copy `sheet.png` and `sprites.js` from there to `level4`.
 
 trees.py paints trees to choose from. Run `TREE=none` with the home2.py line first, then `CANVAS=440x560 LEFT=-1980 python3 art/trees.py 1234` for the four branch layouts, or `ABCD` for the four kinds of tree.
 
 solid3.py is for things made of several parts, such as the couch. Describe the parts as solid shapes and it works out what is in front of what. Use it instead of painting the parts one over another by hand.
 
 cats.py draws the playable cats: Wonton, Charlie and Biscuit. After a change to one of them, run `CANVAS=640x360 python3 art/catsheet.py`. It puts every pose in `play/cats`, along with the cat in the box and the flattened crawl, and the build swaps those in by name. The levels' own `sheet.png` files keep the ginger cat from cat.py, so a new level needs nothing extra. If a level gets a new cat pose, add it to catsheet.py too. The build stops and says so if one is missing.
+
+How the cat goes with the furniture, in every level:
+
+- Tables, chairs, stools, benches, shelves, counters and cupboards are not solid. The cat walks in front of them, and jumps up in front of them to land on top. `lanes` in `level.js` says where, and how many pixels lower the cat is drawn there, so its paws are below the feet of the furniture.
+- Things the cat sits in (couch, armchair, bed) have their near arms and posts in `near.png`, which goes over the cat while it sits there. `near.py` cuts them out of the pictures of Breakfast time and Over the rooftops. Run it again when one of those pictures changes.
+- Inside a wall the cat is hidden: it shows through the opening, not over the wall. The opened duct of a vent starts behind the frame of the vent and has no left end.
+- Beside a low opening (`LEVEL.gaps`) a cat that sits still is drawn clear of the opening, so the wall never cuts its face (near.js). check/browser.py sits it at both ends of every gap to test this.
+- The tree that closes off a yard is the broad old spruce in art/spruce.py, on every level.

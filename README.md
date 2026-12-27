@@ -9,6 +9,18 @@ A cozy 2D platformer about a cat, written in plain JavaScript. It runs in a web 
 
 Arrow keys or WASD move, Space jumps, and R goes back to the last safe spot. A controller works too.
 
+## Latest build
+
+**[Cat game (latest build)](https://claude.ai/artifact/MgyaEwPxvd5pNWk6AQRpii)** always holds the newest finished game. The front page shows which build it is. Only Matt can open it unless he shares it.
+
+Update it every time a finished change reaches `main`, always at that same link:
+
+1. Get the newest `main`, with nothing uncommitted. Never publish from another branch, or one change can wipe out another. Finished work goes into `main` first, and unfinished work stays out.
+2. Run the checks below, then `python3 play/build.py`.
+3. Publish `out/Cat game.html` as `index.html` of the existing artifact, slug `a78ba507-92b0-4487-85d1-28ddc722d39f`. Look up its live version first and pass that as the base version. Leave out the title to keep it, and use the build number as the label. Never make a second artifact.
+
+A new level appears in the build once it has a line in `LEVELS` in `play/build.py`.
+
 ## Folders
 
 | Folder | What it is |

@@ -1,0 +1,35 @@
+/* What must stay true about "Behind the walls". Change this file when the level is meant to change. The basement is y 770, the study y 556, the kids' room y 342. */
+const up = h => 770 - h, ONE = 214, TWO = 428;
+module.exports = {
+  /* the run the demo goes through, in order: name, where to be, frames to rest there */
+  route: ({ on, got, L }) => [
+    ['carton', on(up(42), 482, 516), 4], ['jar', got(0), 8], ['foot of the cat door', on(up(0), 536, 550), 4], ['through the cat door', on(up(0), 624, 640), 4],
+    ['crate', on(up(34), 804, 838), 4], ['can', got(1), 6], ['laundry sink', on(up(76), 884, 920), 4], ['water heater', on(up(115), 985, 1006), 6], ['into the pipe chase', on(up(115), 1068, 1084), 4], ['up the pipe', s => s.climb === 0 && s.y < up(170), 0], ['top of the pipe', on(up(ONE), 1070, 1082), 6],
+    ['bathroom', on(up(ONE), 994, 1008), 8], ['soap on the tub', got(2), 8], ['under the tub', on(up(ONE), 850, 874), 6], ['toilet seat', on(up(ONE + 40), 770, 786), 4], ['mug', got(3), 6], ['vanity', on(up(ONE + 75), 720, 744), 4], ['wall vent', on(up(ONE + 115), 600, 640), 0], ['bookcase', on(up(ONE + 110), 515, 556), 6],
+    ['globe', got(4), 6], ['desk', on(up(ONE + 75), 408, 424), 6], ['vase', got(5), 8], ['footstool', on(up(ONE + 40), 212, 236), 6], ['study window', on(up(ONE + 75), 140, 170), 8], ['flower box', got(6), 6], ['drainpipe', s => s.climb === 1, 4], ['up the drainpipe', s => s.climb === 1 && s.y < up(TWO + 90), 4], ["kids' room window", on(up(TWO + 70), 140, 176), 8],
+    ['dresser', on(up(TWO + 72), 204, 242), 4], ['foot of the tunnel', on(up(TWO), 310, 334), 4], ['through the tunnel', on(up(TWO), 412, 440), 4], ['toy chest', on(up(TWO + 42), 422, 454), 4], ['ball', got(7), 8], ['top bunk', on(up(TWO + 125), 560, 640), 6], ['second wall vent', on(up(553), 730, 770), 0], ['sewing room', on(up(TWO), 830, 890), 8],
+    ['stool', on(up(TWO + 38), 908, 932), 4], ['teapot', got(8), 8], ['sewing box', on(up(TWO + 94), 988, 1016), 6], ['box', s => s.won, 0]],
+  /* things that need room around them in real life: what, from what, and how many pixels at least. 23 pixels are about a foot */
+  apart: [
+    ['work table', 'moving carton', 20], ['laundry sink', 'wooden crate', 24], ['bathtub', 'toilet tank', 69], ['desk', 'top of the bookcase', 12], ['footstool', 'desk chair', 100], ['dresser', 'play tunnel', 69], ['sewing table', 'top of the fabric cupboard', 18]
+  ],
+  /* ways through that must always work: from a spot, to a floor (its height, and the part of it) */
+  ways: [
+    ['cat door, going in', [530, up(0)], [up(0), 625, 700]], ['cat door, going back', [640, up(0)], [up(0), 480, 550]],
+    ['pipe chase, going up', [900, up(0)], [up(ONE), 990, 1012]], ['pipe chase, going down', [1000, up(ONE)], [up(115), 960, 1010]],
+    ['under the tub, to the left', [1002, up(ONE)], [up(ONE), 820, 870]], ['under the tub, to the right', [850, up(ONE)], [up(ONE), 992, 1012]],
+    ['wall vent, bathroom to study', [736, up(ONE + 75)], [up(ONE + 110), 506, 564]], ['wall vent, study to bathroom', [535, up(ONE + 110)], [up(ONE), 690, 880]],
+    ['study window, going out', [300, up(ONE)], [up(276), 62, 112]], ['study window, coming back', [-40, up(182)], [up(ONE), 260, 360]], ["kids' room window, going in", [88, up(276)], [up(TWO), 260, 330]], ["kids' room window, going out", [300, up(TWO)], [up(276), 62, 112]],
+    ['tunnel, both ways: right', [320, up(TWO)], [up(TWO), 412, 440]], ['tunnel, both ways: left', [430, up(TWO)], [up(TWO), 280, 340]], ["wall vent, kids' room to sewing room", [660, up(553)], [up(TWO), 820, 900]]
+  ],
+  /* shortcuts that must stay closed: from a spot, to a floor, while staying inside a box (x0, y0, x1, y1) */
+  never: [
+    ['from the rim of the bathtub past the glass screen', [940, up(ONE + 48)], [up(ONE + 40), 770, 788], [762, up(404), 1019, up(ONE + 14)]], ['bathroom floor straight up to the vent', [860, up(ONE)], [up(ONE + 115), 575, 675], [806, up(404), 1019, up(ONE - 2)]],
+    ['study floor straight up to the vent', [330, up(ONE)], [up(ONE + 110), 506, 564], [184, up(404), 411, up(ONE - 2)]], ["kids' room floor straight up to the top bunk", [320, up(TWO)], [up(TWO + 125), 524, 698], [184, up(618), 418, up(TWO - 2)]],
+    ['sewing room floor straight up to the box', [850, up(TWO)], [up(TWO + 130), 1046, 1118], [800, up(618), 904, up(TWO - 2)]]
+  ],
+  jumps: { tightest: 4 }, empty: 540, detour: 20,
+  picture: null,                   // still in plain shapes. Put the name of the picture here once it is painted
+  stripes: { red: ['#d9695a', '#f8a58c'], cream: ['#fbf0d6', '#fffdf0'] },   // the cloth that bounces from level 6 on, so no bedding or tunnel here may have these stripes
+  boxy: ['box', 'box0'], slopes: []
+};

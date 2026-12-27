@@ -136,10 +136,13 @@ def oval(cx,fl,rx,cols,M):
 # ---- openings in the walls: a pale steel frame, a dark hole, and the cover hanging open below it
 def on_side(x,U0,U1,y0,y1): U=x+29-X; V=Y+np.floor(U/3.); return (U>=30-U1)&(U<30-U0)&(V>=y0+10)&(V<y1+10)
 def rim(m,q,x): nearer(grow(m)&~q&(X>=x))      # the near half of the frame goes over the cat, and over the end of the duct when that shows
+def register(x,y):
+    """The opening of a vent: no bigger than the cat needs, with a thin frame of painted metal. Dark inside, so it still reads as a way in."""
+    m=on_side(x,-13,13,y-16,y+3); q=on_side(x,-11,11,y-14,y+1); rim(m,q,x); S.mul(np.roll(np.roll(m,3,1),2,0)&~m,(.8,.8,.86)); stamp(m,'#aebbb8','#3d5158'); f(m&~np.roll(m,1,0),'#dde6e2'); f(m&~np.roll(m,-1,0),'#7d9096'); f(q,'#17333c'); f(q&~np.roll(q,4,0),'#0e222a')
 def vent(x,y,flap=True):
-    m=on_side(x,-19,19,y-19,y+5); rim(m,on_side(x,-14,14,y-14,y+1),x); stamp(m,'#c9d4cf'); f(m&~np.roll(m,1,0),'#f4f8f6'); f(m&~np.roll(m,-1,0),'#7d9096'); q=on_side(x,-14,14,y-14,y+1); f(ring(q),'#5f7378'); f(q,'#17333c'); f(q&~np.roll(q,5,0),'#0e222a')
+    register(x,y)
     if flap:
-        m=poly((x-15,y+2),(x+14,y+11),(x+5,y+27),(x-24,y+18)); stamp(m,'#b9c7c4'); [f((np.abs((Y-(y+2+k*4))-(X-(x-15-k*2.2))/3.)<.7)&m&shrink(m,2),'#64787f') for k in (1,2,3)]; f(m&~np.roll(m,1,0),'#eef4f1'); [f(em(a,b,1.4),'#64787f') for a,b in ((x-11,y+6),(x+8,y+12))]
+        m=poly((x-11,y+3),(x+11,y+10),(x+4,y+24),(x-18,y+17)); stamp(m,'#aebbb8','#3d5158'); [f((np.abs((Y-(y+2+k*4))-(X-(x-15-k*2.2))/3.)<.7)&m&shrink(m,2),'#64787f') for k in (1,2,3)]; f(m&~np.roll(m,1,0),'#eef4f1'); [f(em(a,b,1.4),'#64787f') for a,b in ((x-8,y+7),(x+7,y+12))]
 def hood(x,y):
     F,T,E,V,dep=bx(x,y-18,x+16,y+3,STEEL,26); a,b=half(26); [f(F&(Y>=y-18+b+q)&(Y<y-17+b+q)&(X<x+a+12),'#64787f') for q in (4,8,12,16)]; f(ring(rm(x+a+12,y-15+b,x+a+16,y+b))&F,K); nearer(grow(F|T|E)&(X>=x+2)) # a closed box: it hides the cat that comes through it
 def bk(x,y,row): PR.books(x,y,row)
@@ -281,9 +284,28 @@ def bathroom(fl):
     for x in (x0+20,x1+9): e=em(x,fl,5,6); f(grow(e),K); nearer(grow(e)); f(e,'#e0b354'); f(em(x-1.5,fl-2,2,2.4),'#fff0bd')
     for m in (rm(x1-7,y0-26,x1-3,y0-3),rm(x1-19,y0-26,x1-3,y0-22),rm(x1-19,y0-26,x1-16,y0-18)): f(grow(m),K)
     R(x1-7,y0-26,x1-3,y0-3,'#e0b354'); R(x1-7,y0-26,x1-6,y0-3,'#fff0bd'); R(x1-19,y0-26,x1-3,y0-22,'#f8dc92'); R(x1-19,y0-22,x1-16,y0-18,'#ad8233')
-def toilet(fl):
-    C=WHITE; on_floor(770,800,fl,26); bx(790,fl-76,804,fl-28,C,24); slab(788,806,fl-76,5,26,('#ffffff','#ffffff','#e6ebe5','#a3b3b1')); knob(805,fl-64,1.8)
-    a,b=half(24); F=poly((772+a,fl-34+b),(792+a,fl-34+b),(789+a,fl-14+b),(788+a,fl+b),(776+a,fl+b),(776+a,fl-14+b)); u=776+a-1-X; E=(u>=0)&(u<20)&(Y+np.floor(u/3.)>=fl-34+b)&(Y+np.floor(u/3.)<fl+b-1); f(ring(F|E),K); f(E,'#b3c2c0'); f(F,'#f1f3ec'); f(F&(X>785+a),'#cfd9d5'); f(F&(Y>fl-16+b)&(Y<fl-13+b),'#cfd9d5'); slab(770,792,fl-40,6,24,('#eef4f1','#ffffff','#d5ded9','#8ba4a7'))
+def toilet(fl,cx=804):
+    """Its back is to the back wall, so it faces us. t is how far something stands from that wall, h how high it is."""
+    at=lambda x,t_,h:(x-30+t_,fl-10+t_/3.-h); L,M,D,DD='#ffffff','#f1f3ec','#cfd9d5','#a9b8b8'
+    S.mul(poly(at(cx-14,2,0),at(cx+19,2,0),at(cx+16,37,0),at(cx-6,37,0)),(.74,.76,.84))
+    def block(x0,x1,t0,t1,h0,h1):
+        """A box: its front, its top and its left side."""
+        F=poly(at(x0,t1,h0),at(x1,t1,h0),at(x1,t1,h1),at(x0,t1,h1)); T=poly(at(x0,t1,h1),at(x1,t1,h1),at(x1,t0,h1),at(x0,t0,h1)); E=poly(at(x0,t1,h0),at(x0,t1,h1),at(x0,t0,h1),at(x0,t0,h0)); f(grow(F|T|E),K); f(E,DD); f(T,L); f(F,M); return F
+    def oval(tc,rx,rt,h): q=((Y+.5)-(fl-10+tc/3.-h))*3/rt; u=((X+.5)-(cx-30+tc)-q*rt)/rx; return u*u+q*q<=1,u
+    F=block(cx-13,cx+13,1,10,30,58); f(F&(X>=int(at(cx+9,10,0)[0])),D); f(F&(Y<at(0,10,56)[1]),D); block(cx-15,cx+15,0,12,58,62)
+    x,y=[int(q) for q in at(cx-9,10,53)]; f(rm(x-1,y-1,x+7,y+3),K); f(rm(x,y,x+6,y+2),'#e0b354'); f(rm(x,y,x+6,y+1),'#fff0bd')
+    # the bowl on its foot, then the seat and the closed lid. Every slice is an oval that lies flat; the shading runs from side to side
+    def stack(size,hs):
+        m=np.zeros((H,W),bool)
+        for h in hs: rx,rt,tc=size(h); m|=oval(tc,rx,rt,h)[0]
+        return m
+    def shade(m,bands):
+        for y in np.where(m.any(1))[0]:
+            xs=np.where(m[y])[0]; u=(np.arange(W)-xs[0])/max(1,xs[-1]-xs[0])
+            for a_,b_,c in bands: im[y,m[y]&(u>=a_)&(u<b_)]=hx(c)
+    foot=stack(lambda h:(9.5-h*.13,14-h*.1,19),range(0,13)); bowl=stack(lambda h:(8+10*((h-11)/18.)**.7*.62,12.6+(h-11)*.07,19+(h-11)*.13),range(11,29)); m=foot|bowl
+    f(grow(m),K); B=((0,.2,DD),(.2,.42,D),(.42,.8,M),(.8,1.1,D)); shade(m,B); shade(bowl,((0,.14,DD),(.14,.3,D),(.3,.84,M),(.84,1.1,D)))
+    seat=lambda r:(lambda h:(13.6+r,13.6+r,21.4)); m=stack(seat(0),(30,31)); f(grow(m),K); f(m,D); m=stack(seat(0),(33,34)); f(ring(m),'#5f7378'); f(grow(m)&~grow(stack(seat(0),(30,31)))&ring(m),K); f(m,D); top,_=oval(21.4,13.6,13.6,35); f(ring(top)&~m,K); f(top,L); q,_=oval(20.8,9.8,9.6,35); f(ring(q)&(Y>at(0,21,35)[1]),'#dfe6e2')
 def vanity(fl):
     x0,x1,y=684,740,fl-75; on_floor(x0,x1,fl); solid(x0,x1,y,fl); bx(x0+2,y+5,x1-2,fl,TEAL); m=(x0+x1)//2; [panel(p,y+12,q,fl-6,(TEAL[0],TEAL[1],TEAL[4])) for p,q in ((x0+5,m-1),(m+1,x1-5))]; [knob(m+15+k,y+42) for k in (-6,6)]; slab(x0,x1,y,6,30,('#fbfbf4','#ffffff','#dfe5dc','#8ba4a7')); e=em(m-4,y+.5,15,2.6); f(ring(e),'#8ba4a7'); f(e,'#b7dadb'); f(em(m-4,y+1.4,11,1.4),'#dff1f2')
 def study(fl):
@@ -390,9 +412,7 @@ def cat_door(fl):
     for y0,y1 in ((fl-138,fl-84),(fl-72,fl-30)): p=on_side(560,-16,16,y0,y1); f(p,'#8f5c3e'); f(p&~np.roll(p,1,0),'#5e3e2e'); f(p&~np.roll(p,-1,0),'#c98f64')
     for x in (-23,): f(on_side(560,-23,-22,fl-151,fl),'#c98f64')
     p=on_side(560,-17,17,fl-22,fl+1); f(ring(p)&D,K); f(p,'#c9d4cf'); f(p&~np.roll(p,1,0),'#ffffff'); p=on_side(560,-14,14,fl-16,fl+1); f(ring(p)&D,'#5f7378'); f(p,'#17333c'); f(p&~np.roll(p,4,0),'#8fb9c4'); f(on_side(560,-20,-16,fl-80,fl-75),'#ffd27a')
-def gap_low(x,fl):
-    """A gap at the foot of a wall, where the pipes come through."""
-    m=on_side(x,-19,19,fl-19,fl+1); rim(m,on_side(x,-14,14,fl-14,fl+1),x); stamp(m,'#c9d4cf'); f(m&~np.roll(m,1,0),'#f4f8f6'); q=on_side(x,-14,14,fl-14,fl+1); f(ring(q)&m,'#5f7378'); f(q,'#17333c'); f(q&~np.roll(q,5,0),'#0e222a')
+def gap_low(x,fl): register(x,fl)      # at the foot of a wall, where the pipes come through
 def screen():
     x,y0,y1=888,up(404)+10,up(262); m=poly((x-15,y0-5),(x+15,y0+5),(x+15,y1+5),(x-15,y1-5)); S.mix(m,'#e9fbfb',.40); u=(X-x)+(Y-y0)*.35; S.mix(m&(np.mod(u,46)>8)&(np.mod(u,46)<14),'#ffffff',.45); S.mix(m&(np.mod(u,46)>18)&(np.mod(u,46)<20),'#ffffff',.45); f(ln(x-15,y0-5,x-15,y1-5,t=2),'#c9d4cf'); f(ln(x+15,y0+5,x+15,y1+5,t=2),'#f4f8f6'); f(ln(x+17,y0+5,x+17,y1+5),'#64787f')
 CUTS=[]
@@ -423,7 +443,7 @@ def main():
     crisp(lambda:hood(800,up(553)),rooms[-1]); crisp(lambda:sewing(up(TWO)),rooms[-1])
     rooms.append(room(675,1020,ONE,404,paper_bath,lambda M:checks(M,up(ONE)),sc_bath,'#8fb0b5','#a9bcbc',mats_bath)); fl=up(ONE)
     def g(): hood(675,up(329)); gap_low(1020,fl)
-    crisp(g,rooms[-1]); crisp(lambda:bathroom(fl),rooms[-1]); layer(screen,rooms[-1]); crisp(lambda:set_back(lambda:toilet(fl),24),rooms[-1]); crisp(lambda:vanity(fl),rooms[-1])
+    crisp(g,rooms[-1]); crisp(lambda:bathroom(fl),rooms[-1]); layer(screen,rooms[-1]); crisp(lambda:toilet(fl),rooms[-1]); crisp(lambda:vanity(fl),rooms[-1])
     def base_wall(c,seed): return lambda x0,x1,t,fl:(stone_wall(x0,x1,t,fl,c,seed),joists(x0,x1,t))
     rooms.append(room(610,1020,0,190,base_wall('#9aa9ad',5),lambda M:slabs_floor(M,up(0)),sc_furnace,'#74878e','#8d999a')); crisp(lambda:vent(1020,up(115)),rooms[-1]); crisp(lambda:furnace_room(up(0)),rooms[-1])
     [S.mix(em(708,up(34),a_,a_*.6)&rooms[-1]&(X<790),'#ffb04d',.045) for a_ in (30,42,54,66)]

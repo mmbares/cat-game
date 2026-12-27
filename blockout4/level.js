@@ -20,7 +20,7 @@ const LEVEL = {
     // furnace room, and the pipes behind its wall
     P(800, 842, 34, 'wooden crate', 'crate'), P(872, 930, 76, 'laundry sink', 'sink'), P(960, 1012, 115, 'water heater', 'heater'), P(1020, 1100, 115, 'bottom of the pipe chase'), P(1020, 1074, ONE, 'pipe chase, under the bathroom'),
     // bathroom
-    P(894, 984, ONE + 48, 'rim of the bathtub'), P(770, 788, ONE + 40, 'toilet seat', 'toilet'), P(788, 804, ONE + 76, 'toilet tank'), P(684, 740, ONE + 75, 'bathroom vanity', 'vanity'), P(575, 675, ONE + 115, 'air duct'),
+    P(894, 984, ONE + 48, 'rim of the bathtub'), P(780, 807, ONE + 38, 'lid of the toilet', 'toilet'), P(763, 793, ONE + 70, 'toilet tank'), P(684, 740, ONE + 75, 'bathroom vanity', 'vanity'), P(575, 675, ONE + 115, 'air duct'),
     // study
     P(506, 564, ONE + 110, 'top of the bookcase', 'bookcase', 'books'), P(412, 488, ONE + 75, 'desk', 'desk'), P(368, 396, ONE + 40, 'desk chair', 'chair'), P(352, 404, ONE + 122, 'wall shelf', 'shelf', 'a vase and two books'), P(206, 240, ONE + 40, 'footstool', 'footstool'), P(130, 184, ONE + 75, 'study window sill'),
     // outside
@@ -54,7 +54,7 @@ const LEVEL = {
   ways: [{ parts: [[1020, 129, 1100, 115], [1056, 250, 1100, 115], [1020, 228, 1100, ONE]], pipe: [1086, 250, 115] }, { parts: [[575, 343, 675, 329]] }, { parts: [[700, 567, 800, 553]] }].map(w => ({ ...w, parts: w.parts.map(([a, h1, b, h0]) => [a, up(h1), b, up(h0)]), pipe: w.pipe && [w.pipe[0], up(w.pipe[1]), up(w.pipe[2])] })),
   /* the pipe behind the wall, the drainpipe, and the holds on the climbing wall: three lines up it, so the cat can start anywhere along its foot */
   /* where the cat walks in front of the furniture: see lane in near.js */
-  lanes: [[318, 486, up(0), 8], [850, 958, up(0), 8], [336, 502, up(ONE), 8], [890, 1040, up(TWO), 8]],
+  lanes: [[318, 486, up(0), 8], [850, 958, up(0), 8], [336, 502, up(ONE), 8], [768, 834, up(ONE), 7], [890, 1040, up(TWO), 8]],
   climbs: [{ x: 1080, y0: up(ONE), y1: up(116), top: up(ONE), wall: 1 }, { x: 96, y0: up(560), y1: up(GROUND + 2), wall: 1 },
     ...[-154, -134, -114].map(x => ({ x, y0: up(GROUND + 118), y1: up(GROUND + 2), top: up(GROUND + 118) }))],
   knocks: [

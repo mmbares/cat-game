@@ -25,7 +25,7 @@ const BLOCKS = (() => {
     crate: (p, b) => { box(p.x0, p.y, p.x1, b, '#b9824f', 28); for (const y of [p.y + 11, p.y + 22]) face(p.x0 + 1, y, p.x1 - 1, y + 1, '#7a5a40', 28, null); },
     sink: (p, b) => { const c = '#c9d4cf'; legs(p, b, c); box(p.x0, p.y, p.x1, p.y + 26, c); quad([[p.x0 - 8, p.y - 3], [p.x1 - 12, p.y - 3], [p.x1 + 6, p.y + 3], [p.x0 + 10, p.y + 3]], '#6d8a92'); pane(p.x1 - 24, p.y - 30, p.x1 - 20, p.y - 5, '#8a9aa0'); pane(p.x1 - 36, p.y - 30, p.x1 - 20, p.y - 26, '#8a9aa0'); },
     heater: (p, b) => { for (const x of [p.x0 - 4, p.x0 + 12]) pane(x, up(190) - 9, x + 5, p.y - 3, '#c98a5a'); box(p.x0, p.y, p.x1, b, '#d8d9cf'); face(p.x0 + 10, b - 40, p.x1 - 12, b - 18, '#8a9aa0'); },
-    toilet: (p, b) => { const c = '#eef0ea'; box(p.x1, up(ONE + 76), p.x1 + 16, b, c, 26); box(p.x0, p.y, p.x1 + 2, b, c, 24); quad([[p.x0 - 8, p.y - 2], [p.x1 - 6, p.y - 2], [p.x1 + 6, p.y + 2], [p.x0 + 6, p.y + 2]], '#cfd8d4'); },
+    toilet: (p, b) => { const c = '#eef0ea'; box(p.x0 - 17, up(ONE + 70), p.x0 + 13, up(ONE + 30), c, 10); box(p.x0, p.y, p.x1, b, c, 24); },
     vanity: (p, b) => { box(p.x0, p.y, p.x1, b, '#5f98a0'); face(p.x0 + 4, p.y + 9, p.x1 - 4, b - 6, '#7fb0b5'); },
     bookcase: (p, b) => { box(p.x0, p.y, p.x1, b, '#9a6b45'); for (const y of [34, 68, 102]) { face(p.x0 + 5, p.y + y - 26, p.x1 - 5, p.y + y, '#5e3f2c'); books(p.x0 + 6, p.x1 - 6, p.y + y, 22); } },
     desk: (p, b) => legs(p, b, '#a87849'),

@@ -53,7 +53,7 @@ function events(e) {
   if (e & EV.won) { wonT = 1; [523, 659, 784, 1047].forEach((f, i) => beep(f, f, .16, 'triangle', .07, i * .1)); ringOf(450, 108, '#ffe6a3'); if (mode === 'play') { mode = 'won'; finish(); } }
 }
 /* ---------- the bird in the birdhouse: sits on its porch, bolts when the cat lands on the roof ---------- */
-const ROOST = L.plats.findIndex(p => p.y === 690), HOME = [979, 742], bird = { st: 0, t: 0, x: 0, y: 0, vx: 0, vy: 0, d: -1 };
+const ROOST = L.plats.findIndex(p => p.y === 690), HOME = [959, 742], bird = { st: 0, t: 0, x: 0, y: 0, vx: 0, vy: 0, d: -1 };
 const nest = () => { bird.st = 0; bird.t = 0; [bird.x, bird.y] = HOME; };
 function flutter() {
   const b = bird; b.t++;

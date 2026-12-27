@@ -150,7 +150,7 @@ def laundry_furniture(room,fl):
 def house_outside():
     """The stone wall on the left, the sawn edge on the right with its open window, the roof and the stone foot."""
     FC.flipped(lambda:FC.wall(MX(10),TOP-9,NEAR+4,'stone',(1.0,.99,.96),[],lit=True,cutto=NEAR))
-    FC.flipped(lambda:FC.inner(MX(XF),TOP-9,NEAR,'stone',[('postA',382,59,21,'blue',1,NEAR,126,403)],cutto=NEAR,out=OUT))
+    FC.flipped(lambda:FC.inner(MX(XF),TOP-9,NEAR,'stone',[('postA',382,32,8,'blue',1,NEAR,126,403)],cutto=NEAR,out=OUT))
 def sun(xi,sill,floor,x_from):
     h=floor-sill; a,b=xi-int((h+58)*1.05)-26,xi-int(h*1.05)-16; b_=poly((xi-20,sill-66),(xi-6,sill-3),(b,floor-6),(a-30,floor-6))&rm(xi-420,sill-80,xi,floor); S.mix(b_,'#ffe6a0',.13); d=floor-Y; u=X+3*d; S.mix((d>3)&(d<=17)&(u>=max(a,x_from))&(u<b),'#fff0b8',.34)
 def house_roof():

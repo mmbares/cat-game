@@ -20,7 +20,7 @@ const LEVEL = {
     ...at(...LIVING, [
       [103, 173, 252, 'bench by the front door'], [236, 277, 294, 'footstool'], [291, 335, 261, 'armchair seat'], [291, 333, 212, 'armchair back'], [296, 338, 168, 'wall shelf', '', 'books'],
       [176, 280, 126, 'mantel shelf', '', 'candles, a photo and a plant'], [376, 509, 225, 'cabinet under the window', '', 'a radio and a few books']]),
-    P(682, 730, 886, 'window sill'), P(784, 880, 848, 'roof of the firewood shelter'), P(908, 940, 904, 'trash can with its lid on'), P(814, 858, 794, 'crossbar of the street lamp'), P(829, 843, 700, 'street lamp'), P(928, 952, 690, 'birdhouse on the fence'),
+    P(682, 730, 886, 'window sill'), P(772, 820, 848, 'roof of the little free library'), P(860, 936, 922, 'bench seat'), P(852, 920, 888, 'back of the bench'), P(962, 994, 904, 'trash can with its lid on'), P(814, 858, 794, 'crossbar of the street lamp'), P(829, 843, 700, 'street lamp'), P(928, 952, 690, 'birdhouse on the fence'),
     P(1049, 1154, 736, 'awning over the delivery door', 'bounce'), P(728, 768, 592, 'air conditioner'), P(1148, 1212, 610, 'window sill'),
     ...at(...KITCHEN, [
       [10, 200, 232, 'kitchen counter', '', 'wooden spoons and a loaf'], [212, 248, 270, 'stool'], [210, 251, 184, 'wall shelf', '', 'spice jars'], [286, 346, 144, 'fridge'], [410, 459, 114, 'hanging pan rack', '', 'pans'], [478, 566, 102, 'dresser', '', 'plates']]),

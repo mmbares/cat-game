@@ -1,13 +1,13 @@
 /* What must stay true about "Over the rooftops". Change this file when the level is meant to change; check.js itself fits any level. */
 module.exports = {
   /* the run the demo goes through, in order: name, where to be, frames to rest there */
-  route: ({ on, got, L }) => [['bench mug',got(0),8],['footstool',on(910,282,316),4],['chair seat',on(877,336,376),4],['chair back',on(828,336,372),4],['shelf vase',got(1),10],['mantel clock',got(2),16],['floor',on(936,240,600),2],['low window',on(886,716,744),14],
- ['crate',on(904,802,906),2],['second crate',on(848,790,838),4],['top crate',on(792,792,832),4],['pipe',s=>s.climb===0,4],['pipe top',s=>s.climb===0&&s.y<=646,2],['AC pot',got(10),12],['pipe again',s=>s.climb===0,2],['pipe top',s=>s.climb===0&&s.y<=646,2],['lamp',on(700,849,863),12],['bird house',on(690,948,972),12],['awning, kitchen window',on(610,1130,1200),12],
+  route: ({ on, got, L }) => [['bench mug',got(0),8],['footstool',on(910,282,316),4],['chair seat',on(877,336,376),4],['chair back',on(828,336,372),4],['shelf vase',got(1),10],['mantel clock',got(2),16],['floor',on(936,240,600),2],['low window',on(886,700,728),14],
+ ['crate',on(904,790,894),2],['second crate',on(848,778,826),4],['top crate',on(792,780,820),4],['pipe',s=>s.climb===0,4],['pipe top',s=>s.climb===0&&s.y<=646,2],['AC pot',got(10),12],['pipe again',s=>s.climb===0,2],['pipe top',s=>s.climb===0&&s.y<=646,2],['lamp',on(700,849,863),12],['bird house',on(690,948,972),12],['awning, kitchen window',on(610,1150,1200),12],
  ['counter teapot',got(4),6],['kitchen shelf mug',got(5),8],['fridge vase',got(6),10],['pan rack',on(492,1612,1652),6],['dresser',on(480,1682,1760),6],['rope',s=>s.climb===1,2],['roof B',on(356,1750,1824),14],
  ['parasol, tank pot',got(12),12],['line',s=>s.on>=0&&L.plats[s.on].rope,4],['bedroom ledge',on(426,730,770),8],['bedroom sill',on(426,660,676),6],['bedroom floor',on(576,420,548),2],['bed, shelf globe',got(7),12],['bookcase clock',got(8),10],['wardrobe vase',got(9),8],['rope 2',s=>s.climb===3,2],['roof A',on(232,186,250),12],['small chimney',on(186,304,348),8],['box',s=>s.won,0]],
   /* ways through that must always work: from a spot, to a floor (its height, and the part of it) */
   ways: [
-    ['living room window, going out', [600, 936], [886, 716, 744]], ['living room window, coming back in', [770, 956], [936, 300, 660]],
+    ['living room window, going out', [600, 936], [886, 690, 730]], ['living room window, coming back in', [770, 956], [936, 300, 660]],
     ['kitchen alley window, going in', [1150, 610], [610, 1212, 1390]], ['kitchen alley window, going out', [1260, 698], [610, 1130, 1160]],
     ['kitchen far window, going out', [1780, 698], [642, 1890, 1960]], ['kitchen far window, coming back in', [1930, 642], [698, 1560, 1830]],
     ['kitchen skylight, going up', [1740, 480], [356, 1750, 1880]], ['kitchen skylight, dropping in', [1780, 356], [698, 1460, 1830]],

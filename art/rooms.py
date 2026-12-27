@@ -48,17 +48,6 @@ def wall_shelf(x0,x1,y,h,dep,**k):
 def frame(x0,x1,y):
     """White frame round a door or doorway in the back wall. The opening is x0..x1 and goes from y down to the floor."""
     m=rm(x0-8,y-8,x1+8,BACK); f(ring(m)&(Y<BACK),K); f(m,'#f1e6cb'); R(x0-8,y-8,x0-6,BACK,'#fffdf0'); R(x0-8,y-8,x1+8,y-7,'#fffdf0'); R(x1+5,y-8,x1+8,BACK,'#bfae93'); f(ring(rm(x0,y,x1,BACK))&(Y<BACK),K)
-def hall(x0=524,x1=590,y=158):
-    """An open doorway to the hall, with the stairs up to the bedroom going up to the right."""
-    frame(x0,x1,y); M=rm(x0,y,x1,BACK); f(M,'#e2cfa4'); f(M&((X//8)%2==0),'#d9c497'); R(x0,y,x1,y+9,'#b7a27a'); R(x0,y,x0+5,BACK,'#b7a27a'); R(x0,BACK-6,x1,BACK,'#8a5c42')
-    a,w,h=x0+15,13,14                                # first step, and the size of every step
-    for i in range(4,-1,-1):
-        x=a+i*w; t=BACK-4-(i+1)*h; q=rm(x,t,x1,BACK-2)&M; f(ring(q)&M,K); f(q,'#fbf3df'); f(rm(x,t+4,x+2,BACK-2)&M,'#d5c6a4'); m=rm(x-3,t,x1,t+4)&M; f(ring(m)&M,K); f(m,'#b9794f'); f(m&(Y==t),'#ecb98a')
-    f(pm([(a+8,BACK-3),(x1,BACK-3),(x1,BACK-3-(x1-a-8)*h/float(w))])&M,'#cdbb95')            # panelled side under the steps
-    f((ln(a+8,BACK-4,x1,BACK-4-(x1-a-8)*h/float(w)))&M,'#8f7f66')
-    for i in range(4): x=a+i*w+6; t=BACK-4-(i+1)*h; R(x-1,t-36,x+3,t,K); R(x,t-36,x+2,t,'#fffdf0')          # railing
-    r=lambda X_:BACK-46-(X_-a-6)*h/float(w); m=pm([(a-6,r(a-6)-3),(x1,r(x1)-3),(x1,r(x1)+2),(a-6,r(a-6)+2)])&M; f(ring(m)&M,K); f(m,WD['m']); f(m&np.roll(~m,1,0),WD['h'])
-    m=rm(a-10,r(a-6)-5,a-4,BACK-3); f(ring(m),K); f(m,WD['m']); R(a-10,int(r(a-6)-5),a-8,BACK-3,WD['h']); e=em(a-7,r(a-6)-8,4.4); f(grow(e),K); f(e,WD['l'])
 def room_door(x0=497,x1=561,y=158):
     """A shut door in the back wall, the same size as the front door."""
     frame(x0,x1,y); R(x0,y,x1,BACK,'#efe2c4'); R(x0,y,x0+2,BACK,'#fffdf0'); R(x1-3,y,x1,BACK,'#b9a983')
@@ -79,7 +68,9 @@ def hearth():
     im[STOVE]=STOVE_[STOVE]
 def living_scenery():
     N.front_door(); im[296:]=S0[296:]; N.coats(); q=(rm(103,254,171,264)|rm(105,262,115,306)|rm(158,262,168,306)); im[q]=S0[q]; N.stove(); q=rm(186,109,208,128); k_=im.copy(); S.bricks(184,30,266,296,S.LIT,17); b_=im[q].copy(); im[:]=k_; im[q]=b_; m=rm(196,216,256,299); k=(np.abs(im-S0).sum(-1)>2)&m; STOVE[:]=k&(Y>=296); STOVE_[:]=im; im[rm(172,296,290,360)]=S0[rm(172,296,290,360)]
-    N.hanging_plant(); N.window(); N.drapes(); N.floor_lamp()
+    N.hanging_plant(); N.window(); N.drapes(); N.floor_lamp(); N.nook()
+    im[190:320,533:607]=im[190:320,545:619].copy(); im[190:320,607:640]=S0[190:320,607:640]       # bookshelf and fish tank stay clear of the right wall
+    x0,y0=550,84; box3(x0,y0,x0+42,y0+52,WD['m'],WD['h'],WD['d']); R(x0+4,y0+4,x0+38,y0+48,'#a9d6de'); q=rm(x0+4,y0+4,x0+38,y0+48); f(em(x0+28,y0+15,5)&q,'#fff1c0'); f(em(x0+12,y0+46,17,15)&q,'#5f8f86'); f(em(x0+33,y0+48,15,11)&q,'#3f7f80'); R(x0+4,y0+42,x0+38,y0+48,'#4f82a8')       # a picture over the bookshelf
 STOVE=np.zeros((S.H,S.W),bool); STOVE_=np.zeros_like(im); S0=np.zeros_like(im)
 def living():
     d=N.drop; N.drop=lambda *a,**k:None; N.OPT.update(hats=False,pot=False,ladder=False); N.SKIP.update({(13,126,105,134),(108,150,166,155),(103,254,170,262),(N.WX0-14,60,N.WX1+14,68),(500,146,642,160)}); cu=N.curtain; N.curtain=lambda a,b,s,m=False:cu(a,b,s,False)
@@ -92,7 +83,7 @@ def living():
         t=np.floor((X+3*(322-Y))/9.)%2==0; f((e<=.92)&(e>.83)&t,'#6fa3b8'); f((e<=.48)&(e>.30)&t,'#54bdb0')
         for a,b in ((404,438),(446,480)): S.mix(patch(a,b,4,17),'#ffd88a',.34)
         origin(54,0); N.bits(); origin(0,0)
-    build(sh,living_scenery,((0,106,255),(106,184,250),(273,None,255)),lambda:boards(('#a5734f','#99694a','#ad7c57','#905f44'),'#6a4534','#c4926a',('#855740','#b88862')),keep=((112,181),(350,380),),after=after); hall()
+    build(sh,living_scenery,((0,106,255),(106,184,250),(273,532,255),(532,608,285),(608,None,255)),lambda:boards(('#a5734f','#99694a','#ad7c57','#905f44'),'#6a4534','#c4926a',('#855740','#b88862')),keep=((112,181),(350,380),(530,608)),after=after)
     N.drop=d; N.OPT.update(hats=True,pot=True,ladder=True); N.SKIP.clear(); w=ROOM&~FLOOR; Q.P[2:]=P[2:]; Q.push(w,'#5d7c82',P[2],P[3],.86); Q.push(FLOOR,'#83624c',.80,.95,.9,0)
     def add(fn,sx=5,sy=3,a=.48,only=w): place(fn,sx,sy,a,only)
     def bench():

@@ -75,7 +75,7 @@ def window(name,xc,mid,inner,outer,cloth,run,floor,out=None,high=126,hang=0):
         f(C&(k_==0),C_[1]); f(C&(k_==1),C_[2]); f(C&(k_==4),C_[3]); f(C&(X-c0-w>=17),C_[3]); f(C&(Y>=bot-6)&(Y<bot-4),'#f0c178')
         if hang: [f(ln(c0+7+q_*4,y_,c0+10+q_*4,y_+8)&C,'#f3f7f4') for y_ in range(SILL+16,bot-14,22) for q_ in range(3)]
     # one sill slab through the wall
-    XL,XR,TH=xc-inner,xc+outer,9; zs=np.floor((X-XR)/3.); dep=SILL-Y; TF=(dep>0)&(dep<=15)&(X>=XL+3*dep)&(X<XR+3*dep)&~((X<XI)&(dep>8)&(out is None)); EF=(X>=XR)&(X<XR+45)&(Y>=SILL-zs)&(Y<SILL-zs+TH); FF=rm(XL,SILL,XR,SILL+TH); A=TF|EF|FF
+    XL,XR,TH=xc-inner,xc+outer,slab(inner); zs=np.floor((X-XR)/3.); dep=SILL-Y; TF=(dep>0)&(dep<=15)&(X>=XL+3*dep)&(X<XR+3*dep)&~((X<XI)&(dep>8)&(out is None)); EF=(X>=XR)&(X<XR+45)&(Y>=SILL-zs)&(Y<SILL-zs+TH); FF=rm(XL,SILL,XR,SILL+TH); A=TF|EF|FF
     S.mul(band(xc+1,WB+9,SILL+TH,SILL+TH+13),(.66,.68,.78)); S.mul(rm(XI+2,SILL+TH,xc,SILL+TH+6),(.74,.74,.80)); S.mul(rm(XL+3,SILL+TH,XI-1,SILL+TH+6) if out is None else rm(0,0,0,0),(.66,.64,.70))
     if out is not None and inner>95:
         x0,y0,x1=XI-3,SILL+TH+40,XL+8; f(grow(ln(x0,y0,x1,SILL+TH,3)),K); f(ln(x0,y0,x1,SILL+TH,3),'#4d6d84'); f(ln(x0,y0-1,x1,SILL+TH-1),'#7c9db0')
@@ -87,19 +87,22 @@ def window(name,xc,mid,inner,outer,cloth,run,floor,out=None,high=126,hang=0):
     # near post: also saved on its own, because the game draws it over the cat
     m=rm(xc-4,TOP,xc,SILL); s=band(xc,WA,TOP,SILL); E=ring(m|s)&(V>=TOP)&(Y<SILL); f(E,K); f(m,'#f6ead0'); R(xc-4,TOP,xc-3,SILL,'#fffdf3'); f(s,'#cdbc98'); f(s&(X==xc),'#fffaf0'); f(s&(X==WA-1),'#9c8b6c'); f((m|s)&(V<TOP+3),'#c9b896')
     POSTS[name]=(m|s|E).copy()
+def slab(inner):
+    """How thick a window's sill is. A plain sill is thin and barely sticks out; a balcony or a ledge that carries something is a heavier slab."""
+    return 9 if inner>70 else 6
 def wall(xc,v0,v1,kind,sh,wins,plinth=False,course=None,lit=False,cutto=None):
     """One outside wall from roof to ground (or to the floor it stands on), with its cut edge and windows."""
     V=Y+np.floor((X-xc)/3.); band=lambda x0,x1,a,b:(X>=x0)&(X<x1)&(V>=a)&(V<b); F=band(xc,xc+60,v0,v1); f(ring(F),K); face(xc,v0,v1,kind,sh); f(F&(X==xc),'#f4f4e8' if kind=='stone' else '#f0a184')
     if not lit: S.mix(F&(X>xc+48),'#5d6f86',.16); S.mix(F&(X>xc+55),'#4a5a72',.18)
     S.mul(F&(V<v0+9),(.66,.68,.78)); S.mul(F&(V>=v0+9)&(V<v0+13),(.84,.85,.90)); y=v0
     if course: q=band(xc,xc+61,*course); f(ring(q)&(X>=xc),K); f(q,'#c3cac5' if not lit else '#dfe3d8'); f(q&(V<course[0]+2),'#eef0e4'); f(q&(V>=course[1]-3),'#8d9a9a'); [f(q&(X==xc+i),'#98a4a2') for i in (18,38)]
-    for (n,mid,inner,outer,cloth,run,floor) in wins: cut(xc-18,xc,y,mid+8-126-24,kind); y=mid+8+9
+    for (n,mid,inner,outer,cloth,run,floor) in wins: cut(xc-18,xc,y,mid+8-126-24,kind); y=mid+8+slab(inner)
     cut(xc-18,xc,y,cutto or (948 if plinth else v1),kind)
     for w in wins: window(w[0],xc,*w[1:])
 def inner(xc,v0,v1,kind,wins,plinth=False,cutto=None,out=None):
     """A wall on the right of a room: you see its inside face (painted with the room), so here only the cut edge and the windows."""
     y=v0
-    for w in wins: cut(xc-18,xc,y,w[1]+8-w[7]-24,kind,True); y=w[1]+8+9
+    for w in wins: cut(xc-18,xc,y,w[1]+8-w[7]-24,kind,True); y=w[1]+8+slab(w[2])
     cut(xc-18,xc,y,cutto or (948 if plinth else v1),kind,True)
     for w in wins: window(w[0],xc,*w[1:7],out=out,high=w[7],hang=w[8])
 def flipped(fn):

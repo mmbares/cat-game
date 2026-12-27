@@ -33,7 +33,7 @@ function controller() {
 /* ---------- sound, off until asked for ---------- */
 let later = []; let ac = null; function beep(f0, f1, len, type = 'triangle', vol = .07, wait = 0) { if (!loud || mode === 'demo') return; try { ac = ac || new AudioContext(); const t = ac.currentTime + wait, o = ac.createOscillator(), a = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + len); a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + len); } catch (e) {} }
 /* ---------- flow ---------- */
-function put(i, off, moved) { const p = L.spots[i]; s = spawn(L, p.x, p.y, p.face); s.spot = i; if (off) s.off = off.slice(); if (moved) s.moved = moved.slice(); shake = [-1, 0]; still = 0; bits = []; squash = []; batT = 0; fit(true); place = -1; show(); }
+function put(i, off, moved) { const p = L.spots[i]; s = spawn(L, p.x, p.y, p.face); s.spot = i; if (off) s.off = off.slice(); if (moved) s.moved = moved.slice(); shake = [-1, 0]; open.fill(0); still = 0; bits = []; squash = []; batT = 0; fit(true); place = -1; show(); }
 const load = () => { script = DEMO.split(' ').map(t => [t.charCodeAt(0) - 48, +t.slice(1)]); };
 const next = () => { while (script.length && script[0][1] <= 0) script.shift(); if (!script.length) return { x: 0, y: 0, jump: false }; script[0][1]--; const c = script[0][0], q = c % 9; return { x: Math.floor(q / 3) - 1, y: q % 3 - 1, jump: c >= 9 }; };
 function wipe(fn) { fade = 1; after = fn; }
@@ -83,7 +83,7 @@ function update() {
   T++; for (const b of bits) { b.t++; b.x += b.vx / 60; b.y += b.vy / 60; b.vy += b.soft ? 0 : 4; b.vx *= .95; } bits = bits.filter(b => b.t < b.n); if (squash[1] > 0) squash[1]--; if (batT > 0) batT--; for (const q of later) if (--q[0] === 0) q[1](); later = later.filter(q => q[0] > 0); fallen(); if (shake[1] > 0) shake[1]--;
   if (after) { if ((fade += .075) >= 2) { const f = after; after = null; fade = 1; f(); } return; } if (fade > 0) fade = Math.max(0, fade - .075);
   if (wonT) { wonT++; if (mode === 'demo' && wonT > 170) wipe(demo); return follow(); }
-  const k = mode === 'demo' ? next() : buttons(); if (mode === 'play') clock++; const x0 = s.x; step(L, s, k); key = k; stride += Math.abs(s.x - x0); still = s.on >= 0 && Math.abs(s.vx) < 20 && !k.x ? still + 1 : 0;
+  const k = mode === 'demo' ? next() : buttons(); if (mode === 'play') clock++; const x0 = s.x; step(L, s, k); reveal(); key = k; stride += Math.abs(s.x - x0); still = s.on >= 0 && Math.abs(s.vx) < 20 && !k.x ? still + 1 : 0;
   events(s.ev); if (L.placeAt(s.x, s.y) !== place) show(); follow();
 }
 function target() { return [clamp(s.x - VW / 2 + s.face * 40, L.left, L.w - VW), clamp(s.y - 18 - VH * .56, 0, L.h - VH)]; }
@@ -94,11 +94,14 @@ function span() { const p = L.plats[s.on]; if (!p) return null; const q = L.plat
 const clings = () => s.on < 0 && !s.flat && s.climb < 0 && s.wlate === MOVE.kickLate && s.vy > 20 && key.x === s.wside;
 function name() { if (s.flat) return 'flat' + (Math.abs(s.vx) > 15 ? Math.floor(stride / 9) % 4 : 0); if (clings()) return 'climb0'; if (s.climb >= 0) return 'climb' + (Math.abs(s.vy) > 10 ? Math.floor(s.y / 12) & 1 : 0); if (s.on < 0) return s.vy < 60 ? 'jump' : 'fall'; if (batT) return 'bat'; if (Math.abs(s.vx) > 24) return 'run' + Math.floor(stride / 11) % 6; const w = span(); if (key.y < 0) return 'look'; if (w && w[1] - w[0] < 20 || L.plats[s.on].rope) return 'perch' + [0, 1, 0, 2][Math.floor(T / 14) % 4]; return still < 6 ? 'perch0' : still > 40 && T % 210 < 8 ? 'blink' : 'sit' + (Math.floor(T / 34) & 1); }
 let off = 0;
+/* how far each hidden way has opened up. It shows itself as the cat squeezes in, and closes once all of the cat is out again */
+const open = L.gaps.map(() => 0);
+function reveal() { L.gaps.forEach((q, i) => { if (!q.hidden) return; const inIt = s.flat === i + 1 || open[i] > 0 && s.y === q.y1 && s.x + 26 > q.x0 && s.x - 26 < q.x1; open[i] = clamp(open[i] + (inIt ? .1 : -.06), 0, 1); }); }
 function thing(k, x, y, r = 0, rest) { const q = SPR[k]; v.save(); if (rest && r) y -= (Math.abs(Math.sin(r)) * (q[2] - 4) + Math.abs(Math.cos(r)) * q[3] - q[3]) / 2; v.translate(R(x), R(y)); if (r) { v.translate(0, -q[3] / 2); v.rotate(r); v.translate(0, q[3] / 2); } v.drawImage(pics.sheet, q[0], q[1], q[2], q[3], -(q[2] >> 1), -q[3] + 1, q[2], q[3]); v.restore(); }
 /* Anything that will fall stands crooked and rocks the way it is going to go: a small rock every few seconds, and without stopping once the cat is close. Nothing else in the room does. */
 function teeter(p, i) { if (s.moved[i]) return 0; if (shake[0] === i && shake[1] > 0) return Math.sin(shake[1] * .9) * shake[1] / 14; if (calm) return 0; const far = Math.hypot(p.x - s.x, (p.y - s.y) * 1.4), c = (T + i * 47) % 170; return Math.sin(T / 5) * clamp((170 - far) / 90, 0, 1) + (c < 32 ? Math.sin(c / 32 * Math.PI * 2) * .8 : 0) * clamp((far - 80) / 90, 0, 1); }
 function draw() {
-  const cx = R(cam.x), cy = R(cam.y), X = x => x - cx, Y = y => y - cy; v.fillStyle = '#14212b'; v.fillRect(0, 0, VW, VH); v.drawImage(flat, cx - L.left, cy, VW, VH, 0, 0, VW, VH); L.pushes.forEach((p, i) => { v.save(); v.translate(-cx, -cy); BLOCKS.thing(v, p, s.moved[i] * (p.rate || 1), teeter(p, i)); v.restore(); });
+  const cx = R(cam.x), cy = R(cam.y), X = x => x - cx, Y = y => y - cy; v.fillStyle = '#14212b'; v.fillRect(0, 0, VW, VH); v.drawImage(flat, cx - L.left, cy, VW, VH, 0, 0, VW, VH); L.gaps.forEach((q, i) => { if (open[i] > 0) { v.save(); v.translate(-cx, -cy); BLOCKS.duct(v, q, open[i]); v.restore(); } }); L.pushes.forEach((p, i) => { v.save(); v.translate(-cx, -cy); BLOCKS.thing(v, p, s.moved[i] * (p.rate || 1), teeter(p, i)); v.restore(); });
   const bx = L.goal[0] - 18, by = L.goal[3] - 56;
   { const f = calm ? .5 : .5 + Math.sin(T / 30) * .12; for (const [r, a] of [[56, .12], [42, .16], [30, .2]]) { v.fillStyle = `rgba(255,230,163,${a * f * 2})`; v.beginPath(); v.ellipse(X(bx + 42), Y(by + 36), r, r * .72, 0, 0, 7); v.fill(); } }
   { const won = wonT > 0, wob = won && wonT < 16 && !calm ? (wonT % 4 < 2 ? 1 : -1) : 0; spr(won ? wonT < 16 ? 'box' : wonT < 26 ? 'box2' : wonT % 130 > 112 ? 'box1' : 'box0' : 'box', X(bx) + wob, Y(by)); if (!won) for (const [i, [x, y]] of [[-2, 12], [86, 14], [40, -8], [4, 46]].map(q => [q[0] + bx, q[1] + by]).entries()) { const p = (T / 9 + i * 7) % 24; if (p < 5) { const n = [1, 2, 3, 2, 1][Math.floor(p)]; v.fillStyle = '#fffbe0'; v.fillRect(X(x - n), Y(y), n * 2 + 1, 1); v.fillRect(X(x), Y(y - n), 1, n * 2 + 1); } } }

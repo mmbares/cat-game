@@ -29,8 +29,9 @@ const LEVEL = {
     W(1910, 480, 1930, 46, 'rope post', { kick: true }), W(1990, 240, 2120, 0, 'very tall shelf', { kick: -1 }), W(2176, 480, 2196, 232, 'rope post', { kick: true }),
     W(2322, 44, 2330, 0, 'loose vent cover', { before: 4, look: 'none' }), W(2330, 480, 2350, 14, 'wall with a vent', { kick: 1 }), W(2414, 250, 2560, 14, 'bookcase', { kick: -1 }), W(2732, 250, 2900, 0, 'far bookcase')
   ],
-  /* low openings that a cat can flatten itself through */
-  gaps: [G(1010, 1026, 0), G(1090, 1230, 0), G(1350, 1480, 66), G(2330, 2350, 0, { after: 4, wait: 12 }), G(2414, 2560, 0)],
+  /* low openings that a cat can flatten itself through. hidden: the way runs inside a wall, so only the opening shows until the cat is in it.
+     A gap under furniture is never hidden, because anybody can see under a couch */
+  gaps: [G(1010, 1026, 0), G(1090, 1230, 0), G(1350, 1480, 66, { hidden: true }), G(2330, 2350, 0, { after: 4, wait: 12, hidden: true }), G(2414, 2560, 0)],
   /* things to knock into place. body: left, right and height of the part the cat can touch. rate: how much faster than drawn it falls */
   pushes: [
     { x: 297, y: up(80), look: 'box', to: 281, body: [280, 314, 38], under: 12, rate: 2 }, { x: 408, y: up(80), look: 'board', dir: 1, base: 414, len: 180, body: [410, 416, 180], rate: 26 / 14 }, { x: 702, y: up(80), look: 'parcels', dir: 1, body: [684, 720, 90] },
@@ -44,7 +45,7 @@ const LEVEL = {
   starts: [{ name: 'Knock it into place', spot: 0 }, { name: 'Squeeze', spot: 1 }, { name: 'Wall kick', spot: 2 }, { name: 'All three', spot: 3 }],
   /* words painted on the wall behind: text, middle, height */
   tags: [
-    ['1  Knock it into place', 214, 206, 1], ['If it leans, it falls. Bump it and it makes you a way.', 214, 184], ['2  Squeeze', 1160, 206, 1], ['Just keep walking. The cat flattens itself.', 1160, 184], ['Vents count too: jump in', 1420, 206],
+    ['1  Knock it into place', 214, 206, 1], ['If it leans, it falls. Bump it and it makes you a way.', 214, 184], ['2  Squeeze', 1160, 206, 1], ['Just keep walking. The cat flattens itself.', 1160, 184],
     ['3  Wall kick', 1786, 206, 1], ['Rope-wrapped? Jump off it, side to side.', 1786, 184], ['One more kick, back to the left', 2064, 286], ['4  All three', 2256, 150, 1]
   ],
   goal: [2776, up(276), 2826, up(250)], keep: { spot: 3, x: 2750 }

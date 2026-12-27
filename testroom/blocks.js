@@ -23,12 +23,13 @@ const BLOCKS = (() => {
     rect(0, F - 10, L.w, F + 10, C.floor); for (let x = -20; x < L.w; x += 46) line(x, F - 10, x + 60, F + 10, '#7b9690'); line(0, F - 10, L.w, F - 10); rect(0, F + 10, L.w, L.h, C.earth); line(0, F + 10, L.w, F + 10);
     /* right to left, so nearer edges cover what is beside them */
     const all = [...L.walls.filter(w => w.look !== 'none' && !/end|duct/.test(w.use)).map(w => ({ ...w, wall: 1 })), ...L.plats.filter(p => !/none|floor/.test(p.look) && !L.walls.some(w => w.x0 === p.x0 && w.y0 === p.y)).map(p => ({ ...p }))].sort((a, b) => b.x0 - a.x0);
-    /* the wall with the vent: solid all the way back, with a dark tunnel through it */
-    { const o = L.walls.find(w => /over the duct/.test(w.use)), u = L.walls.find(w => /under the duct/.test(w.use)), y = o.y1; box(u.x0, u.y0, u.x1, u.y1, 30); quad([[o.x0 - 15, y - 5], [o.x0 + 15, y + 5], [o.x0 + 15, u.y0 + 5], [o.x0 - 15, u.y0 - 5]], C.dark); rect(o.x0 + 16, y + 5, o.x1 + 15, u.y0 + 5, C.dark); line(o.x0 + 15, u.y0 + 5, o.x1 + 15, u.y0 + 5); line(o.x1 + 15, y, o.x1 + 15, u.y0 + 5); box(o.x0, o.y0 - 10, o.x1, o.y1, 30); }
+    /* the wall with the vent: solid from top to bottom, with an open vent on the side and a hood where the duct comes out. The duct itself stays out of sight: see duct() */
+    { const o = L.walls.find(w => /over the duct/.test(w.use)), u = L.walls.find(w => /under the duct/.test(w.use)), y = o.y1; box(o.x1, y - 3, o.x1 + 12, u.y0 + 1, 24); box(o.x0, o.y0 - 10, o.x1, u.y1, 30); const side = (a, b, h0, h1, c, edge) => quad([[o.x0 + a, h0 + a / 3], [o.x0 + b, h0 + b / 3], [o.x0 + b, h1 + b / 3], [o.x0 + a, h1 + a / 3]], c, edge);
+      side(-13, 12, y - 3, u.y0 + 2, C.top); side(-10, 9, y, u.y0, C.dark); side(-10, 9, u.y0 + 3, u.y0 + 16, C.face); for (const q of [6, 9, 12]) line(o.x0 - 7, u.y0 + q - 2, o.x0 + 6, u.y0 + q + 2, '#4f6b6c'); }
     for (const p of all) {
       if (!p.wall) { if (p.look === 'stool') legs(p, F); else if (p.look === 'ledge') box(p.x0, p.y, p.x1, p.y + 8, 24); else parcel(p.x0, p.y, p.x1 - p.x0, F - p.y); continue; }
       const slot = L.gaps.find(q => q.x0 === p.x0 && q.y0 === p.y1), hang = p.y0 <= 0, y0 = hang ? -20 : p.y0;
-      if (slot) { quad([[p.x0 - 15, p.y1 - 5], [p.x0 + 15, p.y1 + 5], [p.x0 + 15, slot.y1 + 5], [p.x0 - 15, slot.y1 - 5]], C.dark, false); rect(p.x0 + 15, p.y1 + 5, p.x1 + 15, slot.y1 + 5, C.dark); }
+      if (slot) { quad([[p.x0 - 15, p.y1 - 5], [p.x0 + 15, p.y1 + 5], [p.x0 + 15, slot.y1 + 5], [p.x0 - 15, slot.y1 - 5]], C.dark, false); rect(p.x0 + 15, p.y1 + 5, p.x1 + 15, slot.y1 + 5, slot.hidden ? C.face : C.dark); if (slot.hidden) for (const x of [p.x0 + 15, p.x1 + 15]) line(x, p.y1 + 5, x, slot.y1 + 5); }
       box(p.x0, y0, p.x1, p.y1);
       if (p.kick) { const s0 = y0 + 6, all = p.kick === true; if (p.kick !== 1) wound(p.x0 - 14, s0 - 5, p.x0 + 15, p.y1 - 5, true); if (p.kick !== -1) wound(p.x0 + 16, s0 + 4, p.x1 + 15, p.y1 + 5); }
       if (slot && p.x1 - p.x0 > 40) for (const x of [p.x0 + 16, p.x1 + 9]) { rect(x, p.y1 + 5, x + 6, slot.y1 + 5, C.face); line(x, p.y1 + 5, x, slot.y1 + 5); line(x + 6, p.y1 + 5, x + 6, slot.y1 + 5); }
@@ -55,6 +56,8 @@ const BLOCKS = (() => {
     /* a vent cover that only leans against its hole: it falls flat on the floor */
     cover: (p, t, n) => { const u = clip(t / 16), a = mix(.12, Math.PI / 2, ease(u)) + n * .05, skew = (1 - u) * 4, h = 46, x = p.base, y = p.y, dx = -Math.sin(a) * h, dy = -Math.cos(a) * h; const b = [-13, -4], f = [13, 5], q = [[x + b[0], y + b[1]], [x + f[0], y + f[1]], [x + f[0] + dx, y + f[1] + dy + skew], [x + b[0] + dx, y + b[1] + dy - skew]]; quad(q, '#c3d6cc'); for (const k of [.2, .4, .6, .8]) line(...[mix(q[0][0], q[3][0], k) + 4, mix(q[0][1], q[3][1], k) + 1, mix(q[1][0], q[2][0], k) - 4, mix(q[1][1], q[2][1], k) - 1].map(Math.round), '#4f6b6c', 2); }
   };
+  /* a way inside a wall, seen once the cat is in it: the front of the wall fades (a: 0 to 1) to show the duct from end to end */
+  const duct = (c, q, a) => { use(c); c.save(); c.globalAlpha = a; const x0 = q.x0 + 15, x1 = q.x1 + 15, y0 = q.y0 + 4, y1 = q.y1 + 5; rect(x0, y0, x1, y1, C.dark); rect(x0, y1 - 3, x1, y1, '#3b5559'); for (let x = x0 + 14; x < x1 - 4; x += 20) rect(x, y0, x + 2, y1, '#31494d'); line(x0, y0, x1, y0); line(x0, y1, x1, y1); c.restore(); };
   const thing = (c, p, t, n) => { use(c); THING[p.look](p, t, n); };
-  return { paint, thing, K };
+  return { paint, thing, duct, K };
 })();

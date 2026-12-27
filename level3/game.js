@@ -115,7 +115,7 @@ function draw() {
   if (!wonT) { const n = name(), r = SPR[n]; let to = 0, room = 99; if (s.on >= 0) { const w = span(); if (w) { room = Math.max(0, w[1] + 4 - s.x); const m = Math.min(8, (w[1] - w[0]) / 2); to = clamp(s.x, w[0] + m, w[1] - m) - s.x; } } off += (to - off) * .4; const by = NEAR.shift(L, s, n, room, T), cl = s.climb >= 0; v.save(); behindGates(X, Y); v.translate(R(X(s.x + (cl ? -s.face * 9 : off) + by)), R(Y(s.y))); if (s.face < 0) v.scale(-1, 1); v.drawImage(pics.sheet, r[0], r[1], r[2], r[3], -34, -48, r[2], r[3]); v.restore(); }
   for (const q of drops) thing(q.k, X(q.x), Y(q.y), q.r, true);
   v.drawImage(pics.front, cx - L.left, cy, VW, VH, 0, 0, VW, VH);          // the near halves of walls, stairs and gates go over the cat
-  v.drawImage(pics.near, cx - L.left, cy, VW, VH, 0, 0, VW, VH);           // so do the near legs and front boards of tables, chairs and the bench
+  v.drawImage(pics.near, cx - L.left, cy, VW, VH, 0, 0, VW, VH);           // so do the near halves of the sofa and the bed
   for (const b of bits) { const r = Math.max(1, R(b.r * (1 - b.t / b.n * .7))); v.fillStyle = b.c; v.fillRect(R(X(b.x) - r / 2), R(Y(b.y) - r / 2), r, r); }
   if (fade > 0) { const q = after ? fade - 1 : fade, rad = Math.hypot(VW, VH) * .62 * (1 - clamp(q, 0, 1)); if (calm) { v.fillStyle = `rgba(20,33,43,${clamp(q, 0, 1)})`; v.fillRect(0, 0, VW, VH); } else { v.fillStyle = '#14212b'; v.beginPath(); v.rect(0, 0, VW, VH); v.arc(clamp(X(s.x), 0, VW), clamp(Y(s.y - 18), 0, VH), Math.max(0, rad), 0, Math.PI * 2, true); v.fill(); } }
   g.drawImage(view, 0, 0, VW, VH, 0, 0, cv.width, cv.height);

@@ -27,7 +27,7 @@ A new level appears in the build once it has a line in `LEVELS` in `play/build.p
 |---|---|
 | `level1` | Breakfast time |
 | `level2` | Out the window |
-| `level3` | Curtain call. `house.png` is behind the cat, and `front.png` holds the parts that go over it: near halves of walls, stairs, gates and the porch post. `near.png` does the same for the near legs and front boards of tables, chairs and the bench |
+| `level3` | Curtain call. `house.png` is behind the cat, and `front.png` holds the parts that go over it: near halves of walls, stairs, gates and the porch post. `near.png` does the same for the near halves of the sofa and the bed, because the cat sits in them |
 | `page` | Over the rooftops |
 | `testroom` | Test room for three new moves: knock it into place, squeeze and wall kick |
 | `blockout`, `blockout2` | Levels 1 and 2 in plain shapes. Copy `blockout2` to start a level that goes outside, or `blockout` for one that stays in one house |

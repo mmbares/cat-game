@@ -43,15 +43,9 @@ const LEVEL = {
     W(-150, 540, -102, -20, 'row of tall evergreens', 'keeps the two gardens apart'), W(50, U, OUT, U - 14, 'porch roof'),
     W(DINE, TOP, DINE + 48, U + OVERTOP - EARS, 'wall between the bedroom and the kid’s room'), W(DINE, U + OVER, DINE + 48, U, 'wall between the bedroom and the kid’s room'), W(MID, TOP, MID + 48, U, 'wall between the kid’s room and the upstairs hall'), W(OUT + 48, U, MID + 48, U - 20 - EARS, 'upstairs floor'),
     W(MID + 48, TOP, END, U - 20 - EARS, 'upstairs hall', 'closed off: its doors are shut and there is a gate on the stairs'), W(GATE, U - 20, END, 78, 'staircase', 'the way up to the bedrooms, behind the gate'), W(GATE + 8, 78, END, 0, 'staircase', 'the way up to the bedrooms, behind the gate'),
-    /* Nothing lets the cat up through it. near.png has whatever is nearer than the cat, so near.js leaves these alone (look: 'none').
-       Low things are solid down to the floor and the cat hops over them. It can walk under the two tables and the shelves. The picture of the cat is about 18 taller
-       than the cat is for the movement, so the undersides are that much lower than they look, or its ears would come out of the top. */
-    ...[[1650, 50, 1722, 26, 'kitchen table', 'the family eats breakfast here'], [1208, 50, 1346, 26, 'dining table', 'the family eats here'],
-      [1512, 116, 1580, 92, 'spice shelf', 'keeps the spices close to the stove'], [1208, U + 138, 1268, U + 114, 'picture book shelf', 'keeps the books off the floor'], [646, U + 94, 682, U + 62, 'planter on the wall', 'the ivy grows in it'],
-      [1746, 30, 1772, 0, 'kitchen stool', 'a seat at the kitchen table'], [1368, 34, 1394, 0, 'dining chair', 'a seat at the dining table'], [1160, 34, 1186, 0, 'dining chair', 'a seat at the dining table'],
-      [812, 42, 846, 0, 'end table', 'a place for a cup beside the sofa'], [454, 42, 488, 0, 'side table', 'the metronome for the piano is kept on it'], [178, 34, 262, -2, 'porch bench', 'a place to sit outside'], [100, 16, 134, -2, 'planter', 'flowers grow in it'],
-      [356, U + 42, 396, U, 'low chest of drawers', 'clothes are kept in it'], [952, U + 34, 998, U, 'toy chest', 'the toys are in it'],
-      [672, 50, 686, 0, 'sofa arm', 'the family sits here'], [686, 35, 762, 0, 'sofa seat', 'the family sits here'], [762, 50, 776, 0, 'sofa arm', 'the family sits here'],
+    /* Most furniture stands against the wall, and the cat walks past in front of it and jumps up onto it from there. The sofa and the bed are different, because the cat sits in them:
+       they are solid down to the floor, and near.png has their near halves, which go over the cat. look: 'none' makes near.js leave them alone */
+    ...[[672, 50, 686, 0, 'sofa arm', 'the family sits here'], [686, 35, 762, 0, 'sofa seat', 'the family sits here'], [762, 50, 776, 0, 'sofa arm', 'the family sits here'],
       [424, U + 58, 434, U, 'footboard', 'somebody sleeps here'], [434, U + 45, 536, U, 'bed', 'somebody sleeps here'], [536, U + 88, 546, U, 'headboard', 'somebody sleeps here']].map(([x0, h1, x1, h0, use, why]) => ({ ...W(x0, h1, x1, h0, use, why, 15, 15), look: 'none' })),
     { ...W(66, -2, OUT, -20, 'porch deck', 'the floor of the porch', 1, 0), look: 'none' },
     /* open below: three doorways */

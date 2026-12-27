@@ -47,7 +47,8 @@ async def main():
                 await g.evaluate('i=>play(i)', i); await g.wait_for_timeout(900)
                 for q in range(await g.frames[-1].evaluate('LEVEL.knocks.length')):          # one at a time, to stop where the cat joins
                     if not await g.evaluate('k=>locked(k)', k): break
-                    await g.frames[-1].evaluate('q=>{__game.s.off[q]=true}', q); await g.wait_for_timeout(120)
+                    had = await g.evaluate('total()'); new = await g.evaluate('([i,q])=>!(off[KEYS[i]]||[]).includes(q)', [i, q]); await g.frames[-1].evaluate('q=>{__game.s.off[q]=true}', q)
+                    if new: await g.wait_for_function('n=>total()>n', arg=had)          # the level reports it a moment later
                 else: i += 1
             say = await g.inner_text('#news'); ok(await g.evaluate('total()') == need[cats.index(k)] and k in say.lower(), f'{k} joins at {need[cats.index(k)]}, and the game says so', say); await shot('unlock-' + k)
         await g.evaluate('menu()'); await g.locator('.pick').nth(2).click(); await g.reload(); await g.wait_for_timeout(400); ok(await g.evaluate(CHOSEN) == last, 'the unlocked cat and the choice are still there after a reload'); await shot('unlocked')

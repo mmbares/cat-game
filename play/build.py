@@ -1,5 +1,5 @@
 """Packs every level into one page that opens with a double-click, with no server and no internet: python3 play/build.py -> out/Cat game.html"""
-import base64, io, json, os, re
+import base64, io, json, os, re, subprocess
 from PIL import Image
 b64=lambda p:base64.b64encode(open(p,'rb').read()).decode(); uri=lambda p,t:f'data:{t};base64,{b64(p)}'
 FONTS='<style>'+''.join(f"@font-face{{font-family:'{n}';font-weight:{w};font-display:block;src:url({uri('play/fonts/'+f,'font/woff2')}) format('woff2')}}" for n,w,f in (('Figtree',400,'figtree-latin-400-normal.woff2'),('Figtree',600,'figtree-latin-600-normal.woff2'),('Figtree',700,'figtree-latin-700-normal.woff2'),('Pixelify Sans',600,'pixelify-sans-latin-600-normal.woff2')))+'</style>'
@@ -27,11 +27,15 @@ def page(i,d,pic):
     s=s.replace('<script src="engine.js">',first+'<script src="engine.js">',1); s=re.sub(r'<script src="([\w.]+)"></script>',lambda m:'<script>\n'+open(f'{d}/{m.group(1)}').read().replace('</script','<\\/script')+'\n</script>',s)
     return s.replace('</body>',BACK.replace('NEXT','true' if i<NEXT else 'false')+'</body>')
 CARDS=''.join(f'<li><button data-i="{i}"><img src="{thumb(d,pic,at,pose,cat)}" alt="" width="640" height="360"><span class="n">{n}</span><b>{t}</b><span class="w">{w}</span></button></li>' for i,(d,n,t,w,pic,at,pose,cat) in enumerate(LEVELS))
+# which build this is, shown on the front page: the number of commits, then the commit it was made from (+ if there were unsaved changes)
+git=lambda *a:subprocess.run(['git',*a],capture_output=True,text=True).stdout.strip()
+BUILD=f"Build {git('rev-list','--count','HEAD')} ({git('rev-parse','--short','HEAD')}{'+' if git('status','--porcelain') else ''})" if git('rev-parse','HEAD') else ''
 OUT=f'''<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Cat game</title>
+<meta name="claude:search" content="A cozy pixel-art 2D platformer about a cat. Pick a level, then run, jump and climb to the cardboard box, knocking things off on the way. Plays with a keyboard, a controller or touch. Holds every finished level and a test room for new moves.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {FONTS}
 <style>
@@ -52,6 +56,7 @@ li b{{display:block;font:600 28px/1.15 "Pixelify Sans",Figtree,system-ui,sans-se
 .w{{display:block;color:var(--soft)}}
 kbd{{font:600 14px/1 Figtree,system-ui,sans-serif;display:inline-block;background:var(--ink);color:#12363f;border-radius:4px;padding:5px 8px;margin:0 2px;box-shadow:0 2px 0 var(--lit)}}
 p.c{{margin-top:14px}}
+p.b{{font-size:15px}}
 iframe{{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--ground)}}
 [hidden]{{display:none!important}}
 </style>
@@ -63,6 +68,7 @@ iframe{{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--
 <ul>{CARDS}</ul>
 <p><kbd>Arrows</kbd> or <kbd>WASD</kbd> to move, <kbd>Space</kbd> to jump. Hold it to jump higher. <kbd>R</kbd> goes back to the last safe spot.</p>
 <p class="c">A controller works too: stick or D-pad to move, <kbd>A</kbd> to jump, <kbd>Y</kbd> to go back, <kbd>Menu</kbd> for this page. Plug it in and press any button.</p>
+<p class="c b">{BUILD}</p>
 </main>
 <script>
 const LEVELS={json.dumps([page(i,l[0],l[4]) for i,l in enumerate(LEVELS)]).replace('</','<'+chr(92)+'/')};
@@ -76,6 +82,9 @@ let was=[],side=0,mute=true;(function pads(){{requestAnimationFrame(pads);if(fra
 const b=p.buttons.map(q=>q.pressed||q.value>.5),x=b[14]?-1:b[15]?1:Math.abs(p.axes[0]||0)>.5?Math.sign(p.axes[0]):0,i=Math.max(0,cards.indexOf(document.activeElement));if(!b.some(q=>q))mute=false;
 if(x&&x!==side)cards[Math.min(cards.length-1,Math.max(0,i+x))].focus();if(!mute&&(b[0]&&!was[0]||b[9]&&!was[9])){{mute=true;play(i)}}side=x;was=b}})();
 addEventListener('focus',()=>frame&&frame.contentWindow.focus());
+/* as an artifact, a new build reloads the page: go back to the level that was open */
+const name=i=>cards[i].querySelector('b').textContent,hot=window.claude&&window.claude.hot,back=d=>{{const i=d?cards.findIndex((c,i)=>name(i)===d.level):-1;if(i>=0)play(i)}};
+if(hot&&hot.snapshot)hot.snapshot(()=>({{level:frame?name(now):''}}));hot&&hot.ready?hot.ready(back):back(hot&&hot.data);
 </script>
 </body>
 </html>

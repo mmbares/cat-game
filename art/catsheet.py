@@ -18,9 +18,9 @@ def flat(i):
     T.K['head'] = head; body = T.paint_rgba(g)
     h = C.grid(56, 34); head(h, 16, 4, 1, 0); C.outline(h); h = T.paint_rgba(h); ys = np.where(h[..., 3].any(1))[0]; h = h[ys[0]:ys[-1] + 1]; n = len(h); rows = sorted({0, n - 1} | set(FACE[T.name])); h = h[rows]
     o = np.zeros((H, W, 4), np.uint8); a = body[:, :W]; ys = np.where(a[..., 3].any(1))[0]; bot = ys[-1] + 1
-    a = a[bot - 15:bot]; o[AY + 1 - len(a):AY + 1, :a.shape[1]][a[..., 3] > 0] = a[a[..., 3] > 0]
+    a = a[bot - 14:bot].copy(); a[0][a[0, :, 3] > 0] = (*T.hx(T.BASE['k']), 255); o[AY + 1 - len(a):AY + 1, :a.shape[1]][a[..., 3] > 0] = a[a[..., 3] > 0]
     y = AY + 1 - len(h); q = o[y:y + len(h), 16:16 + 56]; m = h[:, :q.shape[1], 3] > 0; q[m] = h[:, :q.shape[1]][m]; return o
-FACE = dict(wonton=(3, 6, 8, 10, 11, 12, 13, 14, 15, 16, 18, 20), charlie=(2, 4, 6, 8, 9, 10, 11, 12, 13, 14, 16, 17), biscuit=(1, 4, 6, 8, 10, 11, 12, 13, 14, 15, 16, 19))         # the rows of the head that stay when it is squashed
+FACE = dict(wonton=(3, 6, 8, 10, 11, 12, 13, 14, 15, 16, 18, 20), charlie=(2, 4, 6, 8, 9, 10, 11, 12, 13, 14, 16, 17), biscuit=(3, 6, 8, 10, 11, 12, 13, 14, 15, 17, 19, 20))         # the rows of the head that stay when it is squashed
 PAWS = dict(wonton='ABCD', charlie='WWwv', biscuit='Wwvy')
 def sheet(n):
     T.use(n); T.name = n; C.rgba = T.paint_rgba; outline = C.outline; C.outline = T.edge if n != 'charlie' else outline

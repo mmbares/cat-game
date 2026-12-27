@@ -107,7 +107,7 @@ const POSTS = [['postA', 706, 315], ['postB', 706, 785], ['postC', 1174, 491], [
 function thing(k, x, y, r = 0, rest) { const q = SPR[k]; v.save(); if (rest && r) y -= (Math.abs(Math.sin(r)) * (q[2] - 4) + Math.abs(Math.cos(r)) * q[3] - q[3]) / 2; v.translate(R(x), R(y)); if (r) { v.translate(0, -q[3] / 2); v.rotate(r); v.translate(0, q[3] / 2); } v.drawImage(pics.sheet, q[0], q[1], q[2], q[3], -(q[2] >> 1), -q[3] + 1, q[2], q[3]); v.restore(); }
 function draw() {
   const cx = R(cam.x), cy = R(cam.y), X = x => x - cx, Y = y => y - cy; v.fillStyle = '#14212b'; v.fillRect(0, 0, VW, VH); v.drawImage(pics['town.png'], cx - L.left, cy, VW, VH, 0, 0, VW, VH);
-  spr('fire' + Math.floor(T / 7) % 6, X(248), Y(852));
+  spr('fire' + Math.floor(T / 7) % 6, X(248), Y(852)); spr('tank' + Math.floor(T / 10) % 12, X(580), Y(836));
   { const won = wonT > 0, wob = won && wonT < 16 && !calm ? (wonT % 4 < 2 ? 1 : -1) : 0; spr(won ? wonT < 16 ? 'box' : wonT < 26 ? 'box2' : wonT % 130 > 112 ? 'box1' : 'box0' : 'box', X(408) + wob, Y(78)); if (!won) for (const [i, [x, y]] of [[406, 90], [494, 92], [448, 70], [412, 124]].entries()) { const p = (T / 9 + i * 7) % 24; if (p < 5) { const n = [1, 2, 3, 2, 1][Math.floor(p)]; v.fillStyle = '#fffbe0'; v.fillRect(X(x - n), Y(y), n * 2 + 1, 1); v.fillRect(X(x), Y(y - n), 1, n * 2 + 1); } } }
   /* a breakable shelf holds a few books and a photo; when it goes, they go too, each its own way */
   const KEPT = [['bk', 1, -34], ['pic', 20, 26]], sits = p => { for (const [n, dx] of KEPT) spr(n, X(p.x0 + dx), Y(p.y - SPR[n][3])); };

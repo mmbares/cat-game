@@ -6,7 +6,7 @@ from indoor import box3, WD
 W,H,LX=S.W,S.H,S.LX; MX=lambda x:W-2*LX-x
 import facade as FC, props as PR
 GY=960; A0,A1,B0,B1=24,730,1180,1886      # near corners of the four outside walls
-HA,HB=(136,206),(1698,1768)          # skylights: only in roofs. Rooms above each other are joined by the stairs
+HA,HB=(136,206),(1698,1768)          # skylights: only in roofs. Never between rooms
 RED=S.LIT; CREAM=dict(mort='#8d6f55',b=['#edd4a9','#e4c899','#f3deb8','#dfc190','#e8cda0'],hi=1.05)
 def sky():
     B=[(0,'#4d83ab'),(110,'#5890b4'),(230,'#66a5c5'),(370,'#78b9cd'),(510,'#93cbd9'),(660,'#b3dce2'),(800,'#cbe8e8')]
@@ -106,7 +106,7 @@ def crates():
         for a in (x,x+w-8): R(a,y,a+8,y+h,'#ad7748'); R(a,y,a+2,y+h,'#dca86e'); R(a+6,y,a+8,y+h,'#7c5237'); [R(a+3,b,a+5,b+2,'#e8eeea') for b in (y+7,y+h-8)]
         for a in (0,3*rise-5): q=E&(k>=a)&(k<a+5); f(q,'#7c5237'); f(q&(k==a),'#96633f')
         R(x,y,x+w,y+4,'#c98f5c'); R(x,y,x+w,y+1,'#f6d3a0'); R(x,y+4,x+w,y+5,'#6a4631'); f(E&(v<y+4),'#94643f'); f(E&(v==y),'#c08a56'); f(T&(dep==1),'#f9dcae'); [f(T&(np.abs(X-x-w*q/3.-3*(dep-1))<=1),'#c08a56') for q in (1,2)]
-    FC.flipped(lambda:(big(853,904,57,52),big(796,904,57,52),big(786,848,54,58),big(788,792,45,56)))
+    FC.flipped(lambda:(big(841,904,57,52),big(784,904,57,52),big(774,848,54,58),big(776,792,45,56)))
 def drainpipe(x,y0,y1):
     c=('#5f8696','#a9cfd8','#35505e'); f(ring(rm(x-4,y0,x+4,y1)),K); R(x-4,y0,x+4,y1,c[0]); R(x-3,y0,x-1,y1,c[1]); R(x+2,y0,x+4,y1,c[2])
     for y in range(y0+16,y1-8,46): f(ring(rm(x-6,y,x+6,y+6)),K); R(x-6,y,x+6,y+6,c[0]); R(x-6,y,x+6,y+1,c[1])
@@ -248,11 +248,11 @@ def main():
     floor_slab(A0,A1,588,616)
     floor_slab(B0,B1,710,724); m=rm(16,964,A1+8,976)
     FC.flipped(lambda:FC.wall(MX(A0),247,964,'stone',(1.0,.99,.96),[],plinth=True,lit=True))
-    FC.flipped(lambda:FC.inner(MX(A1-18),247,964,'stone',[('postA',426,85,33,'blue',1,588,118,510),('postB',886,59,21,None,1,948,108,0)],plinth=True,out=OUT))
+    FC.flipped(lambda:FC.inner(MX(A1-18),247,964,'stone',[('postA',426,85,8,'blue',1,588,118,510),('postB',886,32,8,None,1,948,108,0)],plinth=True,out=OUT))
     shelf(A0-6,A1+6,952,14,4,*STONE,skew=0,seed=2,step=52); FC.flipped(lambda:FC.foot(MX(A0),True))
     sun(712,434,588,250); sun(712,894,948,0)
-    FC.flipped(lambda:FC.wall(MX(B0),371,964,'brick',(.95,.92,.92),[('postC',610,20,22,'green',0,710)],course=(710,724),lit=True,cutto=722))
-    FC.flipped(lambda:FC.inner(MX(B1-18),371,964,'brick',[('postD',642,125,23,'green',1,710,126,0)],cutto=722,out=OUT)); sun(1868,650,710,0)
+    FC.flipped(lambda:FC.wall(MX(B0),371,964,'brick',(.95,.92,.92),[('postC',610,20,10,'green',0,710)],course=(710,724),lit=True,cutto=722))
+    FC.flipped(lambda:FC.inner(MX(B1-18),371,964,'brick',[('postD',642,125,8,'green',1,710,126,0)],cutto=722,out=OUT)); sun(1868,650,710,0)
     im[:]=im[:,::-1].copy(); dm=FC.sidedoor(MX(B0)); Q.push(dm,'#7d6a62',.80,.88,.7,.05); im[:]=im[:,::-1].copy()
     # brick piers of the shop front, crisp like the walls they join, and the stone foot all the way round
     for x0,x1 in ((B0,B0+25),(B1-25,B1)): S.bricks(x0,722,x1,952,dict(S.LIT,b=['#c96f55','#c2664c','#d58062','#b85c46','#cc7a5c','#b4553f'],mort='#8a5a4c'),3,rm(x0,724,x1,952),14,7)

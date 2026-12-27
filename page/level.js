@@ -20,13 +20,13 @@ const LEVEL = {
     ...at(...LIVING, [
       [103, 173, 252, 'bench by the front door'], [236, 277, 294, 'footstool'], [291, 335, 261, 'armchair seat'], [291, 333, 212, 'armchair back'], [296, 338, 168, 'wall shelf', '', 'books'],
       [176, 280, 126, 'mantel shelf', '', 'candles, a photo and a plant'], [376, 509, 225, 'cabinet under the window', '', 'a radio and a few books']]),
-    P(670, 750, 886, 'window ledge'), P(796, 912, 904, 'delivery crates'), P(786, 842, 848, 'delivery crate'), P(788, 835, 792, 'delivery crate'), P(849, 863, 700, 'street lamp'), P(948, 972, 690, 'birdhouse'),
-    P(1049, 1154, 736, 'awning over the delivery door', 'bounce'), P(728, 768, 592, 'air conditioner'), P(1130, 1212, 610, 'window ledge'),
+    P(682, 730, 886, 'window sill'), P(784, 900, 904, 'delivery crates'), P(774, 830, 848, 'delivery crate'), P(776, 823, 792, 'delivery crate'), P(849, 863, 700, 'street lamp'), P(948, 972, 690, 'birdhouse'),
+    P(1049, 1154, 736, 'awning over the delivery door', 'bounce'), P(728, 768, 592, 'air conditioner'), P(1148, 1212, 610, 'window sill'),
     ...at(...KITCHEN, [
       [10, 200, 232, 'kitchen counter', '', 'wooden spoons and a loaf'], [212, 248, 270, 'stool'], [210, 251, 184, 'wall shelf', '', 'spice jars'], [286, 346, 144, 'fridge'], [410, 459, 114, 'hanging pan rack', '', 'pans'], [478, 566, 102, 'dresser', '', 'plates']]),
-    P(1824, 1972, 642, 'balcony', '', 'a railing with a herb trough'),
+    P(1838, 1972, 642, 'balcony', '', 'a railing with a herb trough'),
     P(2017, 2085, 906, 'fish stall counter', '', 'fish on ice'), P(1948, 1996, 904, 'fish box'), P(1952, 1990, 852, 'fish box'), P(1888, 1941, 800, 'arm of the hanging shop sign'), P(2011, 2091, 758, 'roof of the fish stall', 'bounce'),
-    P(1540, 1602, 296, 'cloth sunbed', 'bounce'), P(1350, 1420, 206, 'pigeon loft'), { x0: 768, x1: 1146, y: 410, yEnd: 350, sag: 28, rope: true, kind: '', use: 'washing line' }, P(658, 776, 426, 'ledge for the washing line', '', 'a basket of pegs'),
+    P(1540, 1602, 296, 'cloth sunbed', 'bounce'), P(1350, 1420, 206, 'pigeon loft'), { x0: 768, x1: 1146, y: 410, yEnd: 350, sag: 28, rope: true, kind: '', use: 'washing line' }, P(682, 776, 426, 'ledge for the washing line', '', 'a basket of pegs'),
     ...at(...BEDROOM, [
       [579, 626, 262, 'blanket chest'], [318, 480, 266, 'bed', 'bounce'], [424, 476, 172, 'wall shelf', '', 'books and a photo'], [352, 384, 146, 'wall shelf with a missing screw', 'loose', 'books and a photo'], [214, 290, 118, 'bookcase', '', 'books'], [60, 150, 104, 'wardrobe']]),
     P(262, 352, 186, 'chimney'), P(400, 500, 134, 'chimney')
@@ -40,7 +40,7 @@ const LEVEL = {
     W(1150, 722, 1198, 966, 'outside wall of the fish shop'), W(1838, 722, 1886, 966, 'outside wall of the fish shop'),       // a building is solid from the roof to the street
     W(1150, 356, 1694, 400, 'roof'), W(1748, 356, 1886, 400, 'roof')
   ],
-  climbs: [{ x: 738, y0: 644, y1: 744, wall: -1 }, { x: 1741, y0: 356, y1: 455, top: 356 }, { x: 654, y0: 426, y1: 512, top: 426 }, { x: 179, y0: 232, y1: 332, top: 232 }],
+  climbs: [{ x: 738, y0: 644, y1: 744, wall: -1 }, { x: 1741, y0: 356, y1: 455, top: 356 }, { x: 654, y0: 404, y1: 512 }, { x: 179, y0: 232, y1: 332, top: 232 }],
   knocks: [
     { kind: 'mug', x: 180, y: 868, in: 0 }, { kind: 'vase', x: 350, y: 784, in: 0 }, { kind: 'clock', x: 246, y: 742, in: 0 }, { kind: 'globe', x: 486, y: 841, in: 0 },
     { kind: 'teapot', x: 1350, y: 610, in: 1 }, { kind: 'mug', x: 1432, y: 562, in: 1 }, { kind: 'vase', x: 1514, y: 522, in: 1 },
@@ -50,7 +50,7 @@ const LEVEL = {
   places: ['Living room', 'Kitchen', 'Bedroom', 'Outside'],
   placeAt: (x, y) => x < 706 && y > 600 ? 0 : x < 706 && y > 240 ? 2 : x > 1174 && x < 1862 && y > 366 && y <= 700 ? 1 : 3,
   /* where R takes you: the last window or skylight the cat went through */
-  spots: [{ x: 100, y: 936, face: 1 }, { x: 734, y: 886, face: 1 }, { x: 1146, y: 610, face: 1 }, { x: 1768, y: 356, face: -1 }, { x: 742, y: 426, face: -1 }, { x: 204, y: 232, face: 1 }, { x: 1896, y: 642, face: 1 }],
+  spots: [{ x: 100, y: 936, face: 1 }, { x: 720, y: 886, face: 1 }, { x: 1160, y: 610, face: 1 }, { x: 1768, y: 356, face: -1 }, { x: 742, y: 426, face: -1 }, { x: 204, y: 232, face: 1 }, { x: 1896, y: 642, face: 1 }],
   starts: [{ name: 'Living room', spot: 0 }, { name: 'Kitchen', spot: 2 }, { name: 'Washing line', spot: 3 }, { name: 'Bedroom', spot: 4 }],
   /* small ways this world notices the cat, just for fun: every level has one or two */
   reacts: ['the bluebird on the birdhouse porch bolts when the cat lands on its roof'],

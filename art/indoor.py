@@ -210,9 +210,9 @@ def pillow():
 def hanging_plant(x=322):
     f(ln(x,29,x,44),K); f(ln(x,44,x-9,62),'#d9c49a'); f(ln(x,44,x+9,62),'#d9c49a'); m=pm([(x-10,62),(x+11,62),(x+8,76),(x-7,76)]); f(ring(m),K); f(m,'#f1e6cb'); f(m&(X<x-5),'#fffdf0'); f(m&(X>x+5),'#bfae93'); f(m&(Y>67)&(Y<71),'#3f8f97')
     vine([(x-11,62),(x-15,74),(x-13,88),(x-15,100)],11); vine([(x+11,62),(x+16,72),(x+14,84)],12); vine([(x+4,64),(x+6,80),(x+4,92)],13); foliage([(x,57,10),(x-10,61,7),(x+11,61,7)],.12,64)
-def loft():
-    # nook under the loft, in shade
-    N=rm(508,160,640,296); mul(N,(.74,.75,.86)); mul(rm(508,160,640,174),(.74,.74,.84))
+def nook():
+    """The corner by the window: a shelf of books over a fish tank on its cabinet."""
+    N=rm(508,160,640,296)
     # shelf of books
     box3(546,198,618,203,WD['m'],WD['h'],WD['d']); drop(rm(546,198,618,204),0,4,.4); r=random.Random(9); x=549
     while x<608:
@@ -224,6 +224,10 @@ def loft():
     for a in (550,584): n=rm(a,268,a+30,297); f(n,'#8a5c42'); f(ring(n),WD['x']); R(a,268,a+30,269,WD['l']); R(a,268,a+1,297,WD['l']); grain(a+3,271,a+28,295,5,(WD['d'],WD['l']),a); e=em(a+(26 if a==550 else 4),281,1.8); f(e,'#ffd27a')
     tank(0); m=rm(549,216,615,221); f(ring(m),K); f(m,'#2b4257'); R(549,216,615,217,'#6d8fa6'); m=rm(549,258,615,262); f(ring(m)&(Y<262),K); f(m,'#2b4257'); R(549,258,615,259,'#6d8fa6'); R(551,221,552,258,'#bfe6e8'); R(612,221,613,258,'#3f8f97')
     for a,b,k in ((50,36,.10),(38,28,.12)): mix(em(582,240,a,b)&N&~rm(548,215,616,263)&~rm(545,170,640,204),'#7fe0dc',k)
+def loft():
+    # nook under the loft, in shade
+    N=rm(508,160,640,296); mul(N,(.74,.75,.86)); mul(rm(508,160,640,174),(.74,.74,.84))
+    nook()
     # post, brace and floor of the loft
     box3(508,162,518,304,WD['m'],WD['h'],WD['d']); grain(510,166,516,300,16,(WD['d'],WD['l']),6,True); m=pm([(518,190),(518,180),(534,162),(544,162)]); f(ring(m)&(Y>=162)&(X>=518),K); f(m,WD['m']); f(m&(np.roll(~m,1,0)),WD['h'])
     for x in range(550,640,26): box3(x,160,x+10,167,WD['d'],WD['m'],WD['x'])

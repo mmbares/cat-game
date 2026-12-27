@@ -15,7 +15,7 @@ const LEVEL = {
     P(28, 500, 0, 'laundry room floor', 'floor'), P(548, 1526, -20, 'back yard grass', 'floor'), P(1544, 1986, 0, 'greenhouse floor', 'floor'), P(2004, 2483, -20, 'grass under the shade tree', 'floor'),
     // laundry room
     P(140, 190, 26, 'laundry basket', 'basket'), P(222, 326, 70, 'ironing board', 'board'), P(356, 410, 66, 'washer', 'washer'), P(412, 466, 66, 'dryer', 'washer'), P(362, 446, 140, 'shelf over the washer', 'shelf', 'folded towels'),
-    P(488, 568, 98, 'laundry room window sill', 'sill'),
+    P(500, 548, 98, 'laundry room window sill', 'sill'),
     // back yard: the laundry corner
     P(594, 650, 60, 'air conditioner', 'ac'), P(732, 776, 18, 'flower planter', 'planter'), { x0: 706, x1: 912, y: up(110), yEnd: up(110), sag: 12, rope: true, kind: '', use: 'clothesline', look: 'line', holds: '' }, P(822, 864, 6, 'basket of wet laundry', 'basket'),
     // the patio, then open grass, then the corner by the greenhouse

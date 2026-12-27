@@ -20,7 +20,7 @@ It ends with PASSED or FAILED. `FAIL` means fix it. `LOOK` means it works, but s
 | 4. Ways through | Every window, skylight and hole works in both directions, shortcuts stay closed, and the cat can't come up through furniture from below (in levels whose rules have a `behind` list) |
 | 5. The main route | The saved run still wins, and no jump on it needs perfect timing |
 | 6. Empty stretches | Finds long floors with nothing to do, and falls that take long to undo |
-| 7. The picture | Once a level is drawn, the picture fits the level, something is drawn under every floor, no shelf is bare, and every slanted edge leans the same way |
+| 7. The picture | Once a level is drawn, the picture fits the level, something is drawn under every floor, no shelf is bare, every slanted edge leans the same way, and every floor still shows up in the level's own light. For colours and outlines the light from `light/` (made by art/mood.py) is taken off first |
 | 8. Stripes and moving things | Everything that bounces is red and cream striped, nothing else is, and the ending box leans like the houses |
 | 9. How hard it is | The level uses only what earlier levels taught, and its jumps, timing and falls suit its step in the guide |
 

@@ -102,7 +102,7 @@ const GATES = L.walls.filter(w => /gate/.test(w.use));
 function behindGates(X, Y) { for (const w of GATES) { if (s.y <= w.y0 + 2 || s.y - 46 >= w.y1 || s.x > w.x0 && s.x < w.x1) continue; const right = s.x >= w.x1, x = X(right ? w.x1 + 1 : w.x0 + 4), y = Y(w.y0); v.beginPath(); v.rect(0, 0, VW, y); v.rect(right ? x : 0, y, right ? VW - x : x, VH); v.clip(); } }
 function thing(k, x, y, r = 0, rest) { const q = SPR[k]; v.save(); if (rest && r) y -= (Math.abs(Math.sin(r)) * (q[2] - 4) + Math.abs(Math.cos(r)) * q[3] - q[3]) / 2; v.translate(R(x), R(y)); if (r) { v.translate(0, -q[3] / 2); v.rotate(r); v.translate(0, q[3] / 2); } v.drawImage(pics.sheet, q[0], q[1], q[2], q[3], -(q[2] >> 1), -q[3] + 1, q[2], q[3]); v.restore(); }
 function draw() {
-  const cx = R(cam.x), cy = R(cam.y), X = x => x - cx, Y = y => y - cy; v.fillStyle = '#14212b'; v.fillRect(0, 0, VW, VH); v.drawImage(pics.house, cx - L.left, cy, VW, VH, 0, 0, VW, VH); 
+  const cx = R(cam.x), cy = R(cam.y), X = x => x - cx, Y = y => y - cy; v.fillStyle = '#14212b'; v.fillRect(0, 0, VW, VH); v.drawImage(pics.house, cx - L.left, cy, VW, VH, 0, 0, VW, VH); WEATHER.far(v, L, X, Y, T, calm); 
   const bx = L.goal[0] - 18, by = L.goal[3] - 56;
   { const f = calm ? .5 : .5 + Math.sin(T / 30) * .12; for (const [r, a] of [[56, .12], [42, .16], [30, .2]]) { v.fillStyle = `rgba(255,230,163,${a * f * 2})`; v.beginPath(); v.ellipse(X(bx + 42), Y(by + 36), r, r * .72, 0, 0, 7); v.fill(); } }
   { const won = wonT > 0, wob = won && wonT < 16 && !calm ? (wonT % 4 < 2 ? 1 : -1) : 0; spr(won ? wonT < 16 ? 'box' : wonT < 26 ? 'box2' : wonT % 130 > 112 ? 'box1' : 'box0' : 'box', X(bx) + wob, Y(by)); if (!won) for (const [i, [x, y]] of [[-2, 12], [86, 14], [40, -8], [4, 46]].map(q => [q[0] + bx, q[1] + by]).entries()) { const p = (T / 9 + i * 7) % 24; if (p < 5) { const n = [1, 2, 3, 2, 1][Math.floor(p)]; v.fillStyle = '#fffbe0'; v.fillRect(X(x - n), Y(y), n * 2 + 1, 1); v.fillRect(X(x), Y(y - n), 1, n * 2 + 1); } } }
@@ -117,6 +117,7 @@ function draw() {
   v.drawImage(pics.front, cx - L.left, cy, VW, VH, 0, 0, VW, VH);          // the near halves of walls, stairs and gates go over the cat
   v.drawImage(pics.near, cx - L.left, cy, VW, VH, 0, 0, VW, VH);           // so do the near halves of the sofa and the bed
   for (const b of bits) { const r = Math.max(1, R(b.r * (1 - b.t / b.n * .7))); v.fillStyle = b.c; v.fillRect(R(X(b.x) - r / 2), R(Y(b.y) - r / 2), r, r); }
+  WEATHER.near(v, L, X, Y, T, calm, VW, VH, cx, cy);
   if (fade > 0) { const q = after ? fade - 1 : fade, rad = Math.hypot(VW, VH) * .62 * (1 - clamp(q, 0, 1)); if (calm) { v.fillStyle = `rgba(20,33,43,${clamp(q, 0, 1)})`; v.fillRect(0, 0, VW, VH); } else { v.fillStyle = '#14212b'; v.beginPath(); v.rect(0, 0, VW, VH); v.arc(clamp(X(s.x), 0, VW), clamp(Y(s.y - 18), 0, VH), Math.max(0, rad), 0, Math.PI * 2, true); v.fill(); } }
   g.drawImage(view, 0, 0, VW, VH, 0, 0, cv.width, cv.height);
 }

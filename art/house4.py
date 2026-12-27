@@ -394,7 +394,7 @@ def room(x0,x1,h0,h1,shell,floor,scenery,tone,ftone,mats=None):
     """A room, from its back wall to the cut edge of its floor. Scenery is painted in and softened; furniture comes later, crisp."""
     fl,t=up(h0),up(h1)+10; U,V,A=side_of(x1,t-20,fl); back=rm(x0-6,t,x1-30,fl-10); fm=(Y>=fl-10)&(Y<fl+10)&(X>=x0-6)&(U>=0)&~A; allm=back|fm|(A&(Y>=t))
     def go():
-        shell(x0-60,x1+40,t,fl); floor(fm); foot(x0-60,x1-30,fl); turned(x1,t-20,fl); keep=im.copy(); scenery(fl); im[A]=keep[A]; S.mix(poly((184,fl-(120 if x1==575 else 125)),(184,fl-(68 if x1==575 else 62)),(300,fl+10),(420,fl+10))&(x1 in (575,700)),'#ffe6a0',.15)          # what hangs on the back wall stays off the side wall
+        shell(x0-60,x1+40,t,fl); floor(fm); foot(x0-60,x1-30,fl); turned(x1,t-20,fl); keep=im.copy(); scenery(fl); im[A]=keep[A]          # what hangs on the back wall stays off the side wall
         if mats: mats(fm)
         S.mul(fm&(U<66)&(V<fl+13),(.72,.70,.76))
     layer(go,allm); Q.push(allm&~fm,tone,P[2]+.04,P[3],.86); Q.push(fm,ftone,.80,.94,.9,0); return allm

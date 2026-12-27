@@ -53,7 +53,7 @@ function events(e) {
   if (e & EV.won) { wonT = 1; [523, 659, 784, 1047].forEach((f, i) => beep(f, f, .16, 'triangle', .07, i * .1)); ringOf(450, 108, '#ffe6a3'); if (mode === 'play') { mode = 'won'; finish(); } }
 }
 /* ---------- the bird in the birdhouse: sits on its porch, bolts when the cat lands on the roof ---------- */
-const ROOST = L.plats.findIndex(p => p.y === 690), HOME = [959, 742], bird = { st: 0, t: 0, x: 0, y: 0, vx: 0, vy: 0, d: -1 };
+const ROOST = L.plats.findIndex(p => p.y === 738), HOME = [1004, 790], bird = { st: 0, t: 0, x: 0, y: 0, vx: 0, vy: 0, d: -1 };
 const nest = () => { bird.st = 0; bird.t = 0; [bird.x, bird.y] = HOME; };
 function flutter() {
   const b = bird; b.t++;
@@ -64,7 +64,7 @@ function flutter() {
 }
 function drawBird(X, Y) {
   const b = bird; if (b.st === 3) return; let n, y = b.y, x = b.x;
-  if (b.st === 2) n = 'bird_fly' + [0, 1, 2, 1][Math.floor(b.t / 3) % 4]; else if (b.st === 1) { n = 'bird_alarm'; y -= [2, 4, 5, 5, 4, 4, 3, 3, 2, 2, 2][b.t] || 0; } else { const p = T % 260; n = Math.abs(s.x - x) < 90 && s.y < 720 && !calm ? 'bird_duck' : p < 14 || (p > 24 && p < 38) ? 'bird_tweet' : p > 150 && p < 200 ? 'bird_look' : 'bird_sit'; if (!calm && (p === 70 || p === 71 || p === 82 || p === 83)) y -= 1; }
+  if (b.st === 2) n = 'bird_fly' + [0, 1, 2, 1][Math.floor(b.t / 3) % 4]; else if (b.st === 1) { n = 'bird_alarm'; y -= [2, 4, 5, 5, 4, 4, 3, 3, 2, 2, 2][b.t] || 0; } else { const p = T % 260; n = Math.abs(s.x - x) < 90 && s.y < 768 && !calm ? 'bird_duck' : p < 14 || (p > 24 && p < 38) ? 'bird_tweet' : p > 150 && p < 200 ? 'bird_look' : 'bird_sit'; if (!calm && (p === 70 || p === 71 || p === 82 || p === 83)) y -= 1; }
   const q = SPR[n]; v.save(); v.translate(R(X(x)), R(Y(y))); if (b.d < 0) v.scale(-1, 1); v.drawImage(pics.sheet, q[0], q[1], q[2], q[3], -18, -28, q[2], q[3]); v.restore();
   if (b.st === 1) { v.fillStyle = '#fffdf0'; for (const [dx, dy, w, h] of [[-1, -31, 2, 5], [-15, -25, 3, 2], [12, -25, 3, 2]]) v.fillRect(R(X(x)) + dx, R(Y(y)) + dy, w, h); }
 }

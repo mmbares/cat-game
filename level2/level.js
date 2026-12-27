@@ -40,6 +40,8 @@ const LEVEL = {
     // so their near edge is drawn 30 past them (the last number, for near.js)
     W(1526, 310, 2004, 290, 'greenhouse roof'), W(1526, 290, 1544, 154, 'glass wall of the greenhouse', '', 30), W(1526, 84, 1544, -20, 'glass wall of the greenhouse', '', 30), W(1526, 0, 2004, -20, 'greenhouse floor'),
     W(1986, 290, 2004, 240, 'glass wall of the greenhouse', '', 30), W(1986, 184, 2004, 108, 'glass wall of the greenhouse', '', 30), W(1986, 38, 2004, -20, 'glass wall of the greenhouse', '', 30),
+    // the cat can walk under the table, but not jump up through it. Its top is drawn 13 past its right side
+    W(1008, 36, 1092, 30, 'patio table', 'people eat out here in summer', 13),
     W(2483, 290, 2534, -20, 'back yard fence', 'goes all the way round the yard and keeps it private')
   ],
   climbs: [],

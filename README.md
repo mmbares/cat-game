@@ -30,7 +30,7 @@ A new level appears in the build once it has a line in `LEVELS` in `play/build.p
 | `level3` | Curtain call. `house.png` is behind the cat, and `front.png` holds the parts that go over it: near halves of walls, stairs, gates and the porch post. `near.png` does the same for the near halves of the sofa and the bed, because the cat sits in them |
 | `level4` | Behind the walls. `front.png` and `near.png` are the parts of its picture that go over the cat: the near halves of walls, the frames of the vents, and the fronts of solid furniture. In `level3` and `level4`, `weather.js` moves the leaves and the rain |
 | `level5` | The hollow house, painted: a house being renovated at golden hour. `things.js` draws what the cat knocks into place, the pigeons and the dust in the light |
-| `level7` | The rainy gap, painted: three apartment buildings on a rainy evening. `things.js` draws the pigeons and `weather.js` the rain. Not in the build yet |
+| `level7` | The rainy gap, painted: three apartment buildings on a rainy evening. `things.js` draws the pigeons and `weather.js` the rain |
 | `page` | Over the rooftops |
 | `blockout4` | Level 4, Behind the walls, in plain shapes. Copy it to start a tall house, or a level with squeezing. Its picture has a front layer that goes over the cat |
 | `blockout5` | Level 5, The hollow house, in plain shapes: a house being renovated, where ladders, planks, a tool box and a dust sheet are knocked into place. Copy it to start a level where things fall and make a way. What can fall is in `pushes`, and `after`, `until` and `before` say which floors and walls come and go with it |

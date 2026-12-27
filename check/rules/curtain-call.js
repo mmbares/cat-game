@@ -38,7 +38,9 @@ module.exports = {
     ['kid’s room floor straight up to the closet', [1290, up(U)], [up(U + 132), 1302, 1390], [1182, up(460), 1425, up(U - 10)]]
   ],
   jumps: { tightest: 4 }, empty: 540, detour: 20,
-  picture: null,                   // still in plain shapes. Put the name of the picture here once it is painted
+  picture: 'house.png',
   stripes: { red: ['#d9695a', '#f8a58c'], cream: ['#fbf0d6', '#fffdf0'] },   // the cloth that bounces from level 6 on, so no curtain or blanket here may have these stripes
-  boxy: ['box', 'box0'], slopes: []
+  boxy: ['box', 'box0'],
+  /* places in the picture that slope the other way without being an edge that leans: rows of books, the bowls in the china cabinet, the needles of the evergreens, the soil */
+  slopes: [[400, 520, 460, 640], [980, 540, 1035, 585], [-170, 330, -85, 670], [-170, 665, 2286, 710]]
 };

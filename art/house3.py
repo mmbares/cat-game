@@ -415,19 +415,19 @@ def toychest(fl):
 RISER=('#e6e0d6','#d9a472','#b5adab','#fffdf6','#a59c98')
 def stairs():
     bx(TURN,up(LAND),END,F0,RISER,60); a,b=half(60); [panel(p,up(LAND)+12,p+38,F0-14,('#ded7cd','#fbf7ee','#a59c98'),60) for p in (TURN+6,TURN+48)]; slab(TURN-2,END,up(LAND),5,60,OAKT,seed=0); shelf(TURN-2,END,up(LAND)+b,5,20,*OAKT)
-    for i in range(1,N_+1):          # the second flight: the far half of the staircase
-        x0,x1=TURN-i*TREAD,TURN-(i-1)*TREAD; y=up(LAND+i*STEP); bx(x0-15,y-5,x1-15,y+16,RISER,30); slab(x0-17,x1-15,y-5,4,30,OAKT)
+    for i in range(1,N_):          # the second flight: the far half of the staircase. Its last step is the floor upstairs
+        x0,x1=TURN-i*TREAD,TURN-(i-1)*TREAD; y=up(LAND+i*STEP); bx(x0-15,y-5,x1-15,y+2,RISER,30); slab(x0-17,x1-15,y-5,4,30,OAKT)
     b1,b0=up(LAND)+12,up(LAND+N_*STEP)+16; q=poly((TURN,b1),(FOOT,b0),(FOOT-30,b0-10),(TURN-30,b1-10)); stamp(q,'#a59c98')          # the sloping underside
     q=poly((TURN,up(LAND)-20),(TURN,up(LAND)+12),(FOOT,up(LAND+N_*STEP)+16),(FOOT,up(LAND+N_*STEP)-6)); stamp(q,'#ded7cd'); f(q&~np.roll(q,1,0)&~np.roll(q,2,0),'#fffdf6'); f(q&~np.roll(q,-3,0),'#a59c98')
     def rail(xa,ya,xb,yb,n,h=42):
         for i in range(n+1): t=(i+.5)/(n+1); x=int(xa+(xb-xa)*t); y=int(ya+(yb-ya)*t); box3(x,y-h,x+3,y,'#efe9dd','#ffffff','#b5adab')
         m=poly((xa,ya-h-4),(xb,yb-h-4),(xb,yb-h+3),(xa,ya-h+3)); stamp(m,WALN[0]); f(m&~np.roll(m,1,0),WALN[3])
     def newel(x,y,h): box3(x-4,y-h,x+5,y,'#efe9dd','#ffffff','#b5adab'); box3(x-6,y-h-5,x+7,y-h,WALN[0],WALN[3],WALN[4])
-    rail(TURN-2,up(LAND)-20,FOOT+4,up(LAND+N_*STEP)-6,12)
+    rail(TURN-2,up(LAND)-20,FOOT+18,up(LAND+N_*STEP)+5,11); newel(TURN+3,up(LAND)-1,60)
     for i in range(N_,0,-1): x0,x1=FOOT+(i-1)*TREAD,FOOT+i*TREAD; y=up(i*STEP); bx(x0+15,y+5,x1+15,F0+5,RISER,30); slab(x0+13,x1+15,y+5,4,30,OAKT)
     # the closed side of the first flight, in one piece, with one panel that follows the steps
     fy=F0+10; m=np.zeros((H,W),bool)
-    for i in range(1,N_+1): m|=rm(FOOT+(i-1)*TREAD+31,up(i*STEP)+15,FOOT+i*TREAD+30,fy)
+    for i in range(1,N_+1): m|=rm(FOOT+(i-1)*TREAD+30,up(i*STEP)+15,FOOT+i*TREAD+30,fy)
     f(m,RISER[0]); f(m&(Y<fy-1)&~np.roll(m,1,0)&~np.roll(m,2,0),'#b5adab'); q=poly((FOOT+72,fy-7),(TURN+22,up(LAND)+44),(TURN+22,fy-7)); f(ring(q),'#a59c98'); f(q,'#d9d2c8'); f(q&~np.roll(q,-1,0),'#fffdf6')
     newel(TURN+26,up(LAND)+11,58); rail(FOOT+34,up(STEP)+9,TURN+24,up(LAND)+11,13); newel(FOOT+33,F0+9,62)
 def gate(x,fl):
@@ -482,7 +482,7 @@ def main():
     crisp(pendant,r,4,5,.3); [S.mix(em(1288,up(176),a_,a_*.6)&r,'#fff0b8',.07) for a_ in (34,52,74)]
     crisp(lambda:dining(fl),r); crisp(lambda:china(fl),r); gate(GATE2,F0)
     # living room
-    r=room(OUT+30,DINE,0,CEIL,paper_living,lambda M:boards(M,F0),sc_living,'#a5977c','#8a6750',lambda M:rug(706,F0,128,((1,'#ead9b4'),(.94,'#8f4f42'),(.78,'#f0dfba'),(.72,'#c98a35'),(.44,'#f0dfba'),(.38,'#2f7f80')),M),doorhole(DINE,F0)); archway(DINE,F0,r)
+    r=room(OUT+30,DINE,0,CEIL,paper_living,lambda M:boards(M,F0),sc_living,'#b9a883','#8a6750',lambda M:rug(706,F0,128,((1,'#ead9b4'),(.94,'#8f4f42'),(.78,'#f0dfba'),(.72,'#c98a35'),(.44,'#f0dfba'),(.38,'#2f7f80')),M),doorhole(DINE,F0)); archway(DINE,F0,r)
     S.mix(poly((338,up(156)),(338,up(104)),(430,fl+8),(560,fl+8))&r,'#fff0b8',.16)
     crisp(lambda:side_table(804,838,fl-42,fl,3),r); crisp(lambda:sofa(fl),r); crisp(lambda:side_table(454,488,fl-42,fl,4),r); crisp(lambda:bookcase(fl),r); crisp(curtain,r,4,2)
     # kid's room

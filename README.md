@@ -7,7 +7,7 @@ A cozy 2D platformer about a cat, written in plain JavaScript. It runs in a web 
 - **One level:** double-click `index.html` in its folder.
 - **The whole game in one file:** run the build below, then double-click `out/Cat game.html`. It works offline.
 
-Arrow keys or WASD move, Space jumps, and R goes back to the last safe spot. A controller works too.
+Arrow keys or WASD move, Space jumps, and R goes back to the last safe spot. A controller works too. On the front page, pick a cat, then a level. Wonton and Charlie are there from the start. Biscuit joins once you have knocked off 15 different things across the levels. A level opened on its own always has the ginger cat.
 
 ## Latest build
 
@@ -27,17 +27,18 @@ A new level appears in the build once it has a line in `LEVELS` in `play/build.p
 |---|---|
 | `level1` | Breakfast time |
 | `level2` | Out the window |
+| `level3` | Curtain call. `house.png` is behind the cat, and `front.png` holds the parts that go over it: near halves of walls, stairs, gates and the porch post |
 | `page` | Over the rooftops |
 | `testroom` | Test room for three new moves: knock it into place, squeeze and wall kick |
 | `blockout`, `blockout2` | Levels 1 and 2 in plain shapes. Copy `blockout2` to start a level that goes outside, or `blockout` for one that stays in one house |
 | `blockout3` | Level 3, Curtain call, in plain shapes. The stairs are gated off and the way up is outside. Copy it to start a house with two floors, things to climb or a side that shows how deep it is. Its picture has a front layer that goes over the cat |
-| `play` | Packs every level into one file |
+| `play` | Packs every level into one file, and swaps in the cat you pick. The list of cats, and how many knock-offs Biscuit needs, is in `play/build.py` |
 | `check` | The level check and the browser test. See its [README](check/README.md) |
 | `art` | The code that draws everything. See its [README](art/README.md) |
 
 Each folder has its own copy of `near.js`, all of them the same. It keeps the cat from being drawn through walls and furniture. When a level is drawn, give each wall in `level.js` an `edge`: how far its front is drawn past its right side.
 
-Each folder has its own copy of `engine.js`. The levels and plain-shape versions share the same one, so copy a change to all six. The test room has a newer one with the three new moves, which the levels don't have yet.
+Each folder has its own copy of `engine.js`. The levels and plain-shape versions share the same one, so copy a change to every folder except `testroom`. The test room has a newer one with the three new moves, which the levels don't have yet.
 
 In `testroom` and `blockout3`, `flat.png` is only the picture for the card on the front page. In `testroom`, `sheet.png` includes the flattened cat, which the scripts in `art` can't redraw yet.
 
@@ -47,6 +48,7 @@ Run these from the top folder. The check needs Node. The rest needs Python 3.
 
     pip install -r requirements.txt
     python3 play/build.py             # makes out/Cat game.html, which is not kept in the repo
-    node check/check.js level1        # also level2 or blockout3, or no name for Over the rooftops
+    node check/check.js level1        # also level2, level3 or blockout3, or no name for Over the rooftops
     node check/test-room.js           # the test room
-    python3 check/browser.py level1   # also level2, blockout3 or page; needs Chrome
+    python3 check/browser.py level1   # also level2, level3, blockout3 or page; needs Chrome
+    python3 check/menu.py             # the front page and the cats, after a build; needs Chrome

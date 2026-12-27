@@ -37,6 +37,8 @@ const LEVEL = {
     W(-230, 640, -178, 158, 'row of tall evergreens', 'keeps the two gardens apart'),
     W(560, 190, 610, 14, 'wall between the storage room and the furnace room'),
     W(1020, 115, 1130, 0, 'furnace room wall'), W(1020, ONE, 1056, 129, 'furnace room wall'), W(1100, 250, 1130, 115, 'furnace room wall'), W(1020, 404, 1056, 228, 'bathroom wall'), W(1056, 404, 1130, 250, 'bathroom wall'),
+    // the cat can walk under a table, but not jump up through it
+    W(352, 72, 450, 66, 'work table', 'somebody mends things here', 15, 15), W(412, ONE + 75, 488, ONE + 69, 'desk', 'somebody works here', 15, 15), W(950, TWO + 75, 1026, TWO + 69, 'sewing table', 'somebody sews here', 15, 15),
     W(888, 262, 984, 228, 'bathtub', 'this is the bathroom', 15, 15), W(888, 404, 894, 262, 'glass shower screen', 'keeps the water off the bathroom floor', 15, 4),
     W(575, 329, 675, ONE, 'wall between the study and the bathroom'), W(575, 404, 675, 343, 'wall between the study and the bathroom'),
     W(348, TWO + 34, 404, TWO + 14, 'play tunnel', 'children crawl through it', 12, 12),
@@ -60,7 +62,7 @@ const LEVEL = {
   goal: [1055, up(TWO + 156), 1105, up(TWO + 130)], keep: { spot: 6, x: 1000, y: up(TWO + 94) },
   /* ---- only for the plain-shapes picture ---- */
   /* the side of the house: how far it runs back (across; up is a third of that), and windows on it as [from, to, bottom, top], from and to being how far back */
-  side: { deep: 230, windows: [[62, 100, 330, 398], [128, 166, 289, 355], [188, 226, 289, 355], [62, 100, 498, 564], [128, 166, 498, 564], [188, 226, 498, 564]], lit: [0, 3] },
+  side: { deep: 230, windows: [[62, 100, 289, 355], [128, 166, 289, 355], [188, 226, 289, 355], [62, 100, 498, 564], [128, 166, 498, 564], [188, 226, 498, 564]], lit: [0, 3] },
   /* short names. A fourth value of 1 means the name is drawn with an outline, for dark or busy places */
   tags: [['cat bed', 206, 32, 1], ['work table', 398, 84, 1], ['carton', 494, 18], ['cat door', 572, 34, 1], ['furnace', 700, 78], ['crate', 818, 12], ['sink', 896, 50], ['water heater', 984, 84], ['gap by the pipes', 1000, 170, 1], ['stairs', 288, 160, 1], ['stairs', 288, ONE + 160, 1], ['stairs', 288, TWO + 160, 1],
     ['bathtub', 932, ONE + 28], ['toilet', 772, ONE + 90, 1], ['vanity', 726, ONE + 40], ['wall vent', 700, ONE + 146, 1], ['bookcase', 528, ONE + 122, 1], ['desk', 446, ONE + 48, 1], ['chair', 366, ONE + 18, 1], ['footstool', 218, ONE + 16], ['flower box', 72, 316, 1], ['drainpipe', 70, 440, 1],

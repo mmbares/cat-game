@@ -89,13 +89,15 @@ function follow() { const [x, y] = target(); cam.x += (x - cam.x) * .06; cam.y +
 const spr = (n, x, y) => { const r = SPR[n]; v.drawImage(pics.sheet, r[0], r[1], r[2], r[3], R(x), R(y), r[2], r[3]); };
 function span() { const p = L.plats[s.on]; if (!p) return null; const q = L.plats.filter(q => live(q, s) && !q.rope && q.y === p.y && s.x + 8 > q.x0 && s.x - 8 < q.x1); return p.rope || !q.length ? null : [Math.min(...q.map(a => a.x0)), Math.max(...q.map(a => a.x1))]; }
 const clings = () => s.on < 0 && !s.flat && s.climb < 0 && s.wlate === MOVE.kickLate && s.vy > 20 && key.x === s.wside;
-function name() { if (s.flat) return 'flat' + (Math.abs(s.vx) > 15 ? Math.floor(stride / 9) % 4 : 0); if (clings()) return 'climb0'; if (s.climb >= 0) return 'climb' + (Math.abs(s.vy) > 10 ? Math.floor(s.y / 12) & 1 : 0); if (s.on < 0) return s.vy < 60 ? 'jump' : 'fall'; if (batT) return 'bat'; if (Math.abs(s.vx) > 24) return 'run' + Math.floor(stride / 11) % 6; const w = span(); if (key.y < 0) return 'look'; if (w && w[1] - w[0] < 20 || L.plats[s.on].rope) return 'perch' + [0, 1, 0, 2][Math.floor(T / 14) % 4]; return still < 6 ? 'perch0' : still > 40 && T % 210 < 8 ? 'blink' : 'sit' + (Math.floor(T / 34) & 1); }
+/* a vent's hood hides the cat as it comes out, so it stays flat in the picture until it is clear of it */
+const inHood = () => L.ways.some((w, i) => { const [, , x, y] = w.parts[0]; return w.hood && open[i] > 0 && s.x > x && s.x < x + 32 && Math.abs(s.y - y) < 24; });
+function name() { if (s.flat || inHood()) return 'flat' + (Math.abs(s.vx) > 15 ? Math.floor(stride / 9) % 4 : 0); if (clings()) return 'climb0'; if (s.climb >= 0) return 'climb' + (Math.abs(s.vy) > 10 ? Math.floor(s.y / 12) & 1 : 0); if (s.on < 0) return s.vy < 60 ? 'jump' : 'fall'; if (batT) return 'bat'; if (Math.abs(s.vx) > 24) return 'run' + Math.floor(stride / 11) % 6; const w = span(); if (key.y < 0) return 'look'; if (w && w[1] - w[0] < 20 || L.plats[s.on].rope) return 'perch' + [0, 1, 0, 2][Math.floor(T / 14) % 4]; return still < 6 ? 'perch0' : still > 40 && T % 210 < 8 ? 'blink' : 'sit' + (Math.floor(T / 34) & 1); }
 let off = 0;
 /* how far each way inside a wall has opened up. It shows itself as the cat squeezes in, and closes once all of the cat is out again */
 const open = L.ways.map(() => 0), within = (w, m) => w.parts.some(([x0, y0, x1, y1]) => s.x + m > x0 && s.x - m < x1 && s.y > y0 && s.y <= y1 + 1);
 function reveal() { L.ways.forEach((w, i) => { const inIt = within(w, 0) || open[i] > 0 && within(w, 26); open[i] = clamp(open[i] + (inIt ? .1 : -.06), 0, 1); }); }
-/* the cat is drawn over the front of the house while it is squeezed flat, and while it is in the pipe chase */
-const tucked = () => s.flat > 0 || L.ways.some((w, i) => open[i] > 0 && within(w, 0));
+/* the cat is drawn over the front of the house only while it is in a way that has opened up. In the cat door the wall hides it */
+const tucked = () => L.ways.some((w, i) => open[i] > 0 && within(w, 0));
 /* ---------- the laptop: walking on its keys types something ---------- */
 let typed = '', from = 0; function keys() { const [a, b, y] = L.laptop; if (s.on < 0 || s.y !== y || s.x < a || s.x > b || Math.abs(s.x - from) < 5) return; from = s.x; typed = (typed + 'hjkgfyuvbnm;'[(s.x * 7 + typed.length * 5) % 12]).slice(-15); beep(1500, 1100, .02, 'square', .02); }
 /* five letters to a line, too small to read */

@@ -52,8 +52,8 @@ const LEVEL = {
   ],
   /* low openings the cat flattens itself through: 1 cat door, 2 into the pipe chase and out of it, 3 tub, 4 vent, 5 tunnel, 6 vent */
   gaps: [G(560, 610, 0), G(1020, 1056, 115, { hidden: true }), G(1020, 1056, ONE, { hidden: true }), G(888, 984, ONE), G(575, 675, 329, { hidden: true }), G(328, 384, TWO), G(700, 800, 553, { hidden: true })],
-  /* the ways inside walls: [left, top, right, bottom] of each part, and the pipe the cat climbs in it */
-  ways: [{ parts: [[1020, 129, 1100, 115], [1056, 250, 1100, 115], [1020, 228, 1100, ONE]], pipe: [1086, 250, 115] }, { parts: [[575, 343, 675, 329]] }, { parts: [[700, 567, 800, 553]] }].map(w => ({ ...w, parts: w.parts.map(([a, h1, b, h0]) => [a, up(h1), b, up(h0)]), pipe: w.pipe && [w.pipe[0], up(w.pipe[1]), up(w.pipe[2])] })),
+  /* the ways inside walls: [left, top, right, bottom] of each part, and the pipe the cat climbs in it. hood: a steel hood sticks out over its right end */
+  ways: [{ parts: [[1020, 129, 1100, 115], [1056, 250, 1100, 115], [1020, 228, 1100, ONE]], pipe: [1086, 250, 115] }, { parts: [[575, 343, 675, 329]], hood: true }, { parts: [[700, 567, 800, 553]], hood: true }].map(w => ({ ...w, parts: w.parts.map(([a, h1, b, h0]) => [a, up(h1), b, up(h0)]), pipe: w.pipe && [w.pipe[0], up(w.pipe[1]), up(w.pipe[2])] })),
   /* the pipe behind the wall, the drainpipe, and the holds on the climbing wall: three lines up it, so the cat can start anywhere along its foot */
   climbs: [{ x: 1080, y0: up(ONE), y1: up(116), top: up(ONE), wall: 1 }, { x: 96, y0: up(560), y1: up(GROUND + 2), wall: 1 },
     ...[-154, -134, -114].map(x => ({ x, y0: up(GROUND + 118), y1: up(GROUND + 2), top: up(GROUND + 118) }))],

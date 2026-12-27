@@ -141,7 +141,7 @@ def vent(x,y,flap=True):
     if flap:
         m=poly((x-15,y+2),(x+14,y+11),(x+5,y+27),(x-24,y+18)); stamp(m,'#b9c7c4'); [f((np.abs((Y-(y+2+k*4))-(X-(x-15-k*2.2))/3.)<.7)&m&shrink(m,2),'#64787f') for k in (1,2,3)]; f(m&~np.roll(m,1,0),'#eef4f1'); [f(em(a,b,1.4),'#64787f') for a,b in ((x-11,y+6),(x+8,y+12))]
 def hood(x,y):
-    F,T,E,V,dep=bx(x,y-18,x+16,y+3,STEEL,26); a,b=half(26); [f(F&(Y>=y-18+b+q)&(Y<y-17+b+q)&(X<x+a+12),'#64787f') for q in (4,8,12,16)]; f(ring(rm(x+a+12,y-15+b,x+a+16,y+b))&F,K)
+    F,T,E,V,dep=bx(x,y-18,x+16,y+3,STEEL,26); a,b=half(26); [f(F&(Y>=y-18+b+q)&(Y<y-17+b+q)&(X<x+a+12),'#64787f') for q in (4,8,12,16)]; f(ring(rm(x+a+12,y-15+b,x+a+16,y+b))&F,K); nearer(grow(F|T|E)&(X>=x+2)) # a closed box: it hides the cat that comes through it
 def bk(x,y,row): PR.books(x,y,row)
 def rowof(w,h,seed):
     r=random.Random(seed); o=[]; x=0
@@ -435,10 +435,11 @@ def main():
     # the sawn edges of the house, and the near halves of the walls: these go over the cat as well
     T=up(642); front=np.zeros((H,W),bool)
     def near(x,y0,y1): m=(X>=x)&(X<x+31)&(Y>=y0+np.floor((X-x)/3.))&(Y<y1+np.floor((X-x)/3.)); return m
-    N=near(560,up(190),up(14))|near(1020,up(115),up(0))|near(1020,up(ONE),up(129))|near(1020,up(404),up(228))|near(575,up(329),up(ONE))|near(575,up(404),up(343))|near(700,up(553),up(TWO))|near(700,up(618),up(567))|near(130,T,up(564))|near(130,up(498)+1,up(355))|near(130,up(289)+1,G)|near(1130,up(618),up(TWO))
+    # the cat door: the cat shows through the flap only, then is out of sight inside the wall until it comes out behind the sawn edge
+    N=near(560,up(190),up(14))|near(560,up(14),up(0)+1)&~on_side(560,-14,14,up(0)-16,up(0)+1)|near(1020,up(115),up(0))|near(1020,up(ONE),up(129))|near(1020,up(404),up(228))|near(575,up(329),up(ONE))|near(575,up(404),up(343))|near(700,up(553),up(TWO))|near(700,up(618),up(567))|near(130,T,up(564))|near(130,up(498)+1,up(355))|near(130,up(289)+1,G)|near(1130,up(618),up(TWO))
     front|=N; FLR=('#c08a60','#e9bd8d')
     cut_wall(160,184,up(618)+10,up(564)+10); cut_wall(160,184,up(498)+10,up(355)+10); cut_wall(160,184,up(289)+10,up(GROUND)+10); cut_wall(160,184,up(GROUND)+10,up(0)+10,'stone'); cut_wall(1160,1184,up(618)+10,up(GROUND)+10); cut_wall(1160,1184,up(GROUND)+10,up(0)+10,'stone')
-    cut_wall(1050,1160,up(190)+10,up(0)+10,'stone'); cut_wall(1050,1160,up(404)+10,up(ONE)+10); cut_wall(605,675,up(404)+10,up(ONE)+10); cut_wall(730,800,up(618)+10,up(TWO)+10); cut_wall(590,610,up(190)+10,up(14)+10); q=rm(589,up(14)+11,611,up(0)+10); f(q,'#6d7c7d'); f(q&(Y<up(14)+14),'#3f4c50')
+    cut_wall(1050,1160,up(190)+10,up(0)+10,'stone'); cut_wall(1050,1160,up(404)+10,up(ONE)+10); cut_wall(605,675,up(404)+10,up(ONE)+10); cut_wall(730,800,up(618)+10,up(TWO)+10); cut_wall(590,610,up(190)+10,up(0)+10)
     cut_floor(184,1160,up(ONE)+10,up(190)+10,FLR,1); cut_floor(184,1160,up(TWO)+10,up(404)+10,FLR,2); m=cutm(160,up(0)+10,1184,up(-24)+10); f(m,'#97a3a0'); f(m&(noise(7,5,3,2)>.14),'#a8b3af'); f(m&(noise(6,4,9,2)>.26),'#c3cbc5'); R(160,up(0)+10,1184,up(0)+12,'#c9d2cc')
     m=cutm(160,T+10,1184,up(618)+10); f(m,'#b98a5e'); f(m&((X+2*Y)%11==0),'#a3764c'); [R(x,T+10,x+1,up(618)+10,'#6f5138') for x in range(206,1184,58)]; R(160,T+10,1184,T+14,'#48697c'); R(160,T+10,1184,T+11,'#9fc0cc'); R(160,T+14,1184,T+15,K); R(160,up(618)+5,1184,up(618)+10,'#f1e4c6'); R(160,up(618)+4,1184,up(618)+5,K)
     C=np.zeros((H,W),bool)

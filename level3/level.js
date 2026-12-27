@@ -40,7 +40,7 @@ const LEVEL = {
   walls: [
     // the cat is drawn about 18 taller than it is for the movement, and the front edge of a ceiling hangs 8 lower than its middle. So ceilings and the tops of openings are EARS lower than they look: its ears touch them and don't go in
     W(OUT, TOP + 20, END + 48, TOP - EARS, 'house roof'), W(OUT, TOP, OUT + 48, U + RAIL - 2 - EARS, 'outside wall'), W(OUT, U + SILL, OUT + 48, HEAD - EARS, 'outside wall'), W(OUT, RAIL + 2, OUT + 48, -20, 'outside wall'), W(END, TOP, END + 48, -20, 'outside wall'), W(OUT, 0, END + 48, -20, 'ground floor'),
-    W(-150, 540, -102, -20, 'row of tall evergreens', 'keeps the two gardens apart'), W(50, U, OUT, U - 14, 'porch roof'),
+    W(-150, 540, -36, -20, 'broad old spruce', 'keeps the two gardens apart; too thick to get through'), W(50, U, OUT, U - 14, 'porch roof'),
     W(DINE, TOP, DINE + 48, U + OVERTOP - EARS, 'wall between the bedroom and the kid’s room'), W(DINE, U + OVER, DINE + 48, U, 'wall between the bedroom and the kid’s room'), W(MID, TOP, MID + 48, U, 'wall between the kid’s room and the upstairs hall'), W(OUT + 48, U, MID + 48, U - 20 - EARS, 'upstairs floor'),
     W(MID + 48, TOP, END, U - 20 - EARS, 'upstairs hall', 'closed off: its doors are shut and there is a gate on the stairs'), W(GATE, U - 20, END, 78, 'staircase', 'the way up to the bedrooms, behind the gate'), W(GATE + 8, 78, END, 0, 'staircase', 'the way up to the bedrooms, behind the gate'),
     /* Most furniture stands against the wall, and the cat walks past in front of it and jumps up onto it from there. The sofa and the bed are different, because the cat sits in them:

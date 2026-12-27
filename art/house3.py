@@ -8,7 +8,7 @@ The cat sits in the sofa and the bed, so those are in the middle of the room. le
 The numbers for walls and windows are the same as in level3/level.js."""
 import sys, os
 from base import *
-import props as PR, facade as FC, solid3 as Z
+import props as PR, facade as FC, solid3 as Z, spruce
 from indoor import box3, grain, WD
 W,H,LX=S.W,S.H,S.LX; P=Hn.P; FLOOR=640; up=lambda h:FLOOR-h; U_,TOP,GROUND=240,460,-20; CEIL=U_-20
 OUT,DINE,MID,HALL,END,GATE,GATE2=290,868,1428,1798,2200,1944,922; SILL,RAIL,HEAD,OVER,OVERTOP=48,102,156,158,212
@@ -228,9 +228,6 @@ def soil():
     for x in range(-LX,W-LX,3): f(rm(x,G+14,x+2,G+14+r.randint(0,5)),'#4f8a4a')
     for _ in range(60): x,y,a=r.randint(-LX,W-LX-14),r.randint(G+30,H-6),r.randint(3,7); e=em(x,y,a,a*.62)&M; f(ring(e)&M,'#382a24'); f(e,'#8d8a80'); f(e&(Y<y-a*.2),'#b1ada0')
     S.mul(M&(Y>G+34),(.88,.88,.93))
-def evergreen(i):
-    x=-112-i*37; y0=up(250)+(i%2)*26; q=Y-y0; a=np.minimum(23,2+q*.2)+np.mod(q-7,13)*.42-2; n=noise(5,4,40+i,2); m=(np.abs(X-x)<=a+n*5)&(q>=0)&(Y<G+7); f(ring(m),'#12302f'); f(m,'#255a4d'); u=(X-x)/np.maximum(a,1); t=np.mod(q-np.abs(u)**1.6*7+n*5+(X-x)%7*.35,13)
-    f(m&(u<-.1+n),'#3a7350'); f(m&(u<-.4+n)&(t>4),'#4f8a55'); f(m&(u>.45+n*.6),'#1b4540'); f(m&(t<2)&(n>-.25),'#17393a'); f(m&(t>=10)&(u<.5)&(n>.02),'#6fa35c'); f(m&(t>=11)&(u<.1)&(n>.12),'#9fc873'); return grow(m)
 # ------------------------------------------------------------------ the side of the house. d counts from the cut (30) to the back (-210)
 TRIM=('#f1e6cb','#fffdf0','#b9ab88'); SID='#a3b88f'
 def long_side():
@@ -471,7 +468,7 @@ def reveal(x,h1,h0,glass=None):
 def near(x,h1,h0): front(side(x,0,30,h1,h0))
 def thin_sill(x,h): slab(x-2,x+28,up(h),3,54,(TRIM[1],'#ffffff',TRIM[0],TRIM[2]))
 def main():
-    outside(); soil(); [evergreen(i) for i in (2,1)]; long_side()
+    outside(); soil(); long_side()
     for h in (0,U_):
         side_window(-193,-142,h,0); side_window(-107,-56,h,0)
     LW,BW='#d0b887','#c9c0a8'; side_window(-21,30,0,1,LW); side_window(-21,30,U_,2,BW)
@@ -507,7 +504,7 @@ def main():
     # the porch, back to front
     ow=rm(-LX,0,OUT+30,G+10); wall_=(X>=OUT-DEEP-30)&(X<OUT+30)&(Y<G-40); under_porch(); crisp(deck,ow&(Y>G-70),5,3); [crisp(lambda x=x:post(x,-22),wall_) for x in (76,270)]; set_back(planter,ow,24); set_back(bench,ow,24); downspout(36); 
     crisp(porch_roof,wall_,4,8,.34); post(76,24); front(rm(76+24-7,F1+30,76+24+8,up(-2)+9))
-    evergreen(0); front(evergreen(0))
+    front(spruce.tree(-138,84,G,92,17))          # the tip of the cat's nose goes in among the boughs
     # near halves of the walls, and the sawn edges
     near(OUT,EAVE+4,U_+RAIL-1); near(OUT,U_+SILL-1,HEAD); near(OUT,RAIL+1,GROUND); front((X>=OUT)&(X<OUT+30)&(Y>F1+1)&(Y<F1+26)); front((X>=OUT)&(X<OUT+30)&(Y>up(-2)+1)&(Y<G+10))
     near(DINE,TOP,U_+OVERTOP); near(DINE,U_+OVER-1,U_); near(MID,TOP,U_); [near(x,CEIL,160) for x in (DINE,MID,HALL)]; near(END,TOP,0)

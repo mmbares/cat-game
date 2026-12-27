@@ -36,7 +36,7 @@ const LEVEL = {
     W(-20, 330, 548, 310, 'house roof'), W(-20, 310, 28, -20, 'outside wall of the house'), W(500, 310, 548, 168, 'outside wall of the house'), W(500, 98, 548, -20, 'outside wall of the house'), W(-20, 0, 548, -20, 'laundry room floor'),
     W(1526, 310, 2034, 290, 'greenhouse roof'), W(1526, 290, 1574, 154, 'glass wall of the greenhouse'), W(1526, 84, 1574, -20, 'glass wall of the greenhouse'), W(1526, 0, 2034, -20, 'greenhouse floor'),
     W(1986, 290, 2034, 240, 'glass wall of the greenhouse'), W(1986, 184, 2034, 140, 'glass wall of the greenhouse'), W(1986, 70, 2034, -20, 'glass wall of the greenhouse'),
-    W(2416, 290, 2470, -20, 'row of tall evergreens', 'keeps the yard private from the house behind')
+    W(2416, 290, 2470, -20, 'broad old spruce', 'keeps the yard private from the house behind')
   ],
   climbs: [],
   /* Things to knock off belong where they are. hung: it hangs from the clothesline and does not stand on anything. */

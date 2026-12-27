@@ -67,7 +67,7 @@ const BLOCKS = (() => {
     for (let x = L.left; x < L.w; x += 12) { rect(x, far - 44, x + 11, far + 2, C.fence); rect(x + 11, far - 44, x + 12, far + 2, C.slat); } rect(L.left, far - 46, L.w, far - 43, C.slat);
     rect(L.left, far, L.w, G + 10, C.grass); line(L.left, far, L.w, far, C.leafD); for (let x = L.left + 7, i = 0; x < L.w; x += 9, i++) { const y = far + 5 + (i * 37) % (G - far); rect(x, y, x + 5, y + 1, C.leaf); }
     rect(L.left, G + 10, L.w, G + 24, C.soil); line(L.left, G + 10, L.w, G + 10); rect(L.left, G + 24, L.w, L.h, C.earth);
-    const trees = (from, n) => { for (let i = from; i < from + n; i++) { const x = -112 - i * 37, y0 = up(250) + (i % 2) * 26; if (x < L.left - 40) break; for (let y = y0; y < G + 7; y++) { const q = y - y0, a = Math.round(Math.min(23, 2 + q * .2) + (q % 13) * .42 - 2); if (a < 1) continue; rect(x - a - 1, y, x + a + 1, y + 1, K); rect(x - a, y, x + a, y + 1, C.leafD); rect(x - a, y, x - Math.round(a * .35), y + 1, '#486f5a'); if (q % 13 < 2) rect(x - Math.round(a * .2), y, x + a - 2, y + 1, C.leaf); } } }; trees(0, 9);
+    const spruce = (cx, y0, wide) => { for (let y = y0; y < G + 7; y++) { const q = y - y0, a = Math.round(3 + (wide - 8) * Math.pow(q / (G + 7 - y0), .75) + (q % 34) * .2); rect(cx - a - 1, y, cx + a + 1, y + 1, K); rect(cx - a, y, cx + a, y + 1, C.leafD); rect(cx - a, y, cx - Math.round(a * .3), y + 1, '#486f5a'); if (q % 34 < 3) rect(cx - a, y, cx + a, y + 1, C.leaf); } };
     /* a piece of a wall that faces left. d0 and d1 are how far back it starts and ends: 30 is the front of the rooms, -30 their back wall, -30 - DEEP the back of the house */
     const slab = (x, d0, d1, h1, h0, c, e = true) => { const a = Math.round(d0 / 3), b = Math.round(d1 / 3); quad([[x + d0, up(h1) + a], [x + d1, up(h1) + b], [x + d1, up(h0) + b], [x + d0, up(h0) + a]], c, e); };
     /* the side of the house, all the way back, with the windows of the rooms behind */
@@ -121,7 +121,7 @@ const BLOCKS = (() => {
     const front = layer(L);
     /* near halves: walls first, then the stairs, the gates and the cut edges of the floors */
     const cut = (x, h1, h0, c) => { const y0 = up(h1), y1 = up(h0); quad([[x, y0], [x + 30, y0 + 10], [x + 30, y1 + 10], [x, y1]], c, false); line(x + 30, y0 + 10, x + 30, y1 + 10); rect(x + 30, y0 + 10, x + 48, y1 + 10, C.cut); line(x + 30, y0 + 10, x + 30, y1 + 10); line(x + 48, y0 + 10, x + 48, y1 + 10); }, edge = (x, h) => { line(x, up(h), x + 30, up(h) + 10); line(x + 30, up(h) + 10, x + 48, up(h) + 10); };
-    trees(0, 1);          // the tree nearest the porch: the cat goes in among its branches
+    spruce(-138, 84, 114);          // the cat's nose goes in among its boughs
     cut(OUT, EAVE, -20, C.out); for (let h = 8; h < EAVE; h += 16) line(OUT + 1, up(h), OUT + 29, up(h) + 10, 'rgba(255,255,255,.07)');
     for (const [h, open] of [[0, 1], [U, 2]]) { sashes(-21, 30, h, open, 0); const [a, b] = open === 1 ? [HEAD, RAIL + 2] : [RAIL - 2, SILL], [q, r] = open === 1 ? [RAIL, SILL] : [HEAD, RAIL];
       rect(OUT + 31, up(h + q) + 10, OUT + 48, up(h + r) + 10, C.pane); for (const y of [q, r]) rect(OUT + 31, up(h + y) + 9, OUT + 48, up(h + y) + 11, C.frame); 

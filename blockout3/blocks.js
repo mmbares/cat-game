@@ -29,6 +29,11 @@ const BLOCKS = (() => {
     planter: (p, b) => { box(p.x0, p.y, p.x1, b, 24, C.brick); quad([[p.x0 - 7, p.y - 2], [p.x1 - 9, p.y - 2], [p.x1 + 7, p.y + 3], [p.x0 + 9, p.y + 3]], C.soil, false); for (const [x, h, r] of [[4, 8, 7], [17, 11, 8], [29, 7, 6]]) { ell(p.x0 + x, p.y - h, r, r - 1, C.leafD); ell(p.x0 + x - 2, p.y - h - 2, r - 3, r - 4, C.leaf, null); } },
     deck: (p, b) => { box(p.x0, p.y, p.x1, b, 60, C.back); for (let y = -6; y < 10; y += 4) line(p.x0 + y * 3, p.y + y, p.x1 + y * 3, p.y + y, '#c9d2c4'); },
     proof: p => { box(p.x0, p.y, p.x1, p.y + 14, 60, C.out); quad([[p.x0 - 30, p.y - 10], [p.x1 - 30, p.y - 10], [p.x1 + 30, p.y + 10], [p.x0 + 30, p.y + 10]], C.inner); for (const y of [-4, 3]) line(p.x0 + y * 3 + 1, p.y + y, p.x1 + y * 3 - 1, p.y + y, '#507a80'); },
+    doors: (p, b) => { box(p.x0, p.y, p.x1, b, 28); const m = (p.x0 + p.x1) / 2 + 14; for (const [a, c] of [[p.x0 + 19, m - 3], [m + 3, p.x1 + 9]]) rect(a, p.y + 13, c, b - 8, '#b9cbc1'); for (const x of [m - 9, m + 6]) rect(x, p.y + (b - p.y) / 2, x + 3, p.y + (b - p.y) / 2 + 7, '#5d776f'); },
+    china: (p, b) => { box(p.x0, p.y, p.x1, b, 28); const a = p.x0 + 18, c = p.x1 + 9; rect(a, p.y + 10, c, p.y + 58, '#33505a'); for (const y of [32, 55]) { rect(a, p.y + y, c, p.y + y + 2, C.face); for (const x of [10, 26, 42]) ell(a + x, p.y + y - 7, 5, 5, '#dfe7dc'); } rect(a, p.y + 68, c, b - 4, '#b9cbc1'); rect((a + c >> 1) - 1, p.y + 68, (a + c >> 1) + 1, b - 4, C.side); },
+    chairL: (p, b) => { box(p.x0, p.y - 40, p.x0 + 5, p.y, 20, C.back); legs(p, b, 24, 6); }, chairR: (p, b) => { box(p.x1 - 5, p.y - 40, p.x1, p.y, 20, C.back); legs(p, b, 24, 6); },
+    /* only the two back posts, the beds and the ladder. The near posts and the curtain come after */
+    bunk: (p, b) => { const post = (x, d) => { rect(x - 1, p.y + d / 3, x + 5, b + d / 3, K); rect(x, p.y + d / 3, x + 4, b + d / 3 - 1, WOOD); }; post(p.x0 - 13, -12); post(p.x1 - 16, -12); box(p.x0, b - 32, p.x1, b - 14, 30, '#9fc0bd'); box(p.x0, p.y, p.x1, p.y + 14, 30, WOOD); quad([[p.x0 + 4, p.y - 3], [p.x1 - 12, p.y - 3], [p.x1 + 6, p.y + 3], [p.x0 + 22, p.y + 3]], '#9fc0bd', false); post(p.x0 + 12, 15); post(p.x1 + 11, 15); post(p.x1 - 20, 15); for (let y = p.y + 30; y < b; y += 20) { rect(p.x1 - 16, y, p.x1 + 11, y + 5, K); rect(p.x1 - 16, y + 1, p.x1 + 11, y + 4, WOOD); } },
     bookcase: (p, b) => { box(p.x0, p.y, p.x1, b, 24); for (const [y0, y1] of [[10, 34], [40, 64], [70, 92], [98, 122]]) for (const [a, c] of [[p.x0 + 17, p.x1 + 7]]) { rect(a, p.y + y0, c, p.y + y1, '#33505a'); let x = a + 2, i = (a + y0) % 5; while (x < c - (y0 < 20 ? 8 : 16)) { const w = 4 + (i * 3) % 4, h = 15 + (i * 5) % 7; rect(x, p.y + y1 - h, x + w, p.y + y1, ['#7fa0a8', '#c9d8cd', '#b58d7b', '#8fb08c', '#dfe7dc'][i++ % 5]); x += w + 1; } } },
     cbox: p => box(p.x0, p.y, p.x1, p.y + 12, 22, WOOD),
     headboard: (p, b) => box(p.x0, p.y, p.x1, b, 30, WOOD), footboard: (p, b) => box(p.x0, p.y, p.x1, b, 30, WOOD),
@@ -42,12 +47,12 @@ const BLOCKS = (() => {
   const curtain = (c, L) => { const box = c.top !== undefined, y0 = box ? c.y0 + 8 : up(TOP) - 6, y1 = c.y1 + 1, w = 15; for (let y = y0; y <= y1; y++) { const u = (y - y0) / (y1 - y0), a = Math.round(w - 3 * Math.sin(u * 3.1) + 2 * u); rect(c.x - a - 1, y, c.x + a + 1, y + 1, K); rect(c.x - a, y, c.x + a, y + 1, CLOTH); for (const k of [-.62, -.15, .34, .75]) rect(c.x + Math.round(a * k), y, c.x + Math.round(a * k) + 2, y + 1, FOLD); rect(c.x - a, y, c.x - a + 2, y + 1, HEM); } rect(c.x - w, y1 - 5, c.x + w, y1 - 3, HEM); rect(c.x - w, y1, c.x + w, y1 + 1, K); if (!box) { rect(c.x - 20, y0 - 3, c.x + 20, y0 + 1, K); rect(c.x - 19, y0 - 2, c.x + 19, y0, C.top); } };
   const pipe = (c, y0, y1) => { rect(c.x - 5, y0, c.x + 5, y1, K); rect(c.x - 4, y0, c.x + 4, y1, C.face); rect(c.x - 4, y0, c.x - 2, y1, C.top); for (let y = y0 + 22; y < y1 - 12; y += 52) { rect(c.x - 8, y, c.x + 8, y + 7, K); rect(c.x - 7, y + 1, c.x + 7, y + 6, C.side); } };
   const layer = L => { const cv = document.createElement('canvas'); cv.width = L.w - L.left; cv.height = L.h; g = cv.getContext('2d'); ox = L.left; return cv; };
-  /* how far the house goes on behind the rooms we see: 180 to the side is 60 up. There is a dining room, a study and more back there */
+  /* how far the house goes on behind the rooms we see: 180 to the side is 60 up. There is a music room, a study and more back there */
   const DEEP = 180, RISE = 62, EAVE = TOP + 20;
   function paint(L) {
     const G = up(-20), F = up(0), T = up(TOP), u = up(U), FOOT = GATE + 10, TREAD = 22, STEP = 15, N = 7, TURN = FOOT + N * TREAD, LAND = 120, flat = layer(L);
     const far = G - 10 - DEEP / 3 - 6;          // where the lawn ends, behind the house
-    rect(L.left, 0, L.w, L.h, C.sky); for (const [x, y, a] of [[-90, 70, 50], [60, 44, 40], [1560, 30, 50]]) ell(x, y, a, 11, C.far, null);
+    rect(L.left, 0, L.w, L.h, C.sky); for (const [x, y, a] of [[-90, 70, 50], [60, 44, 40], [2120, 30, 50]]) ell(x, y, a, 11, C.far, null);
     for (let x = L.left; x < L.w; x += 12) { rect(x, far - 44, x + 11, far + 2, C.fence); rect(x + 11, far - 44, x + 12, far + 2, C.slat); } rect(L.left, far - 46, L.w, far - 43, C.slat);
     rect(L.left, far, L.w, G + 10, C.grass); line(L.left, far, L.w, far, C.leafD); for (let x = L.left + 7, i = 0; x < L.w; x += 9, i++) { const y = far + 5 + (i * 37) % (G - far); rect(x, y, x + 5, y + 1, C.leaf); }
     rect(L.left, G + 10, L.w, G + 24, C.soil); line(L.left, G + 10, L.w, G + 10); rect(L.left, G + 24, L.w, L.h, C.earth);
@@ -57,42 +62,50 @@ const BLOCKS = (() => {
     /* the side of the house, all the way back, with the windows of the rooms behind */
     slab(OUT, -30 - DEEP, 30, EAVE, -20, C.out); { const e = up(EAVE), m = [OUT - DEEP / 2, e - DEEP / 6 - RISE], a = [OUT - 30 - DEEP, e - 10 - DEEP / 3], b = [OUT + 30, e + 10]; quad([a, m, b, b], C.out); }
     for (let h = 8; h < EAVE; h += 16) line(OUT - 29 - DEEP, up(h) - 10 - DEEP / 3, OUT + 29, up(h) + 10, 'rgba(255,255,255,.07)'); line(OUT - 29 - DEEP, up(-8) - 10 - DEEP / 3, OUT + 29, up(-8) + 10, '#365863');
-    const closed = (d0, d1, h1, h0) => { slab(OUT, d0 - 5, d1 + 5, h1 + 5, h0 - 5, C.frame); slab(OUT, d0, d1, h1, h0, C.pane); const m = (d0 + d1) / 2; slab(OUT, m - 1, m + 1, h1, h0, C.frame, false); slab(OUT, d0 + 1, d1 - 1, (h1 + h0) / 2 + 1, (h1 + h0) / 2 - 1, C.frame, false); };
-    for (const d of [-190, -104]) for (const h of [U + 44, 60]) closed(d, d + 46, h + 78, h); closed(-88 - 14, -88 + 14, EAVE + 34, EAVE + 2);
+    /* the windows in the side of the house, all the same size and height. open: 0 is shut, 1 has its top half pulled down, 2 its bottom half pushed up. The nearest one is cut through by the front of the picture */
+    const sashes = (d0, d1, h, open, from = d0 - 4) => { const end = d1 < 30 ? d1 + 4 : 30, m = (d0 + d1) / 2, part = (a, b, h1, h0, c) => { a = Math.max(a, from); if (b > a) slab(OUT, a, b, h + h1, h + h0, c, false); }; part(d0 - 5, end + (d1 < 30 ? 1 : 0), HEAD + 6, SILL - 6, K); part(d0 - 4, end, HEAD + 5, SILL - 5, C.frame);
+      for (const [h1, h0, lit] of [[HEAD, RAIL + 2, open === 1], [RAIL - 2, SILL, open === 2]]) { part(d0 - 1, Math.min(d1 + 1, 30), h1 + 1, h0 - 1, K); part(d0, d1, h1, h0, lit ? C.lit : C.pane); if (!lit) part(m - 1, m + 1, h1, h0, C.frame); } };
+    for (const h of [0, U]) { sashes(-193, -142, h, 0); sashes(-107, -56, h, 0); sashes(-21, 30, h, h ? 2 : 1); }
+    slab(OUT, -107, -79, EAVE + 36, EAVE + 2, C.frame); slab(OUT, -103, -83, EAVE + 32, EAVE + 6, C.pane);
     /* back walls and floors. a room goes from one wall to the next */
     const room = (x0, x1, h1, h0, c, end = x1 - 30) => { const a = x0 + 18, b = x1 - 30, y = up(h0); rect(a, up(h1) - 10, b, y - 10, c); rect(a, y - 116, b, y - 112, 'rgba(255,255,255,.10)'); rect(a, y - 10, a + 60, y + 10, C.floor); quad([[a, y - 10], [end, y - 10], [end + 60, y + 10], [a + 60, y + 10]], C.floor, false); line(a, y - 10, end, y - 10); };
-    room(OUT, MID, TOP, U, '#536a80'); room(OUT, MID, U - 20, 0, C.room); room(MID, HALL, U - 20, 0, '#7b7f6c'); rect(HALL + 18, T - 10, END - 30, F, '#3f6d74'); rect(MID + 18, T - 10, HALL + 18, u, '#3f6d74'); rect(HALL + 18, up(U - 20) - 10, GATE - 34, u, C.slab);
+    room(OUT, DINE, TOP, U, '#536a80'); room(DINE, MID, TOP, U, '#6b7f62'); room(OUT, DINE, U - 20, 0, C.room); room(DINE, MID, U - 20, 0, '#6d6a80'); room(MID, HALL, U - 20, 0, '#7b7f6c'); rect(HALL + 18, T - 10, END - 30, F, '#3f6d74'); rect(MID + 18, T - 10, HALL + 18, u, '#3f6d74'); rect(HALL + 18, up(U - 20) - 10, GATE - 34, u, C.slab);
     room(HALL, END, 100, 0, '#3f6d74'); room(MID, END, TOP, U, '#3f6d74', FOOT - 30); line(FOOT - 30, u - 10, FOOT + 30, u + 10);
     /* rugs */
-    const rug = (x, y, a) => ell(x, y, a, 7, 'rgba(255,255,255,.14)', 'rgba(255,255,255,.2)'); rug(710, F + 2, 130); rug(480, u + 1, 90); rug(1320, F + 1, 40);
+    const rug = (x, y, a) => ell(x, y, a, 7, 'rgba(255,255,255,.14)', 'rgba(255,255,255,.2)'); rug(710, F + 2, 130); rug(480, u + 1, 90); rug(1880, F + 1, 40); rug(1268, F + 1, 130); rug(1268, u + 1, 110);
     /* doors in the back walls: the house goes on behind them */
     const door = (x, h) => { const y0 = up(h + 150) - 9, y1 = up(h) - 10; rect(x - 5, y0 - 5, x + 61, y1, K); rect(x - 4, y0 - 4, x + 60, y1, '#93aaa0'); rect(x, y0, x + 56, y1, '#5d7f80'); for (const [q, r] of [[9, 62], [76, 136]]) for (const w of [x + 8, x + 31]) { rect(w, y0 + q, w + 17, y0 + r, '#6f9091'); rect(w, y0 + q, w + 17, y0 + q + 1, '#476667'); } rect(x + 48, y0 + 72, x + 52, y0 + 76, C.lit); };
-    door(1284, 0); door(1010, U); door(1180, U);
-    { const y = up(U + 126); for (const x of [1106, 1140]) { rect(x - 1, y - 1, x + 23, y + 29, K); rect(x, y, x + 22, y + 28, C.back); rect(x + 3, y + 3, x + 19, y + 25, '#dfe7dc'); ell(x + 11, y + 12, 4, 5, '#7f998f', null); rect(x + 5, y + 19, x + 17, y + 25, '#7f998f'); } }
+    door(1844, 0); door(1570, U); door(1740, U);
+    for (const [px, h] of [[1666, U + 126], [1158, 160]]) { const y = up(h); for (const x of [px, px + 34]) { rect(x - 1, y - 1, x + 23, y + 29, K); rect(x, y, x + 22, y + 28, C.back); rect(x + 3, y + 3, x + 19, y + 25, '#dfe7dc'); ell(x + 11, y + 12, 4, 5, '#7f998f', null); rect(x + 5, y + 19, x + 17, y + 25, '#7f998f'); } }
     /* a wide doorway to the room behind, seen between its two curtains. The room is duller, so it reads as further away */
     const behind = (x0, x1, h1, h0, c, inside) => { const y0 = up(h1) - 10, y1 = up(h0) - 10; rect(x0 - 5, y0 - 5, x1 + 5, y1, K); rect(x0 - 4, y0 - 4, x1 + 4, y1, '#93aaa0'); rect(x0, y0, x1, y1, c); quad([[x0 - 28, y1 - 16], [x1, y1 - 16], [x1, y1], [x0, y1]].map(([x, y]) => [Math.max(x0, x), y]), '#5f7a76', false); line(x0, y1 - 16, x1, y1 - 16, '#2b4750'); inside(y0, y1); };
-    behind(514, 606, 160, 0, '#3b5a58', (y0, y1) => { rect(534, y0 + 14, 586, y0 + 62, '#2b4750'); rect(536, y0 + 16, 584, y0 + 60, '#7fb0b5'); rect(559, y0 + 16, 561, y0 + 60, '#2b4750');          // the window at the back of the dining room
-      rect(526, y1 - 46, 594, y1 - 41, '#2b4750'); rect(527, y1 - 45, 593, y1 - 42, '#7a958d'); for (const x of [532, 584]) rect(x, y1 - 41, x + 4, y1 - 5, '#2b4750'); for (const x of [544, 566]) { rect(x, y1 - 66, x + 13, y1 - 46, '#2b4750'); rect(x + 2, y1 - 64, x + 11, y1 - 47, '#5f7a76'); } ell(560, y1 - 49, 9, 4, '#93aaa0', '#2b4750'); });
+    behind(514, 606, 160, 0, '#3b5a58', (y0, y1) => { rect(536, y0 + 14, 560, y0 + 40, '#2b4750'); rect(538, y0 + 16, 558, y0 + 38, '#7a958d'); rect(566, y0 + 20, 584, y0 + 40, '#2b4750'); rect(568, y0 + 22, 582, y0 + 38, '#5f7a86');          // two pictures over an upright piano
+      rect(528, y1 - 62, 594, y1 - 5, '#2b4750'); rect(529, y1 - 61, 593, y1 - 6, '#5f7a76'); rect(526, y1 - 36, 596, y1 - 29, '#2b4750'); rect(528, y1 - 35, 594, y1 - 32, '#dfe7dc'); for (let x = 532; x < 592; x += 6) rect(x, y1 - 35, x + 2, y1 - 33, '#2b4750'); rect(550, y1 - 54, 572, y1 - 41, '#dfe7dc'); rect(552, y1 - 14, 574, y1 - 10, '#2b4750'); for (const x of [554, 570]) rect(x, y1 - 10, x + 2, y1 - 2, '#2b4750'); });
     behind(568, 652, U + 160, U, '#40566a', (y0, y1) => { rect(584, y1 - 48, 640, y1 - 43, '#26394a'); rect(585, y1 - 47, 639, y1 - 44, '#7a958d'); for (const x of [588, 632]) rect(x, y1 - 43, x + 4, y1 - 5, '#26394a'); rect(592, y1 - 72, 612, y1 - 54, '#26394a'); rect(594, y1 - 70, 610, y1 - 56, '#7fb0b5'); rect(601, y1 - 54, 604, y1 - 48, '#26394a');          // a desk with a screen and a lamp
       rect(627, y1 - 66, 629, y1 - 48, '#26394a'); quad([[622, y1 - 76], [632, y1 - 76], [636, y1 - 66], [618, y1 - 66]], C.lit, false); rect(586, y0 + 16, 640, y0 + 20, '#7a958d'); let x = 588; for (const [w, h] of [[5, 14], [6, 11], [4, 15], [7, 12], [5, 14], [6, 10]]) { rect(x, y0 + 16 - h, x + w, y0 + 16, w % 2 ? '#7a958d' : '#5f7a86'); x += w + 2; } });
     /* the side of each wall that faces us, with its openings lit: light is the way on */
     const lit = (x, h1, h0) => slab(x, -21, 30, h1, h0, C.lit), inner = (x, h1, h0) => slab(x, -30, 30, h1, h0, C.inner);
-    lit(OUT, U + 106, U + 34); lit(OUT, 178, 112); slab(OUT, -21, 30, 112, 60, C.pane); slab(OUT, -21, 30, 114, 110, C.frame);
-    inner(MID, TOP, 0); inner(HALL, U - 20, 0); lit(MID, 160, 0); lit(HALL, 160, 0); inner(END, TOP, 0);
-    const shut = (d0) => { slab(MID, Math.max(d0, -20), 26, U + 154, U, C.back); if (d0 < 0) slab(MID, -12, 0, U + 140, U + 82, C.side); slab(MID, Math.max(d0, 6), 18, U + 140, U + 82, C.side); slab(MID, Math.max(d0, 6), 18, U + 68, U + 14, C.side); if (d0 < 0) slab(MID, -12, 0, U + 68, U + 14, C.side); rect(MID + 20, up(U + 78) + 6, MID + 24, up(U + 78) + 10, C.lit); }; shut(-20);
+    sashes(-21, 30, 0, 1); sashes(-21, 30, U, 2);          // again, because the rooms cover their near edge
+    for (const x of [DINE, MID]) inner(x, TOP, 0); inner(HALL, U - 20, 0); inner(END, TOP, 0); for (const x of [DINE, MID, HALL]) lit(x, 160, 0);
+    /* the small windows above the bedroom doors: the first is open, the second shut */
+    for (const [x, c] of [[DINE, C.lit], [MID, C.pane]]) { slab(x, -21, 30, U + OVERTOP, U + OVER, C.frame); slab(x, -18, 30, U + OVERTOP - 3, U + OVER + 2, c); }
+    ell(1288, up(182), 26, 7, C.lit); rect(1287, up(210), 1289, up(188), K);
+    const shut = (x, d0) => { slab(x, Math.max(d0, -20), 26, U + 154, U, C.back); for (const [a, b] of [[-12, 0], [6, 18]]) if (b > d0) for (const [h1, h0] of [[140, 82], [68, 14]]) slab(x, a, b, U + h1, U + h0, C.side); rect(x + 20, up(U + 78) + 6, x + 24, up(U + 78) + 10, C.lit); }; shut(DINE, -20); shut(MID, -20);
     /* everything the cat can stand on or climb */
     const base = p => p.x1 <= OUT ? p.look === 'deck' ? G : up(-2) : p.y < u ? u : F, back = /^(cbox|shelf|sofa|bookcase|counter)$/, all = L.plats.filter(p => LOOK[p.look]).sort((a, b) => b.x0 - a.x0), draw = p => LOOK[p.look](p, base(p));
-    for (const c of L.climbs) if (c.look !== 'pipe') curtain(c, L);
+    for (const c of L.climbs) if (c.look !== 'pipe' && c.x < DINE) curtain(c, L);
     /* the porch, from back to front */
     const post = (x, d) => { const a = Math.round(d / 3); rect(x + d - 5, u + 14 + a, x + d + 5, up(-2) + a, K); rect(x + d - 4, u + 14 + a, x + d + 4, up(-2) + a, C.frame); rect(x + d - 4, u + 14 + a, x + d - 1, up(-2) + a, C.face); };
     draw(all.find(p => p.look === 'deck')); post(76, -22); post(270, -22); draw(all.find(p => p.look === 'proof'));
     for (const p of all.filter(p => back.test(p.look))) draw(p); for (const p of all.filter(p => !back.test(p.look) && !/deck|proof/.test(p.look))) draw(p);
+    curtain(L.climbs.find(c => c.x > DINE), L);          // the one on the bunk bed
+    { const x = 1240; ell(x, up(U + 16), 11, 13, '#b58d7b'); ell(x, up(U + 36), 9, 9, '#b58d7b'); for (const d of [-7, 7]) ell(x + d, up(U + 44), 3, 3, '#b58d7b'); for (const d of [-4, 3]) rect(x + d, up(U + 38), x + d + 2, up(U + 36), K); }          // a teddy bear
     pipe(L.climbs.find(c => c.look === 'pipe'), u - 2, G + 1);
     /* the stairs behind the gate: up to a landing and back over themselves */
     const steps = i => [FOOT + (i - 1) * TREAD, up(i * STEP), FOOT + i * TREAD, F]; box(TURN, up(LAND), END, F); for (let i = N; i; i--) box(...steps(i)); for (let i = 1; i <= N; i++) box(TURN - i * TREAD, up(LAND + i * STEP), TURN - (i - 1) * TREAD, up(LAND + i * STEP) + 14, 30);
-    const gates = [{ x0: GATE, x1: GATE + 8, y: up(78) }, { x0: GATE, x1: GATE + 8, y: up(U + 78) }]; for (const p of gates) gate(p, p.y + 78, 0);
+    const gates = [{ x0: GATE, x1: GATE + 8, y: up(78) }, { x0: GATE, x1: GATE + 8, y: up(U + 78) }, { x0: GATE2, x1: GATE2 + 8, y: up(78) }]; for (const p of gates) gate(p, p.y + 78, 0);
     /* thin sills, one wall thick */
-    for (const h of [112, U + 34]) box(OUT - 2, up(h), OUT + 20, up(h) + 3, 54, C.frame);
+    for (const [x, h] of [[OUT, RAIL + 2], [OUT, U + SILL], [DINE, U + OVER]]) box(x - 2, up(h), x + 20, up(h) + 3, 54, C.frame);
     /* the roof slopes up to its ridge, halfway to the back of the house */
     { const e = up(EAVE), a = [OUT - 8, e - DEEP / 6 - RISE], x1 = END + 48; a[0] = OUT - DEEP / 2 - 8; quad([a, [x1 - DEEP / 2 - 30, a[1]], [x1, e + 10], [OUT + 22, e + 10]], '#4a747a'); for (let k = 1; k < 7; k++) { const t = k / 7, y = Math.round(a[1] + (e + 10 - a[1]) * t); line(Math.round(a[0] + (OUT + 22 - a[0]) * t), y, Math.round(x1 - (DEEP / 2 + 30) * (1 - t)), y, '#3d636a'); }
       for (let k = 0; k < 5; k++) line(a[0] - k, a[1] + k, OUT + 22 - k, e + 10 + k, k % 4 ? C.frame : K); }
@@ -100,10 +113,14 @@ const BLOCKS = (() => {
     /* near halves: walls first, then the stairs, the gates and the cut edges of the floors */
     const cut = (x, h1, h0, c) => { const y0 = up(h1), y1 = up(h0); quad([[x, y0], [x + 30, y0 + 10], [x + 30, y1 + 10], [x, y1]], c, false); line(x + 30, y0 + 10, x + 30, y1 + 10); rect(x + 30, y0 + 10, x + 48, y1 + 10, C.cut); line(x + 30, y0 + 10, x + 30, y1 + 10); line(x + 48, y0 + 10, x + 48, y1 + 10); }, edge = (x, h) => { line(x, up(h), x + 30, up(h) + 10); line(x + 30, up(h) + 10, x + 48, up(h) + 10); };
     trees(0, 1);          // the tree nearest the porch: the cat goes in among its branches
-    cut(OUT, EAVE, U + 106, C.out); edge(OUT, U + 106); cut(OUT, U + 34, 178, C.out); edge(OUT, 178); edge(OUT, U + 34); cut(OUT, 112, -20, C.out); cut(OUT, 112, 60, C.pane); rect(OUT + 31, up(112) + 10, OUT + 48, up(60) + 10, C.pane); rect(OUT + 31, up(112) + 10, OUT + 48, up(112) + 13, C.frame); edge(OUT, 112); edge(OUT, 60);
-    for (let h = 8; h < EAVE; h += 16) if (h > U + 110 || h > 182 && h < U + 26 || h < 54) line(OUT + 1, up(h), OUT + 29, up(h) + 10, 'rgba(255,255,255,.07)');
+    cut(OUT, EAVE, -20, C.out); for (let h = 8; h < EAVE; h += 16) line(OUT + 1, up(h), OUT + 29, up(h) + 10, 'rgba(255,255,255,.07)');
+    for (const [h, open] of [[0, 1], [U, 2]]) { sashes(-21, 30, h, open, 0); const [a, b] = open === 1 ? [HEAD, RAIL + 2] : [RAIL - 2, SILL], [q, r] = open === 1 ? [RAIL, SILL] : [HEAD, RAIL];
+      rect(OUT + 31, up(h + q) + 10, OUT + 48, up(h + r) + 10, C.pane); for (const y of [q, r]) rect(OUT + 31, up(h + y) + 9, OUT + 48, up(h + y) + 11, C.frame); 
+      /* the opening itself: nothing in front of the cat there */
+      const x = OUT - ox; for (let i = 0; i < 30; i++) g.clearRect(x + i, up(h + a) + Math.round(i / 3), 1, a - b); g.clearRect(x + 30, up(h + a) + 11, 19, a - b - 1); edge(OUT, h + a); edge(OUT, h + b); }
     for (const [k, y, n] of [['proof', u + 1, 24], ['deck', up(-2) + 1, G - up(-2) + 10]]) { g.save(); g.beginPath(); g.rect(OUT - ox, y, 30, n); g.clip(); draw(all.find(p => p.look === k)); g.restore(); }          // the porch is fixed to this wall, so its near corner is in front of it
-    cut(MID, TOP, U, C.inner); shut(0); for (const x of [MID, HALL]) { cut(x, U - 20, 160, C.inner); edge(x, 160); } cut(END, TOP, -20, C.inner);
+    cut(DINE, TOP, U + OVERTOP, C.inner); edge(DINE, U + OVERTOP); cut(DINE, U + OVER, U, C.inner); edge(DINE, U + OVER); cut(MID, TOP, U, C.inner); slab(MID, 0, 30, U + OVERTOP, U + OVER, C.frame, false); slab(MID, 0, 30, U + OVERTOP - 3, U + OVER + 2, C.pane, false);
+    for (const x of [DINE, MID]) shut(x, 0); for (const x of [DINE, MID, HALL]) { cut(x, U - 20, 160, C.inner); edge(x, 160); } cut(END, TOP, -20, C.inner);
     near(TURN, up(LAND), END, F); for (let i = N; i; i--) near(...steps(i)); rect(END + 30, up(LAND), END + 48, G + 10, C.cut); line(END + 30, up(LAND), END + 30, G + 10);
     for (const p of gates) gate(p, p.y + 78, 1); post(76, 24);
     for (const [a, b, y0, y1] of [[OUT + 30, END + 48, up(EAVE), T], [OUT + 48, FOOT + 30, u, up(U - 20)], [OUT + 30, END + 48, F, G]]) quad([[a, y0 + 10], [b, y0 + 10], [b, y1 + 10], [a, y1 + 10]], C.slab);

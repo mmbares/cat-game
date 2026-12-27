@@ -1,0 +1,52 @@
+"""Tries the front page of the packed game: picking a cat with the mouse, the keyboard and a controller, the cat in every level, and unlocking the last cat.
+Build first, then:   python3 check/menu.py [folder for pictures]   Needs Python with Playwright and Chrome."""
+import asyncio, os, shutil, sys
+from playwright.async_api import async_playwright
+PAGE = 'file://' + os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../out/Cat game.html'); PICS = sys.argv[1] if len(sys.argv) > 1 else None; bad = 0
+def ok(c, name, note=''):
+    global bad; bad += not c; print('  ' + ('ok' if c else 'FAIL').ljust(5) + name + (f'  {note}' if note != '' else ''))
+PAD = '''window.PAD={connected:true,buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]};navigator.getGamepads=()=>window.PAD_ON||parent.PAD_ON?[parent.PAD||PAD]:[];'''
+CHOSEN = "()=>document.querySelector('.pick[aria-checked=true]').dataset.cat"
+async def main():
+    async with async_playwright() as p:
+        exe = next((x for x in (shutil.which('google-chrome'), shutil.which('chromium')) if x), None); b = await p.chromium.launch(executable_path=exe, args=['--no-sandbox', '--allow-file-access-from-files']); er = []
+        c = await b.new_context(viewport={'width': 1280, 'height': 900}); await c.add_init_script(PAD); g = await c.new_page(); g.set_default_timeout(5000); g.on('pageerror', lambda e: er.append(str(e))); await g.goto(PAGE); await g.wait_for_timeout(400)
+        shot = lambda n: g.screenshot(path=f'{PICS}/{n}.png') if PICS else asyncio.sleep(0)
+        async def press(i):
+            await g.evaluate('i=>{PAD_ON=1;PAD.buttons[i]={pressed:true,value:1}}', i); await g.wait_for_timeout(80); await g.evaluate('i=>{PAD.buttons[i]={pressed:false,value:0}}', i); await g.wait_for_timeout(80)
+        cats = await g.evaluate('Object.keys(CATS)'); need = await g.evaluate('Object.values(CATS).map(c=>c.need)'); last = cats[-1]; levels = await g.evaluate('LEVELS.length')
+        print('\nThe front page'); ok(await g.evaluate(CHOSEN) == cats[0], 'the first cat is chosen at the start'); ok(await g.locator('.pick').nth(2).get_attribute('aria-disabled') == 'true' and str(need[-1]) in await g.locator('.pick').nth(2).inner_text(), 'the last cat is locked and says how many things are left', (await g.locator('.pick').nth(2).inner_text()).replace('\n', ' '))
+        await shot('menu'); await g.locator('.pick').nth(1).click(); ok(await g.evaluate(CHOSEN) == cats[1], 'a click picks a cat'); await g.locator('.pick').nth(2).click(force=True); ok(await g.evaluate(CHOSEN) == cats[1], 'a click on the locked cat does nothing')
+        await g.locator('.pick').nth(1).focus(); await g.keyboard.press('ArrowLeft'); ok(await g.evaluate(CHOSEN) == cats[0], 'arrow keys pick a cat'); await g.keyboard.press('ArrowDown'); ok(await g.evaluate("document.activeElement.dataset.i") == '0', 'down goes to the levels'); await g.keyboard.press('ArrowRight'); ok(await g.evaluate("document.activeElement.dataset.i") == '1', 'right goes to the next level')
+        for _ in range(levels): await g.keyboard.press('ArrowUp')
+        ok(await g.evaluate('document.activeElement.dataset.cat') == cats[0], 'up goes back to the chosen cat')
+        await press(15); ok(await g.evaluate(CHOSEN) == cats[1], 'the controller picks a cat'); await press(13); await press(0); await g.wait_for_timeout(700); ok(await g.evaluate('!!frame'), 'the controller starts a level')
+        await g.evaluate('PAD_ON=0;menu()')
+        print('\nEvery cat in every level')
+        for i in range(levels):
+            for k in cats:
+                await g.evaluate('([i,k])=>{cat=k;play(i)}', [i, k]); await g.wait_for_timeout(500); f = g.frames[-1]
+                for _ in range(40):
+                    if await f.evaluate("!!window.__game&&document.getElementById('wait').hidden&&__game.mode==='play'"): break
+                    await g.wait_for_timeout(100)
+                q = await f.evaluate('SPR.sit0'); mode = await f.evaluate('__game.mode')          # the level got this cat's pictures, and they are where the level looks for them
+                same = await g.evaluate("""async([i,k,q])=>{const get=async(u,x,y)=>{const m=new Image;m.src=u;await m.decode();const c=document.createElement('canvas');c.width=72;c.height=64;const v=c.getContext('2d');v.drawImage(m,-x,-y);return v.getImageData(0,0,72,64).data.join()};
+                    return frame.srcdoc.includes(SHEETS[i][k])&&await get(SHEETS[i][k],q[0],q[1])===await get(POSES[k].sit0,0,0)}""", [i, k, q]); ok(mode == 'play' and same, f'level {i + 1} plays with {k}')
+                if PICS: await g.screenshot(path=f'{PICS}/level{i + 1}-{k}.png')
+        print('\nUnlocking')
+        await g.evaluate('()=>{cat=Object.keys(CATS)[0];off={};play(0)}'); await g.wait_for_timeout(700); f = g.frames[-1]
+        n = await f.evaluate('''()=>{const G=__game,N=['l','r','u','d','jump'];let prev={};for(const t of DEMO.split(' ')){const c=t.charCodeAt(0)-48,n=+t.slice(1),q=c%9,x=Math.floor(q/3)-1,y=q%3-1,now={l:x<0,r:x>0,u:y<0,d:y>0,jump:c>=9};for(const k of N)if(!!prev[k]!==now[k])G.press(k,now[k]);prev=now;G.step(n)}for(const k of N)G.press(k,false);return G.s.off.filter(Boolean).length}'''); await g.wait_for_timeout(400)
+        ok(n > 0 and await g.evaluate('total()') == n, 'things knocked off in a level are counted on the front page', n); await g.evaluate('play(0)'); await g.wait_for_timeout(900); ok(await g.evaluate('total()') == n, 'starting the level again keeps the count')
+        await g.evaluate("i=>play(i)", levels - 1); await g.wait_for_timeout(900); await g.frames[-1].evaluate('LEVEL.knocks.forEach((_,i)=>__game.s.off[i]=true)'); await g.wait_for_timeout(400); ok(await g.evaluate('total()') == n, 'the test room does not count')
+        for i in range(levels - 1):
+            if not await g.evaluate('k=>locked(k)', last): break
+            await g.evaluate('i=>play(i)', i); await g.wait_for_timeout(900); await g.frames[-1].evaluate('LEVEL.knocks.forEach((_,i)=>__game.s.off[i]=true)'); await g.wait_for_timeout(400)
+        ok(not await g.evaluate('k=>locked(k)', last) and not await g.evaluate('news.hidden'), 'enough of them unlock the last cat, and the game says so', await g.inner_text('#news')); await shot('unlock')
+        await g.evaluate('menu()'); await g.locator('.pick').nth(2).click(); await g.reload(); await g.wait_for_timeout(400); ok(await g.evaluate(CHOSEN) == last, 'the unlocked cat and the choice are still there after a reload'); await shot('unlocked')
+        await c.close()
+        for n, w, h in (('phone', 390, 844), ('small phone', 360, 640)):
+            c = await b.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True); g = await c.new_page(); g.set_default_timeout(5000); g.on('pageerror', lambda e: er.append(str(e))); await g.goto(PAGE); await g.wait_for_timeout(300); ok(not await g.evaluate('document.documentElement.scrollWidth>innerWidth'), f'the front page fits a {n}')
+            if PICS: await g.screenshot(path=f'{PICS}/{n}.png')
+            await c.close()
+        ok(not er, 'no errors', '; '.join(er[:3])); await b.close()
+asyncio.run(main()); print('\n' + ('FAILED, ' + str(bad) if bad else 'PASSED.')); sys.exit(bad > 0)

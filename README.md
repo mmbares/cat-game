@@ -7,7 +7,7 @@ A cozy 2D platformer about a cat, written in plain JavaScript. It runs in a web 
 - **One level:** double-click `index.html` in its folder.
 - **The whole game in one file:** run the build below, then double-click `out/Cat game.html`. It works offline.
 
-Arrow keys or WASD move, Space jumps, and R goes back to the last safe spot. A controller works too.
+Arrow keys or WASD move, Space jumps, and R goes back to the last safe spot. A controller works too. On the front page, pick a cat, then a level. Wonton and Charlie are there from the start. Biscuit joins once you have knocked off 15 different things across the levels. A level opened on its own always has the ginger cat.
 
 ## Latest build
 
@@ -32,7 +32,7 @@ A new level appears in the build once it has a line in `LEVELS` in `play/build.p
 | `blockout4` | Level 4, Behind the walls, in plain shapes. Copy it to start a tall house, or a level with squeezing. Its picture has a front layer that goes over the cat |
 | `testroom` | Test room for three new moves: knock it into place, squeeze and wall kick |
 | `blockout`, `blockout2` | Levels 1 and 2 in plain shapes. Copy `blockout2` to start a level that goes outside, or `blockout` for one that stays in one house |
-| `play` | Packs every level into one file |
+| `play` | Packs every level into one file, and swaps in the cat you pick. The list of cats, and how many knock-offs Biscuit needs, is in `play/build.py` |
 | `check` | The level check and the browser test. See its [README](check/README.md) |
 | `art` | The code that draws everything. See its [README](art/README.md) |
 
@@ -53,3 +53,4 @@ Run these from the top folder. The check needs Node. The rest needs Python 3.
     node check/check.js level1        # also level2, level4 or blockout4, or no name for Over the rooftops
     node check/test-room.js           # the test room
     python3 check/browser.py level1   # also level2, level4, blockout4 or page; needs Chrome
+    python3 check/menu.py             # the front page and the cats, after a build; needs Chrome

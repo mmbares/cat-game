@@ -12,7 +12,7 @@ module.exports = {
   ladder: [
     { level: 'Breakfast time', teaches: 'jump', step: 1 }, { level: 'Out the window', teaches: 'windows', step: 1 }, { level: 'Curtain call', teaches: 'climb', step: 2 },
     /* 7 has no name yet: put the real name here when the level gets one */
-    { level: 'Behind the walls', teaches: 'squeeze', step: 2 }, { level: 'The hollow house', teaches: 'knock it into place', step: 2 }, { level: 'Market day', teaches: ['bounce', 'breakable shelf'], step: 2 }, { level: 'Level 7', teaches: 'wall kick', step: 3 },
+    { level: 'Behind the walls', teaches: 'squeeze', step: 2 }, { level: 'The hollow house', teaches: 'knock it into place', step: 2 }, { level: 'The box in the window', teaches: ['bounce', 'breakable shelf'], step: 2 }, { level: 'Level 7', teaches: 'wall kick', step: 3 },
     { level: 'Over the rooftops', teaches: null, step: 3 }
   ],
   see: { below: 140, wide: 160 }     // the screen shows this far below the cat; a longer drop needs a landing at least this wide

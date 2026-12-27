@@ -37,7 +37,7 @@ const LEVEL = {
     { x: 297, y: up(80), look: 'box', to: 281, body: [280, 314, 38], under: 12, rate: 2 }, { x: 408, y: up(80), look: 'board', dir: 1, base: 414, len: 180, body: [410, 416, 180], rate: 26 / 14 }, { x: 702, y: up(80), look: 'parcels', dir: 1, body: [684, 720, 90] },
     { x: 888, y: up(172), look: 'rug', dir: 1, body: [879, 897, 17], soft: true, rate: 1.4 }, { x: 2324, y: up(0), look: 'cover', dir: 1, base: 2324, body: [2322, 2330, 44], soft: true, rate: 16 / 12 }, { x: 2550, y: up(250), look: 'board', dir: 1, base: 2556, len: 178, body: [2552, 2558, 178], rate: 26 / 14 }
   ],
-  climbs: [{ x: 909, y0: up(172), y1: up(4), top: up(172), wall: -1, after: 3, wait: 25 }],
+  climbs: [{ x: 909, y0: up(172), y1: up(2), top: up(172), wall: -1, after: 3, wait: 25 }],
   knocks: [{ kind: 'pot', x: 660, y: up(80), in: 0 }, { kind: 'can', x: 1150, y: up(74), in: 1 }, { kind: 'ball', x: 2084, y: up(330), in: 2 }, { kind: 'gnome', x: 2480, y: up(250), in: 3 }],
   places: ['Knock it into place', 'Squeeze', 'Wall kick', 'All three'],
   placeAt: x => x < 940 ? 0 : x < 1590 ? 1 : x < 2210 ? 2 : 3,

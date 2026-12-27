@@ -52,6 +52,11 @@ CATS = dict(
  wonton17=dict(kind='persian', new='chair', name='Light fuzz', coat=DEEP, fluff=2, fat=1.7, tail=(3.4, 4.4), stripes=True, head='STRIPED', pattern='bars', reach=4.6, fuzz=1),
  wonton18=dict(kind='persian', new='chair', name='Medium fuzz', coat=DEEP, fluff=2, fat=1.7, tail=(3.4, 4.4), stripes=True, head='STRIPED', pattern='bars', reach=4.6, fuzz=2),
  wonton19=dict(kind='persian', new='chair', name='Full fuzz', coat=DEEP, fluff=2, fat=1.7, tail=(3.4, 4.4), stripes=True, head='STRIPED', pattern='bars', reach=4.6, fuzz=3),
+ # 17's face exactly, with other coats on the body. body: colours for everything but the head. coatp: the body's pattern, where pattern stays the face's
+ wonton20=dict(kind='persian', new='chair', name='Soft stripes', coat=DEEP, body=dict(DEEP, h='#93816b', l='#77695a', o='#5f5447', s='#463d36', d='#332b28', W='#b3a287', w='#93846e', v='#73675a', y='#574e44'), fluff=2, fat=1.7, tail=(3.4, 4.4), stripes=True, head='STRIPED', pattern='bars', coatp='soft', fuzz=1),
+ wonton21=dict(kind='persian', new='chair', name='Dark to light', coat=DEEP, body=dict(DEEP, h='#a5927a', l='#887863', o='#6b5e4f', s='#4d433a', d='#332c29', W='#c2b195', w='#a29178', v='#7f7160', y='#5f5549'), fluff=2, fat=1.7, tail=(3.4, 4.4), stripes=True, head='STRIPED', pattern='bars', coatp='shaded', fuzz=1),
+ wonton22=dict(kind='persian', new='chair', name='Nearly black', coat=DEEP, body=dict(DEEP, h='#5f5548', l='#4a423a', o='#38322e', s='#2b2725', d='#1c191a', A='#3a3330', B='#2c2726', C='#232021', D='#1b191b', W='#8f806b', w='#6d6153', v='#4f473f', y='#3a3430'), fluff=2, fat=1.7, tail=(3.4, 4.4), stripes=True, head='STRIPED', pattern='bars', coatp='black', fuzz=1),
+ wonton23=dict(kind='persian', new='chair', name='Dark legs and tail', coat=DEEP, body=dict(DEEP, h='#a18a6c', l='#86725a', o='#6d5d4b', s='#54483c', d='#3d342e', A='#3f3632', B='#2d2726', C='#242021', D='#1c1a1b', W='#b9a483', w='#9b886d', v='#7b6c59', y='#5e5346'), fluff=2, fat=1.7, tail=(3.4, 4.4), stripes=True, head='STRIPED', pattern='bars', coatp='points', fuzz=1),
  charlie=dict(kind='gray', name='Charlie', coat=GRAY, fat=0, tail=(2.1, 2.0), stripes=1, rings=True, patch=True),
  gray2=dict(kind='gray', name='Clean and simple', coat=BLUE, fat=.2, tail=(2.2, 2.1), stripes=0, rings=False, patch=False, big=True),
  gray3=dict(kind='gray', name='Bold tabby', coat=DARK, fat=.1, tail=(2.3, 2.3), stripes=2, rings=True, patch=True),
@@ -335,45 +340,57 @@ def whiskers(g, L):
 def fur(g, m, seed, n, up=None):
     """Ticked fur: short light and dark strands that follow the way the coat hangs."""
     locks(g, m, seed, 'd', 'hloABWwv'[:4], n); locks(g, m, seed + 1, 'l', 'osBCD', n); locks(g, m, seed + 2, 's', 'hlo', n // 2)
+def bodyp(): return K.get('coatp') or K.get('pattern')
+def recolour(g):
+    """Move everything drawn so far onto the body's own colours, before the head goes on."""
+    if K.get('body'):
+        for k in np.unique(g):
+            if k not in '.k': g[g == k] = chr(ord(k) + 256)
 def mark(g, m, along, up, only='hlosABCWwv'):
     """The coat's pattern on one part. along runs head to tail in pixels, up is the height above the middle of the part."""
-    p = K.get('pattern')
+    p = bodyp()
+    if p == 'soft':             # thin stripes that curve with the ribs and break up toward the belly
+        q = m & ((along + np.abs(up) * .35 + .6 * np.sin(up * 1.3)) % 5 < 1.5) & (up > -5.5) & ~((up < -1) & ((along * 3 + up * 2) % 7 < 2)); g[q & np.isin(g, list('hlos'))] = 'd'; g[q & np.isin(g, list('AB'))] = 'D'; locks(g, m, 61, 'h', 'los', 5)
+    if p == 'shaded': e = 1.1 * np.sin(along * 1.7); g[m & (up > .4 + e) & np.isin(g, list('hlo'))] = 's'; g[m & (up < -3 + e) & np.isin(g, list('os'))] = 'l'; locks(g, m & (up < 1), 62, 'h', 'los', 10); locks(g, m, 63, 'd', 'los', 6)
+    if p == 'black': locks(g, m, 64, 'h', 'losABCD', 5); locks(g, m, 65, 'l', 'osBCD', 9)
+    if p == 'points': locks(g, m, 66, 's', 'hlo', 12); locks(g, m, 67, 'h', 'los', 8)
     if p == 'bars': q = m & ((along + up * .5) % 6 < 2.1) & np.isin(g, list(only)); g[q] = 'D'
     if p == 'patches': q = m & (np.sin(along * .62 + .6) + np.sin(up * .8 + along * .25) > .75) & np.isin(g, list('hlos')); g[q] = np.where((along + up)[q] % 5 < 2.5, 'B', 'C')
     if p == 'ticked': locks(g, m, 51, 'l', 'osABCD', 14); locks(g, m, 52, 'h', 'losABC', 7); locks(g, m, 53, 'C', 'hlosAB', 9)
 def rings(g, m, P):
-    if K.get('pattern') != 'bars': return
-    Q = smooth(P, 14, False); a = np.r_[0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]; Y, X = np.mgrid[0:g.shape[0], 0:g.shape[1]]; i = ((X[..., None] + .5 - Q[:, 0]) ** 2 + (Y[..., None] + .5 - Q[:, 1]) ** 2).argmin(-1); g[m & (a[i] % 4.6 > 2.8) & (a[i] > 2) & (a[i] < a[-1] - 3)] = 'l'
-SADDLE = dict(saddle=-1.4, ticked=5, patches=3.2, bars=3)     # how far down the dark back reaches
+    if bodyp() == 'soft': pass
+    elif bodyp() != 'bars': return
+    Q = smooth(P, 14, False); a = np.r_[0, np.cumsum(np.hypot(*np.diff(Q, axis=0).T))]; Y, X = np.mgrid[0:g.shape[0], 0:g.shape[1]]; i = ((X[..., None] + .5 - Q[:, 0]) ** 2 + (Y[..., None] + .5 - Q[:, 1]) ** 2).argmin(-1); g[m & (a[i] % 4.6 > 2.8) & (a[i] > 2) & (a[i] < a[-1] - 3)] = 'l' if bodyp() == 'bars' else 's'
+SADDLE = dict(soft=3.6, shaded=2.4, black=-2.5, points=9, saddle=-1.4, ticked=5, patches=3.2, bars=3)     # how far down the dark back reaches
 def wonton_side(g, near, far, tl, rump, mid, chest, hd, rr, dx, blink, mood):
     """Legs go in first and the long coat hangs over them, so they look short."""
     f = K['fat']; Y, X = np.mgrid[0:g.shape[0], 0:g.shape[1]]
     for P in far: limb(g, P, 1)
-    m = tail(g, tl); rings(g, m, tl); fur(g, m, 21, 0 if K.get('pattern') == 'bars' else 6)
+    m = tail(g, tl); rings(g, m, tl); fur(g, m, 21, 0 if bodyp() in ('bars', 'soft') else 6)
     for P in near: limb(g, P)
     S = smooth([rump, mid, chest], 14, False); i = ((X[..., None] + .5 - S[:, 0]) ** 2 + (Y[..., None] + .5 - S[:, 1]) ** 2).argmin(-1); tv = np.gradient(S, axis=0); tv /= np.hypot(*tv.T)[:, None] + 1e-9
     up = (X + .5 - S[i, 0]) * tv[i, 1] - (Y + .5 - S[i, 1]) * tv[i, 0]; al = i / (len(S) - 1); b = stroke(g, [rump, mid, chest], rr[0] + f, rr[1] + f)
     if K.get('skirt'): b |= stroke(g, [(rump[0] + 1, rump[1] + 3), (mid[0], mid[1] + 4), (chest[0], chest[1] + 3)], rr[0] + 1, rr[1] + 1)
-    b = tufts(b, K['fluff'], 5); paint(g, b, 'loos', (.55, .1, -.4), R=8, line='d'); paint(g, b & (up > K.get('reach', SADDLE.get(K.get('pattern'), 1.6)) + np.sin(al * 21) * 1.1), 'ABCD', (.75, .3, -.35), R=8, line=None); fur(g, b, 31, 5 if K.get('pattern') == 'bars' else 15); mark(g, b, al * 22, up)
+    b = tufts(b, K['fluff'], 5); paint(g, b, 'loos', (.55, .1, -.4), R=8, line='d'); paint(g, b & (up > K.get('reach', SADDLE.get(bodyp(), 1.6)) + np.sin(al * 21) * 1.1), 'ABCD', (.75, .3, -.35), R=8, line=None); fur(g, b, 31, 5 if bodyp() in ('bars', 'soft') else 15); mark(g, b, al * 22, up)
     r = 7.2; q = tufts(stroke(g, [(chest[0] - 2, chest[1] - 2), (chest[0] + 2, chest[1] + 1)], r - .8, r - 1), K['fluff'], 5, (-.2, .9)); paint(g, q, 'Wwvy' if K.get('rim') else 'wwvy', (.7, .15, -.4), R=7, line=None); fur(g, q, 41, 6)
-    z = wonton_head(g, int(hd[0]), int(hd[1]) + 1, dx, blink, mood); edge(g); whiskers(g, z); return g
+    recolour(g); z = wonton_head(g, int(hd[0]), int(hd[1]) + 1, dx, blink, mood); edge(g); whiskers(g, z); return g
 def wonton_sit(tl, blink):
     P = 4; g = grid(42 + 2 * P, 40 + 2 * P); o = lambda *a: [(x + P, y + P) for x, y in a]; base = 37 + P; Y, X = np.mgrid[0:g.shape[0], 0:g.shape[1]]; x_, y_ = X - P, Y - P; f = K['fat'] - 1.6
-    m = tail(g, o((15, 33), (8, 33.6), (2.6, 31), (1.4, 26.6)) if tl % 2 == 0 else o((15, 33), (8, 33.6), (2.2, 31.6), (.4, 27.8))); rings(g, m, o((15, 33), (8, 33.6), (2.4, 31.3), (.8, 27))); fur(g, m, 21, 0 if K.get('pattern') == 'bars' else 7); ground(g, base)
+    m = tail(g, o((15, 33), (8, 33.6), (2.6, 31), (1.4, 26.6)) if tl % 2 == 0 else o((15, 33), (8, 33.6), (2.2, 31.6), (.4, 27.8))); rings(g, m, o((15, 33), (8, 33.6), (2.4, 31.3), (.8, 27))); fur(g, m, 21, 0 if bodyp() in ('bars', 'soft') else 7); ground(g, base)
     b = tufts(fill(g, o((15, 15), (27, 15), (31.4, 22), (31.4, 30), (30.4, 37), (9, 37), (6 - f, 32), (8.4 - f, 24))), K['fluff'], 5); b[base:] = False; paint(g, b, 'loos', (.55, .1, -.4), R=9, line='d')
-    paint(g, b & (x_ < 13 - (0 if not K.get('pattern') else K.get('reach', SADDLE[K['pattern']]) * 1.2 - 2) + 1.6 * np.sin(y_ * 1.1)), 'ABCD', (.8, .4, -.3), R=9, line=None); fur(g, b & (x_ < 22), 32, 5 if K.get('pattern') == 'bars' else 16); mark(g, b & (x_ < 21), y_ * 1. + 2, 13. - x_)
+    paint(g, b & (x_ < 13 - (0 if not K.get('pattern') else K.get('reach', SADDLE[bodyp()]) * 1.2 - 2) + 1.6 * np.sin(y_ * 1.1)), 'ABCD', (.8, .4, -.3), R=9, line=None); fur(g, b & (x_ < 22), 32, 5 if bodyp() in ('bars', 'soft') else 16); mark(g, b & (x_ < 21), y_ * 1. + 2, 13. - x_)
     for a, fr in ((25.4, 1), (20.2, 0)):         # short front legs
         l = fill(g, o((a, 28), (a + 5, 28), (a + 5.4, 37), (a - .4, 37)), False); paint(g, l, 'osss' if fr else 'loos', (.4, -.1, -.5), R=3, line='d'); paint(g, l & (Y >= base - 3), 'BCDD' if fr else 'ABCD', (.4, -.05, -.5), R=2.6, line=None)
     w = fill(g, o((13, 34.6), (18, 34), (20, 35.6), (19.6, 37.4), (12.4, 37.4))); w[base:] = False; paint(g, w, 'ABCD', (.35, -.2, -.7), R=2.4, line='d')
     q = tufts(fill(g, o((15, 17), (31, 17), (32.4, 23), (30, 29.6), (25, 32), (19, 29.6), (15.4, 24))), K['fluff'], 4, (-.1, .9)); q[base:] = False; paint(g, q, 'Wwvy' if K.get('rim') else 'wwvy', (.6, .05, -.45), R=7, line='s'); fur(g, q, 42, 9)
-    ground(g, base); z = wonton_head(g, 11 + P, 1 + P, 0, blink); edge(g); whiskers(g, z); return g
+    ground(g, base); recolour(g); z = wonton_head(g, 11 + P, 1 + P, 0, blink); edge(g); whiskers(g, z); return g
 def wonton_loaf(blink):
     P = 4; g = grid(46 + 2 * P, 29 + 2 * P); o = lambda *a: [(x + P, y + P) for x, y in a]; base = 28 + P; Y, X = np.mgrid[0:g.shape[0], 0:g.shape[1]]; f = K['fat'] - 1.6
     b = tufts(fill(g, o((2.6 - f, 28), (1.4 - f, 21), (6, 12.6 - f), (16, 8.6 - f), (28, 10), (38, 15), (41, 21), (39, 28))), K['fluff'], 5); b[base:] = False; paint(g, b, 'loos', (.5, .05, -.45), R=10)
-    paint(g, b & (Y - P < 17 - (0 if not K.get('pattern') else K.get('reach', SADDLE[K['pattern']]) - 1.6) + 1.6 * np.sin(X * .9)), 'ABCD', (.8, .4, -.3), R=10, line=None); fur(g, b, 33, 6 if K.get('pattern') == 'bars' else 22); mark(g, b, X * 1., 18. - Y)
+    paint(g, b & (Y - P < 17 - (0 if not K.get('pattern') else K.get('reach', SADDLE[bodyp()]) - 1.6) + 1.6 * np.sin(X * .9)), 'ABCD', (.8, .4, -.3), R=10, line=None); fur(g, b, 33, 6 if bodyp() in ('bars', 'soft') else 22); mark(g, b, X * 1., 18. - Y)
     q = tufts(fill(g, o((14, 16), (41, 16), (42, 22), (38, 28.8), (18, 28.8), (13.4, 24))), 2, 4, (0, .8)); q[base:] = False; q &= ~(X - Y > 12) | (Y - P < 24); paint(g, q, 'Wwvy' if K.get('rim') else 'wwvy', (.5, -.1, -.6), R=8, line='s'); fur(g, q, 43, 9)
     w = fill(g, o((22, 26.6), (26, 25), (31, 26), (31, 29), (22, 29))); w[base:] = False; paint(g, w, 'ABCD', (.3, -.2, -.7), R=2.4, line='d')
-    m = tail(g, o((3.6, 24), (9, 25.4), (13, 25.6))); rings(g, m, o((3.6, 24), (9, 25.4), (13, 25.6))); fur(g, m, 22, 0 if K.get('pattern') == 'bars' else 5); ground(g, base); z = wonton_head(g, 17 + P, 2 + P, 1, blink); edge(g); whiskers(g, z); return g
+    m = tail(g, o((3.6, 24), (9, 25.4), (13, 25.6))); rings(g, m, o((3.6, 24), (9, 25.4), (13, 25.6))); fur(g, m, 22, 0 if bodyp() in ('bars', 'soft') else 5); ground(g, base); recolour(g); z = wonton_head(g, 17 + P, 2 + P, 1, blink); edge(g); whiskers(g, z); return g
 def persian_head(g, x, y, dx=0, blink=0, mood='calm', stripes=True):
     M = RUFF if K.get('ruff') else FLAT; Z = np.array([list(r + r[::-1]) for r in M]); h, w = Z.shape; t = grid(w, h); T = tone(Z != '.', 9.); c = w // 2 - 1 + dx; big = bool(K.get('big'))
     shade(t, Z == 'M', 'hlos', T, (.5, .0, -.5)); shade(t, Z == 'P', 'WWwv', T, (.5, .05, -.5)); shade(t, Z == 'D', 'ABCD', T, (.55, .1, -.45)); t[Z == 'I'] = 'p'; t[Z == 'k'] = 'k'
@@ -429,7 +446,8 @@ def limb(g, P, far=0, front=False):
     fur = K['kind'] == 'persian'; r0, r1 = (3.4, 2.8) if fur else (2.5 + K['fat'] * .3, 2.1 + K['fat'] * .2); m = stroke(g, P, r0, r1); Q = smooth(P, 14, False); e = Q[-1]; Y, X = np.mgrid[0:g.shape[0], 0:g.shape[1]]
     if fur:
         paint(g, m, 'osss' if far else 'loos', (.6, .1, -.45), R=3.2, line='d')
-        if K.get('pattern') == 'bars': s_ = np.hypot(X + .5 - e[0], Y + .5 - e[1]); g[m & (s_ > 5) & (s_ % 3.6 < 1.4)] = 'C'
+        if bodyp() == 'points': paint(g, m, 'BCDD' if far else 'ABCD', (.6, .1, -.45), R=3.2, line='d')
+        if bodyp() in ('bars', 'soft'): s_ = np.hypot(X + .5 - e[0], Y + .5 - e[1]); g[m & (s_ > 5) & (s_ % 3.6 < 1.4)] = 'C'
         b = m & ((X + .5 - e[0]) ** 2 + (Y + .5 - e[1]) ** 2 <= 4.2 ** 2); paint(g, b, 'CCDD' if far else 'ABCD', (.5, .05, -.45), R=2.8, line=None); return
     paint(g, m, 'osss' if far else 'hlos', (.55, .05, -.42), R=2.6); r = 40 if front else 6.2
     paint(g, m & ((X + .5 - e[0]) ** 2 + (Y + .5 - e[1]) ** 2 <= r * r), 'wvvy' if far else 'WWwv', (.5, .05, -.45), R=2.4, line=None)
@@ -519,8 +537,9 @@ def use(which):
 def paint_rgba(g):
     """Colour a pose. The poses from here have 4 spare pixels on every side of cat.py's grid, for the fur."""
     c = {**BASE, **COAT['gray'], **K['coat']}; o = np.zeros(g.shape + (4,), np.uint8)
+    b = {**c, **K.get('body', {})}
     for k in np.unique(g):
-        if k != '.': m = g == k; o[m, :3] = hx(c[k]); o[m, 3] = 255
+        if k != '.': m = g == k; o[m, :3] = hx(c[k] if ord(k) < 256 else b[chr(ord(k) - 256)]); o[m, 3] = 255
     return o
 # every pose, and the point in cat.py's grid that stands on the ground (the same numbers as sheet.py)
 POSES = {**{f'run{i}': (lambda i=i: C.run(i), 31, 40) for i in range(6)}, 'jump': (lambda: C.jump(), 26, 43), 'fall': (lambda: C.fall(), 24, 40), 'climb0': (lambda: C.climb(0), 30, 46), 'climb1': (lambda: C.climb(1), 30, 46),

@@ -95,7 +95,7 @@ function name() { if (s.climb >= 0) return 'climb' + (Math.abs(s.vy) > 10 ? Math
 let off = 0;
 /* you can see through a gate, so nothing hides a tail that sticks through it. Whatever would be on the other side of the bars isn't drawn */
 const GATES = L.walls.filter(w => /gate/.test(w.use));
-function behindGates(X, Y) { for (const w of GATES) { if (s.y <= w.y0 + 2 || s.y - 46 >= w.y1 || s.x > w.x0 && s.x < w.x1) continue; const right = s.x >= w.x1, x = X(right ? w.x1 + 1 : w.x0 + 4), y = Y(w.y0); v.beginPath(); v.rect(0, 0, VW, y); v.rect(right ? x : 0, y, right ? VW : x, VH); v.clip(); } }
+function behindGates(X, Y) { for (const w of GATES) { if (s.y <= w.y0 + 2 || s.y - 46 >= w.y1 || s.x > w.x0 && s.x < w.x1) continue; const right = s.x >= w.x1, x = X(right ? w.x1 + 1 : w.x0 + 4), y = Y(w.y0); v.beginPath(); v.rect(0, 0, VW, y); v.rect(right ? x : 0, y, right ? VW - x : x, VH); v.clip(); } }
 function thing(k, x, y, r = 0, rest) { const q = SPR[k]; v.save(); if (rest && r) y -= (Math.abs(Math.sin(r)) * (q[2] - 4) + Math.abs(Math.cos(r)) * q[3] - q[3]) / 2; v.translate(R(x), R(y)); if (r) { v.translate(0, -q[3] / 2); v.rotate(r); v.translate(0, q[3] / 2); } v.drawImage(pics.sheet, q[0], q[1], q[2], q[3], -(q[2] >> 1), -q[3] + 1, q[2], q[3]); v.restore(); }
 function draw() {
   const cx = R(cam.x), cy = R(cam.y), X = x => x - cx, Y = y => y - cy; v.fillStyle = '#14212b'; v.fillRect(0, 0, VW, VH); v.drawImage(flat, cx - L.left, cy, VW, VH, 0, 0, VW, VH); 

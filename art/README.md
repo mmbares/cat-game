@@ -10,10 +10,11 @@ Every picture in the game is made by these scripts. Run them from the `cat-game`
     CANVAS=640x360 python3 art/sheet1.py
     CANVAS=2588x560 LEFT=36 python3 art/home2.py
     CANVAS=640x360 python3 art/sheet2.py
+    CANVAS=1500x830 LEFT=260 python3 art/house4.py
 
-The first three make Over the rooftops, the next two make Breakfast time, and the last two make Out the window (home2.py uses yard2.py and green2.py).
+The first three make Over the rooftops, the next two make Breakfast time, the next two make Out the window (home2.py uses yard2.py and green2.py), and the last one makes Behind the walls: house.png behind the cat and front.png over it.
 
-sheet4.py makes the moving things for the plain-shapes version of Behind the walls. It needs only Pillow: `python3 art/sheet4.py`.
+sheet4.py makes the moving things for Behind the walls. It needs only Pillow: `python3 art/sheet4.py`. It writes to `blockout4`, so copy `sheet.png` and `sprites.js` from there to `level4`.
 
 trees.py paints trees to choose from. Run `TREE=none` with the home2.py line first, then `CANVAS=440x560 LEFT=-1980 python3 art/trees.py 1234` for the four branch layouts, or `ABCD` for the four kinds of tree.
 

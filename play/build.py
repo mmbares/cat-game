@@ -6,9 +6,10 @@ FONTS='<style>'+''.join(f"@font-face{{font-family:'{n}';font-weight:{w};font-dis
 # folder, number, name, what to say, picture, where the thumbnail is cut from (level x, y), cat pose and where it stands
 LEVELS=[('level1','Level 1','Breakfast time','Get to the box on top of the china cupboard.','home.png',(226,246),'sit0',(317,376)),
         ('level2','Level 2','Out the window','Through the yard and into the greenhouse.','yard.png',(1990,286),'sit0',(2136,402)),
-        ('page','Level 6, a preview','Over the rooftops','Two houses, an alley and the roofs. Much harder. Levels 3 to 5 are not built yet.','town.png',(700,640),'sit0',(885,700)),
+        ('level4','Level 4','Behind the walls','Up a tall house, through its vents and low gaps.','house.png',(800,164),'sit0',(1000,334)),
+        ('page','Level 6, a preview','Over the rooftops','Two houses, an alley and the roofs. Much harder. Levels 3 and 5 are not built yet.','town.png',(700,640),'sit0',(885,700)),
         ('testroom','Test room','Three new moves','Knock it into place, squeeze, wall kick. Plain shapes, to try how they feel.','flat.png',(280,316),'bat',(552,400))]
-NEXT=2          # levels before this one offer a Next level button
+NEXT=3          # levels before this one offer a Next level button
 def thumb(d,pic,at,pose,cat):
     src=open(f'{d}/level.js').read(); left=int(re.search(r'left:\s*(-?\d+)',src).group(1)); spr=json.loads(re.search(r'const SPR = (\{.*?\});',open(f'{d}/sprites.js').read(),re.S).group(1)); im=Image.open(f'{d}/{pic}').convert('RGBA'); x,y=at; t=im.crop((x-left,y,x-left+320,y+180)); r=spr[pose]; c=Image.open(f'{d}/sheet.png').convert('RGBA').crop((r[0],r[1],r[0]+r[2],r[1]+r[3])); t.alpha_composite(c,(cat[0]-x-34,cat[1]-y-48)) if 0<=cat[0]-x-34 and 0<=cat[1]-y-48 else None
     o=io.BytesIO(); t.convert('RGB').resize((640,360),0).save(o,'PNG'); return 'data:image/png;base64,'+base64.b64encode(o.getvalue()).decode()
@@ -23,6 +24,7 @@ const go=()=>{if(!document.getElementById('wait').hidden)return setTimeout(go,40
 def page(i,d,pic):
     s=open(f'{d}/index.html').read(); s=re.sub(r'<link[^>]*fonts\.g[^>]*>\n?','',s); s=s.replace('</head>',FONTS+'</head>',1)
     pics={'sheet.png':uri(f'{d}/sheet.png','image/png'),pic:uri(f'{d}/{pic}','image/png')}
+    if os.path.exists(f'{d}/front.png'): pics['front.png']=uri(f'{d}/front.png','image/png')      # the part of the picture that goes over the cat
     first="<script>{const F="+json.dumps(pics)+",d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,F[v]||v)}})}</script>\n"
     s=s.replace('<script src="engine.js">',first+'<script src="engine.js">',1); s=re.sub(r'<script src="([\w.]+)"></script>',lambda m:'<script>\n'+open(f'{d}/{m.group(1)}').read().replace('</script','<\\/script')+'\n</script>',s)
     return s.replace('</body>',BACK.replace('NEXT','true' if i<NEXT else 'false')+'</body>')

@@ -1,13 +1,13 @@
-# Cat game
+# A cat game
 
-A cozy 2D platformer about a cat, written in plain JavaScript. It runs in a web browser and has no libraries to install. "Cat game" is a working name.
+A cozy 2D platformer about a cat, written in plain JavaScript. It runs in a web browser and has no libraries to install.
 
 ## Play
 
 - **One level:** double-click `index.html` in its folder.
 - **The whole game in one file:** run the build below, then double-click `out/Cat game.html`. It works offline.
 
-Arrow keys or WASD move, Space jumps, and R goes back to the last safe spot. A controller works too. On the front page, pick a cat, then a level. Wonton is there from the start. Charlie joins once you have knocked off 15 different things across the levels, and Biscuit at 30. A level opened on its own always has the ginger cat.
+Arrow keys or WASD move, Space jumps, and R goes back to the last safe spot. A controller works too. On the front page, choose Continue or Levels, or go up to a sleeping cat to play as that one. Wonton is there from the start. Charlie joins once you have knocked off 15 different things across the levels, and Biscuit at 30. The list of levels shows how much is knocked off and the best time for each, and the windows outside light up for finished levels. T in that list opens the test room. A level opened on its own always has the ginger cat.
 
 ## Latest build
 
@@ -19,7 +19,7 @@ Update it every time a finished change reaches `main`, always at that same link:
 2. Run the checks below, then `python3 play/build.py`.
 3. Publish `out/Cat game.html` as `index.html` of the existing artifact, slug `a78ba507-92b0-4487-85d1-28ddc722d39f`. Look up its live version first and pass that as the base version. Leave out the title to keep it, and use the build number as the label. Never make a second artifact.
 
-A new level appears in the build once it has a line in `LEVELS` in `play/build.py`.
+A new level appears in the build once it has a line in `LEVELS` in `play/build.py`: its folder, number, name and picture. Its house outside the window is already drawn, under `level6` and `level7`.
 
 ## Folders
 
@@ -46,7 +46,7 @@ Each folder has its own copy of `engine.js`. There are two versions. `testroom`,
 
 `level4` and `blockout4` also share `sheet.png` and `sprites.js`, so copy those too. `level5` and `blockout5` have a sheet of their own, with the builders' things (art/sheet5.py).
 
-In `testroom`, `blockout3` and `blockout4`, `flat.png` is only the picture for the card on the front page. In `testroom` and `level4`, `sheet.png` includes the flattened cat, which the scripts in `art` can't redraw yet.
+In `testroom`, `blockout3` and `blockout4`, `flat.png` is a still picture of the level. In `testroom` and `level4`, `sheet.png` includes the flattened cat, which the scripts in `art` can't redraw yet.
 
 ## Build and check
 
@@ -57,4 +57,4 @@ Run these from the top folder. The check needs Node. The rest needs Python 3.
     node check/check.js level1        # also level2, level3, level4, level5, blockout3, blockout4 or blockout5, or no name for Over the rooftops
     node check/test-room.js           # the test room
     python3 check/browser.py level1   # also level2, level3, level4, level5, blockout3, blockout4, blockout5 or page; needs Chrome
-    python3 check/menu.py             # the front page and the cats, after a build; needs Chrome
+    python3 check/menu.py             # the front page, the level list and the cats, after a build; needs Chrome

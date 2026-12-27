@@ -28,6 +28,8 @@ solid3.py is for things made of several parts, such as the couch. Describe the p
 
 cats.py draws the playable cats: Wonton, Charlie and Biscuit. After a change to one of them, run `CANVAS=640x360 python3 art/catsheet.py`. It puts every pose in `play/cats`, along with the cat in the box and the flattened crawl, and the build swaps those in by name. The levels' own `sheet.png` files keep the ginger cat from cat.py, so a new level needs nothing extra. If a level gets a new cat pose, add it to catsheet.py too. The build stops and says so if one is missing.
 
+menu.py draws the front page: the window seat, the lit windows for finished levels and the sleeping cats. Run `CANVAS=640x360 python3 art/menu.py` after changing it, or after changing a cat.
+
 How the cat goes with the furniture, in every level:
 
 - Tables, chairs, stools, benches, shelves, counters and cupboards are not solid. The cat walks in front of them, and jumps up in front of them to land on top. `lanes` in `level.js` says where, and how many pixels lower the cat is drawn there, so its paws are below the feet of the furniture.

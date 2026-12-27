@@ -6,3 +6,5 @@ playwright
 numpy
 opencv-python
 matplotlib
+fonttools
+brotli

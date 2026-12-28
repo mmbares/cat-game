@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The rainy gap</title>
+<meta name="claude:search" content="Level 7 of a cat platformer, playable in plain shapes before any art is painted. On a rainy evening the cat kicks its way up two narrow gaps between apartment buildings, in and out of lit windows, to a cardboard box on the top floor. Arrow keys and one jump button, a controller or touch, with a demo run and a map of the whole level.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Pixelify+Sans:wght@600&display=swap">
+<style>
+:root{color-scheme:dark;--ground:#12363f;--deep:#0c2830;--ink:#fbf0d6;--soft:#b9cfc6;--wood:#a5714c;--lit:#e6b784;--shade:#6f4836;--coral:#d9695a;--goal:#b98cf0}
+*{box-sizing:border-box;min-width:0}
+html{height:100%}
+body{margin:0;min-height:100%;background:var(--ground);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Pixelify Sans",Figtree,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+p{margin:0}
+button{font:600 15px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);background:#1c4d58;border:0;border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer;touch-action:manipulation}
+button:hover{background:#25616d}
+button[aria-pressed=true]{background:var(--ink);color:#12363f}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--goal);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1312px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header.wrap{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;padding-top:20px;padding-bottom:12px}
+h1{font-size:clamp(30px,5vw,40px)}
+header p{color:var(--soft)}
+#stage{background:var(--wood);border-top:3px solid var(--lit);border-bottom:4px solid var(--shade);padding:9px}
+#stage:fullscreen{display:grid;place-items:center;background:#0c1a20;border:0;padding:0}
+.shell{position:relative;width:100%}
+#stage:fullscreen .shell{width:min(100vw,calc(100vh*16/9))}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:var(--deep);touch-action:none}
+#wait{position:absolute;inset:0;display:grid;place-items:center;background:var(--deep);font-size:18px}
+#hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--ink);color:#12363f;white-space:nowrap;box-shadow:0 3px 0 #0c1a20}
+#over{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;background:rgba(12,40,48,.82);padding:16px}
+#over h2{font-size:clamp(28px,6vw,44px)}
+#over p{font-size:18px}
+.pair{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding-top:6px}
+#over button:focus{outline:3px solid var(--goal);outline-offset:2px}
+#over button{background:var(--ink);color:#12363f}
+#hud{display:flex;flex-wrap:wrap;gap:2px 22px;padding:10px 0 12px;font-size:16px}
+#hud b{font-weight:700;font-variant-numeric:tabular-nums}
+#where{font-weight:700;flex:1 1 150px}
+</style>
+<header class="wrap">
+<h1>The rainy gap</h1>
+<p>Level 7, in plain shapes. The box is on the top floor on the right. Between two buildings, jump at a wall and press jump again to kick off it.</p>
+</header>
+<main>
+<div class="wrap">
+<div id="stage"><div class="shell">
+<canvas id="game" width="640" height="360" tabindex="0" role="application" aria-label="Game view. Arrow keys move, Space jumps."></canvas>
+<div id="wait">Loading the level</div>
+<button id="hint" hidden>Demo run. Click to play</button>
+<div id="over" hidden><h2>In the box</h2><p id="done"></p><p id="left"></p><div class="pair"><button id="keep">Keep looking</button><button id="again">Play again</button></div></div>
+</div></div>
+<div id="hud"><span id="where">Demo run</span><span>Knocked off here <b id="here">0 of 2</b></span><span>In total <b id="all">0 of 9</b></span><span>Time <b id="clock">0:00.0</b></span></div>
+</div>
+<style>
+#touch{display:none;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;user-select:none;-webkit-user-select:none}
+@media (pointer:coarse) and (max-height:700px){header.wrap{padding-top:10px;padding-bottom:8px}header p{display:none}}
+@media (pointer:coarse){#touch{display:flex}#keys,#back{display:none!important}}
+#dpad{position:relative;width:148px;height:148px;border-radius:50%;background:#0c2830;touch-action:none;flex:none}
+#dpad::before,#dpad::after{content:"";position:absolute;background:#1c4d58;border-radius:8px}
+#dpad::before{left:50px;top:12px;width:48px;height:124px}
+#dpad::after{left:12px;top:50px;width:124px;height:48px}
+#knob{position:absolute;left:49px;top:49px;width:50px;height:50px;border-radius:50%;background:var(--ink);z-index:1}
+.acts{display:flex;gap:12px;align-items:flex-end}
+.acts button{border-radius:50%;padding:0;touch-action:none}
+#t-jump{background:var(--coral);color:#fff;width:112px;height:112px;font-size:18px}
+#t-back{width:72px;height:72px;font-size:14px;line-height:1.15}
+.acts .on{filter:brightness(.82)}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:520px){header,#hud{display:none}#stage{width:min(100%,calc((100vh - 6px)*16/9));margin:0 auto;padding:0;border:0}#touch{position:fixed;left:0;right:0;bottom:10px;max-width:none;padding-bottom:0;pointer-events:none;z-index:2}#touch>*{pointer-events:auto;opacity:.82}}
+</style>
+<div id="touch" class="wrap">
+<div id="dpad" role="group" aria-label="Direction pad"><div id="knob"></div></div>
+<div class="acts"><button id="t-back">Back</button><button id="t-jump">Jump</button></div>
+</div>
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:18px}
+#play{background:var(--coral);color:#fff}
+#play:hover{background:#c95a4c}
+.keys{display:flex;flex-wrap:wrap;gap:8px 26px;padding-bottom:20px;color:var(--soft)}
+.keys b{color:var(--ink)}
+kbd{font:600 14px/1 Figtree,system-ui,sans-serif;display:inline-block;background:var(--ink);color:#12363f;border-radius:4px;padding:5px 8px;margin:0 2px;box-shadow:0 2px 0 var(--lit)}
+#parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding-bottom:26px}
+@media(max-width:700px){#parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#parts button{min-height:52px;text-align:left;padding:8px 14px}
+h2{font-size:26px}
+</style>
+<div class="wrap keys" id="keys">
+<span><b>Move</b> <kbd>Arrows</kbd> or <kbd>WASD</kbd></span>
+<span><b>Jump</b> <kbd>Space</kbd></span>
+<span><b>Wall kick</b> <kbd>Space</kbd> again at an outside wall</span>
+<span><b>Back to the last window</b> <kbd>R</kbd></span>
+<span><b>Controller</b> stick or D-pad, <kbd>A</kbd> jumps, <kbd>Y</kbd> goes back</span>
+</div>
+<div class="wrap tools">
+<button id="play">Play from the start</button><button id="watch">Watch a run</button><button id="back">Back to the last window</button><button id="slow" aria-pressed="false">Slower, 70%</button><button id="names" aria-pressed="true">Names</button><button id="sound" aria-pressed="false">Sound</button><button id="full">Full screen</button>
+</div>
+<style>
+#parts{grid-template-columns:repeat(3,minmax(0,240px));padding-bottom:28px}
+@media(max-width:560px){#parts{grid-template-columns:minmax(0,1fr)}}
+.plan{background:var(--ink);color:#1d3a42;padding-top:26px;padding-bottom:36px}
+.plan h2{padding-bottom:6px}
+.plan p{max-width:62ch;padding-bottom:14px}
+.pan{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:4px}
+#map{width:100%;min-width:900px;aspect-ratio:1860/1010;background:#4f8c9c}
+.plan ol{list-style:none;margin:0;padding:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px 30px}
+.plan li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}
+.plan li i{font:700 15px/28px Figtree,system-ui,sans-serif;width:28px;height:28px;border-radius:50%;background:#7a3fc0;color:#fff;text-align:center}
+.plan b{display:block}
+</style>
+<div class="wrap"><div id="parts"><button aria-pressed="false">Start in the flower shop</button><button aria-pressed="false">Start at the second gap</button><button aria-pressed="false">Start at the bedroom window</button></div></div>
+<section class="plan"><div class="wrap"><h2>The whole level</h2>
+<p>The dotted line is the demo run, which includes the side trip to the laundry room and knocks off all nine things.</p>
+<div class="pan" tabindex="0" role="group" aria-label="Map of the level, scrolls sideways on a phone"><canvas id="map" width="1860" height="1010" role="img" aria-label="Side view of three apartment buildings with two narrow gaps between them, with the demo run drawn as a dotted line and seven numbered parts"></canvas></div>
+<ol>
+<li><i>1</i><span><b>Introduce</b>The first gap, with solid ground below. Jump at the wall, press jump again, and the cat kicks across.</span></li>
+<li><i>2</i><span><b>Breathe</b>Through a kitchen, from window to window.</span></li>
+<li><i>3</i><span><b>Side trip</b>Down to the laundry room at the bottom of the second gap, for the iron.</span></li>
+<li><i>4</i><span><b>Practice</b>Up the second gap, higher this time, into the bedroom.</span></li>
+<li><i>5</i><span><b>Twist</b>Back the other way through the bedroom, out onto the fire escape.</span></li>
+<li><i>6</i><span><b>Peak</b>Up the top of the first gap, from the fire escape to the roof.</span></li>
+<li><i>7</i><span><b>Payoff</b>Over the roof, where the pigeons sit, through the last window and into the box.</span></li>
+</ol></div></section>
+</main>
+<script src="engine.js"></script>
+<script src="level.js"></script>
+<script src="demo.js"></script>
+<script src="sprites.js"></script>
+<script src="blocks.js"></script>
+<script src="near.js"></script>
+<script src="weather.js"></script>
+<script src="game.js"></script>
+<script>
+{ /* the map: the same plain shapes, with the demo run played through once to find its path */
+const m=document.getElementById('map'),c=m.getContext('2d'),T=0;c.imageSmoothingEnabled=false;c.translate(-LEVEL.left,-T);c.drawImage(__game.flat,LEVEL.left,0);c.drawImage(__game.front,LEVEL.left,0);
+c.fillStyle='#ffe6a3';c.strokeStyle='#16222c';c.lineWidth=2;c.beginPath();c.rect(LEVEL.goal[0]-2,LEVEL.goal[1]-2,54,28);c.fill();c.stroke();
+const p=LEVEL.spots[0],s=spawn(LEVEL,p.x,p.y,1);let n=0;for(const t of DEMO.split(' ')){const q=t.charCodeAt(0)-48,k={x:Math.floor(q%9/3)-1,y:q%9%3-1,jump:q>=9};for(let i=0;i<+t.slice(1);i++){const x=s.x,y=s.y;step(LEVEL,s,k);if((x!==s.x||y!==s.y)&&n++%4===0){c.fillStyle='#16222c';c.fillRect(s.x-3,s.y-13,6,6);c.fillStyle='#fdc274';c.fillRect(s.x-2,s.y-12,4,4)}}}
+c.font='700 22px Figtree, system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';[[540,825],[830,640],[1312,740],[1122,560],[830,440],[540,420],[1010,210]].forEach(([x,y],i)=>{c.fillStyle='#fbf0d6';c.beginPath();c.arc(x,y,18,0,7);c.fill();c.fillStyle='#7a3fc0';c.beginPath();c.arc(x,y,15.5,0,7);c.fill();c.fillStyle='#fff';c.fillText(i+1,x,y+1)});
+}
+</script>
+</body>
+</html>

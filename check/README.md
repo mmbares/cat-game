@@ -22,10 +22,11 @@ It ends with PASSED or FAILED. `FAIL` means fix it. `LOOK` means it works, but s
 | 6. Empty stretches | Finds long floors with nothing to do, and falls that take long to undo |
 | 7. The picture | Once a level is drawn, the picture fits the level, something is drawn under every floor, no shelf is bare, every slanted edge leans the same way, and every floor still shows up in the level's own light. For colours and outlines the light from `light/` (made by art/mood.py) is taken off first |
 | 8. Stripes and moving things | Everything that bounces is red and cream striped, nothing else is, and the ending box leans like the houses |
-| 9. How hard it is | The level uses only what earlier levels taught, and its jumps, timing and falls suit its step in the guide |
+| 9. How hard it is | The level uses only what earlier levels taught, its jumps, timing and falls suit its step in the guide, and wall kicks work without exact timing |
 
 - `rules/` has one file per level, picked by the level's name: ways through, shortcuts, limits and the demo's route. Change it when that level is meant to change.
 - `guide.js` holds the numbers from the level design guide: difficulty steps, and the order things are taught in. They hold for every level.
+- Wall kicks: the searches kick off any wall that has `kick`. `kicks` in a level's rules lists the climbs that have to work for somebody who presses late or lets go early, and part 9 plays each of them 400 times.
 - `solve.js` finds a new run for the demo (`node check/solve.js level1`). Run it only when the route was meant to change.
 - `browser.py` plays the finished page with real buttons on desktop and phone sizes. It also stands the cat beside every wall and piece of furniture and fails if the cat is drawn over its front. It also needs Python, Playwright and Chrome.
 - `menu.py` tries the front page of the finished build: picking a cat with the mouse, keyboard and controller, every cat in every level, unlocking Charlie and Biscuit, and older saved games. Run `play/build.py` first.

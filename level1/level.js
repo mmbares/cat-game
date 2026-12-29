@@ -54,6 +54,8 @@ const LEVEL = {
   starts: [{ name: 'Living room', spot: 0 }, { name: 'Kitchen', spot: 1 }],
   reacts: ['the toast pops up when the cat lands on the counter beside the toaster'],
   goal: [540, up(222), 590, up(196)],
+  // Jamb coordinates in world space. Art and dust use the same openings.
+  daylight: {head: 189, sill: 326, rail: 258, run: 1.03, windows: [[50,160],[620,744],[958,1036],[1274,1384]]},
   toaster: 1224
 };
 if (typeof module !== 'undefined') module.exports = LEVEL;

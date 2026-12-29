@@ -25,9 +25,13 @@ def thumb(d,pic,at):
 def sheet(d,c):
     """The level's sheet.png with this cat in place of the ginger one."""
     im=Image.open(f'{d}/sheet.png').convert('RGBA'); S=sprites(d)
+    box_strip=Image.open(f"play/cats/{c}-breakfast.png").convert("RGBA") if d=="level1" else None
     for p in WHERE:
         if p not in S: continue
         x,y,w,h=S[p]; q=pose(c,p); assert q.size==(w,h),f'{d}: {p} is not the size catsheet.py draws'; im.paste(q,(x,y))
+        if box_strip is not None and p in ("box0","box1","box2"):
+            a=int(p[-1])*w
+            im.paste(box_strip.crop((a,0,a+w,h)),(x,y))
     left=[p for p in S if re.match(r'(run|jump|fall|climb|sit|blink|perch|look|bat|flat|box)\d*$',p) and p not in WHERE and p!='box']; assert not left,f'{d}: catsheet.py does not draw {left}'
     return png(im)
 BACK='''<style>#game:focus-visible{outline:0}</style>

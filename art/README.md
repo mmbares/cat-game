@@ -1,13 +1,24 @@
 # Drawing code
 
+## Playable cats
+
+Run `CANVAS=640x360 python3 art/catsheet.py` from the repository root. After drawing the poses this invokes `art/coat.js` with Node and ImageMagick (convert). It finishes each fresh sprite sheet once, using nose positions to align the eyes and whiskers. Run `node art/breakfast-finish.js` followed by `python3 play/build.py` to refresh every player choice, portrait and level preview.
+
+## Breakfast time knock-offs
+
+Run `node art/breakfast-props.js` from the repository root after rebuilding the Level 1 sprite sheet. The script reads the sprite rectangles in `level1/sprites.js` and replaces only the eight knock-off designs. Both mugs use one design. After rebuilding the coats and knock-offs, run `node art/breakfast-finish.js`. It applies the cardboard texture using the empty box from box.py as a mask, draws the toaster and bread, and prepares the three occupied box frames per cat. Run `python3 play/build.py` to pack the game.
+
+## Backgrounds
+
+
+Breakfast time requires Node and ImageMagick (convert). The painted atlas supplies the surface textures. The daylight settings in level1/level.js place all four windows, the direct light in art/breakfast-windows.js and the airborne dust in level1/game.js. The three horizontal strips join at the arch and the stove. Edit the registration points in breakfast.js when changing the painting. The base cutaway comes from breakfast-frame.png. breakfast-exterior.js paints the dawn sky, roof, chimney, birds, masonry reveals and paving before the contrast pass. The script also builds the sofa overlay and a per-channel light map that records the contrast adjustment. The existing sheet.png supplies the moving sprites. The legacy home1.py and sheet1.py are only needed to reconstruct the old painting.
 Every picture in the game is made by these scripts. Run them from the `cat-game` folder, in this order. They need Python with numpy, opencv-python, matplotlib and Pillow.
 
     mkdir -p out
     CANVAS=720x400 python3 art/rooms.py
     CANVAS=2208x1024 LEFT=96 python3 art/town.py
     CANVAS=640x360 python3 art/sheet.py
-    CANVAS=1696x480 LEFT=36 python3 art/home1.py
-    CANVAS=640x360 python3 art/sheet1.py
+    node art/breakfast.js
     CANVAS=2588x560 LEFT=36 python3 art/home2.py
     CANVAS=640x360 python3 art/sheet2.py
     CANVAS=2456x710 LEFT=170 python3 art/house3.py
@@ -15,7 +26,7 @@ Every picture in the game is made by these scripts. Run them from the `cat-game`
     CANVAS=1630x890 LEFT=230 python3 art/house5.py
     CANVAS=1860x1010 LEFT=60 python3 art/house7.py
 
-The first three make Over the rooftops, the next two make Breakfast time, and the next two make Out the window (home2.py uses yard2.py and green2.py). house3.py makes Curtain call, house4.py makes Behind the walls, house5.py makes The hollow house and house7.py makes The rainy gap: house.png behind the cat, and front.png (walls) and near.png (furniture) over it. Whatever is nearer than the cat goes over it. In a room, paint things from right to left: a thing stands in front of the left side of its right-hand neighbour.
+The first three make Over the rooftops, the next one makes Breakfast time, and the next two make Out the window (home2.py uses yard2.py and green2.py). house3.py makes Curtain call, house4.py makes Behind the walls, house5.py makes The hollow house and house7.py makes The rainy gap: house.png behind the cat, and front.png (walls) and near.png (furniture) over it. Whatever is nearer than the cat goes over it. In a room, paint things from right to left: a thing stands in front of the left side of its right-hand neighbour.
 
 In Curtain call, furniture that the cat jumps up in front of stands back against the wall (set_back in house3.py). Furniture that the cat sits in is solid, with its near half over the cat.
 
@@ -32,7 +43,7 @@ cats.py draws the playable cats: Wonton, Charlie and Biscuit. After a change to 
 How the cat goes with the furniture, in every level:
 
 - Tables, chairs, stools, benches, shelves, counters and cupboards are not solid. The cat walks in front of them, and jumps up in front of them to land on top. `lanes` in `level.js` says where, and how many pixels lower the cat is drawn there, so its paws are below the feet of the furniture.
-- Things the cat sits in (couch, armchair, bed) have their near arms and posts in `near.png`, which goes over the cat while it sits there. `near.py` cuts them out of the pictures of Breakfast time and Over the rooftops. Run it again when one of those pictures changes.
+- Things the cat sits in (couch, armchair, bed) have their near arms and posts in `near.png`, which goes over the cat while it sits there. For Breakfast time, `node art/breakfast.js` generates the updated sofa overlay. The legacy `near.py` also writes Level 1’s old overlay when it refreshes Over the rooftops. After running it (including via `mood.py page`), run `node art/breakfast.js` again to restore the painted Level 1 overlay.
 - Inside a wall the cat is hidden: it shows through the opening, not over the wall. The opened duct of a vent starts behind the frame of the vent and has no left end.
 - Beside a low opening (`LEVEL.gaps`) a cat that sits still is drawn clear of the opening, so the wall never cuts its face (near.js). check/browser.py sits it at both ends of every gap to test this.
 - The tree that closes off a yard is the broad old spruce in art/spruce.py, on every level.

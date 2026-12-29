@@ -31,3 +31,6 @@ def sheet(n):
 if __name__ == '__main__':
     for n in T.CATS: pos = sheet(n)
     json.dump(pos, open('play/cats/where.json', 'w'))
+    # Finish each pose after the rigs and box masks have been rasterized.
+    import subprocess
+    subprocess.run(["node", "art/coat.js"], check=True)

@@ -217,6 +217,10 @@ def main(names):
         subprocess.run(['node','art/breakfast.js'],cwd=GAME,check=True)
         names=[n for n in names if n!='level1']
         if not names: return
+    if "level2" in names:
+        subprocess.run(["node", "art/window.js"], cwd=GAME, check=True)
+        names = [n for n in names if n != "level2"]
+        if not names: return
     me=os.path.abspath(__file__)
     with tempfile.TemporaryDirectory() as T:
         def run(cwd,canvas,left,*a): subprocess.run([sys.executable,*a],cwd=cwd,check=True,stdout=subprocess.DEVNULL,env={**os.environ,'CANVAS':canvas,'LEFT':str(left),'OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1'})

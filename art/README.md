@@ -1,5 +1,7 @@
 # Drawing code
 
+Before a new paint pass, follow [the level painting guide](PAINTING-GUIDE.md) for real-world research, room identity, architectural realism, natural platforms, collectible painting and visual QA.
+
 ## Playable cats
 
 Run `CANVAS=640x360 python3 art/catsheet.py` from the repository root. After drawing the poses this invokes `art/coat.js` with Node and ImageMagick (convert). It finishes each fresh sprite sheet once, using nose positions to align the eyes and whiskers. Run `node art/breakfast-finish.js` followed by `python3 play/build.py` to refresh every player choice, portrait and level preview.
@@ -12,6 +14,12 @@ Run `node art/breakfast-props.js` from the repository root after rebuilding the 
 
 
 Breakfast time requires Node and ImageMagick (convert). The painted atlas supplies the surface textures. The daylight settings in level1/level.js place all four windows, the direct light in art/breakfast-windows.js and the airborne dust in level1/game.js. The three horizontal strips join at the arch and the stove. Edit the registration points in breakfast.js when changing the painting. The base cutaway comes from breakfast-frame.png. breakfast-exterior.js paints the dawn sky, roof, chimney, birds, masonry reveals and paving before the contrast pass. The script also builds the sofa overlay and a per-channel light map that records the contrast adjustment. The existing sheet.png supplies the moving sprites. The legacy home1.py and sheet1.py are only needed to reconstruct the old painting.
+
+For Out the window, run `node art/window.js` from the repository root with ImageMagick installed. The three overlapping views of `art/window.png` are registered to the laundry, yard and greenhouse in world coordinates. The script cuts four walk-through openings into the side walls, lights the scene, updates `check/light/level2.png` and copies each foreground post from the finished background through the masks in the existing Level 2 sheet. It copies shared cat and box sprites from the Level 1 sheet and finishes the ambient laundry from `art/window-props.png`. The nine distinct knock-off paintings in `art/window-knocks.png` are registered by `art/window-knocks.js` to their original sprite cells and resting anchors. The greenhouse pot is a leafy basil seedling, distinct from the kitchen flower pot; both greenhouse collectible instances use the same sprite. To regenerate the original sprite masks from scratch, run the legacy home2.py and sheet2.py commands below first.
+
+The details pass in `art/window-details.js` keeps laundry-room ticking distinct from the floral paper in Breakfast time. The greenhouse uses a plain aluminium gable, regular rectangular glazing from `art/window-glass.png`, a hinged vent, suspension chains and a brick plinth. The five tree perches retain the original painted silhouettes with fine bark accents. The laundry appliances use the same front width, and the roof panes show the hedge behind the glazing.
+The fence pass in `art/window-fence.js` registers all dog-ear boards to a continuous world-space grid, preserving the clothesline, furniture, foliage and perspective return; grain and dappled light vary independently of board dimensions.
+
 Every picture in the game is made by these scripts. Run them from the `cat-game` folder, in this order. They need Python with numpy, opencv-python, matplotlib and Pillow.
 
     mkdir -p out
@@ -21,12 +29,13 @@ Every picture in the game is made by these scripts. Run them from the `cat-game`
     node art/breakfast.js
     CANVAS=2588x560 LEFT=36 python3 art/home2.py
     CANVAS=640x360 python3 art/sheet2.py
+    node art/window.js
     CANVAS=2456x710 LEFT=170 python3 art/house3.py
     CANVAS=1580x830 LEFT=340 python3 art/house4.py
     CANVAS=1630x890 LEFT=230 python3 art/house5.py
     CANVAS=1860x1010 LEFT=60 python3 art/house7.py
 
-The first three make Over the rooftops, the next one makes Breakfast time, and the next two make Out the window (home2.py uses yard2.py and green2.py). house3.py makes Curtain call, house4.py makes Behind the walls, house5.py makes The hollow house and house7.py makes The rainy gap: house.png behind the cat, and front.png (walls) and near.png (furniture) over it. Whatever is nearer than the cat goes over it. In a room, paint things from right to left: a thing stands in front of the left side of its right-hand neighbour.
+The first three make Over the rooftops, the next one makes Breakfast time, and the next three make Out the window (home2.py uses yard2.py and green2.py). house3.py makes Curtain call, house4.py makes Behind the walls, house5.py makes The hollow house and house7.py makes The rainy gap: house.png behind the cat, and front.png (walls) and near.png (furniture) over it. Whatever is nearer than the cat goes over it. In a room, paint things from right to left: a thing stands in front of the left side of its right-hand neighbour.
 
 In Curtain call, furniture that the cat jumps up in front of stands back against the wall (set_back in house3.py). Furniture that the cat sits in is solid, with its near half over the cat.
 
@@ -55,7 +64,7 @@ Every finished level has a mood of its own, on purpose: Breakfast time is early 
     python3 art/mood.py level3 page      only these levels
     python3 art/mood.py                  all five, about 4 minutes
 
-- After a change to a level's picture, run mood.py for it **instead of** home1.py, home2.py, house3.py, house4.py or town.py. It runs them itself, in a folder of its own. Running one of those by hand puts plain daylight back into the level.
+- After a change to a level's picture, run mood.py for it **instead of** home1.py, home2.py, house3.py, house4.py or town.py. It calls the Node painters directly for Breakfast time and Out the window, and runs the other painters in a folder of its own. Running one of those by hand puts plain daylight back into the level.
 - It only changes sky, light and colour, plus things that are only for looks (ceiling lamps, a mirror light, chimney smoke, fallen leaves, puddles). Floors and walls stay where they are.
 - It cuts `front.png`, `near.png` and the wall posts in `sheet.png` out of the lit picture again, so nothing that goes over the cat is in another light.
 - It leaves the light it used in `check/light`. The level check takes that light off again to look for outlines and stripes.

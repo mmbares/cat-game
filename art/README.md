@@ -1,6 +1,6 @@
 # Drawing code
 
-Before a new paint pass, follow [the level painting guide](PAINTING-GUIDE.md) for real-world research, room identity, architectural realism, natural platforms, collectible painting and visual QA.
+Before a new paint pass, follow [the level painting guide](PAINTING-GUIDE.md) for real-world research, room identity, architectural realism, natural platforms, collectible painting and visual QA. All refinements must also complete the [visual acceptance gate](../docs/art-review-checklist.md), using the [reference register](../docs/art-reference-register.md). Correct geometry and materials before environmental lighting and the final grade; derive foreground layers from the lit result. A passing level check is not a visual approval.
 
 ## Playable cats
 

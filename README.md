@@ -52,6 +52,8 @@ In `testroom`, `blockout3` and `blockout4`, `flat.png` is only the picture for t
 
 ## Build and check
 
+Contributors: start with [AGENTS.md](AGENTS.md). Art work follows the [painting guide](art/PAINTING-GUIDE.md), [reference register](docs/art-reference-register.md) and [visual acceptance checklist](docs/art-review-checklist.md). See [art-specific validation](check/README.md#art-specific-validation) for pixel-scope checks and the review-record gate. Review candidates stay on the approved work branch; do not publish or merge without explicit approval.
+
 Run these from the top folder. The check needs Node. The rest needs Python 3.
 
     pip install -r requirements.txt

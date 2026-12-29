@@ -34,3 +34,16 @@ It ends with PASSED or FAILED. `FAIL` means fix it. `LOOK` means it works, but s
 What it cannot tell you: whether a thing is recognizable at a glance, whether a room is cluttered, whether a jump feels good, or whether a level is fun. Those need a person to look.
 
 A new level starts in plain shapes: copy `blockout2` (or `blockout`, for a level that stays inside one house), change `level.js`, and `blocks.js` draws it. Give it a name of its own and its own file in `rules/`, because the check picks the rules by the level's name. `blockout2` is the first layout of Out the window, and the finished level has moved on since, so the check will complain about it as it is. Set `picture` to null in its rules until the art is ready. If the cat goes outside, set `top` in `level.js` to the highest it can ever get: the check then makes sure it never reaches the roofs.
+
+## Art-specific validation
+
+Read the [mandatory painting workflow](../art/PAINTING-GUIDE.md), [reference register](../docs/art-reference-register.md), and [visual review checklist](../docs/art-review-checklist.md) before every art change. In addition to the level and browser checks:
+
+    python3 check/art-scope.py before.png after.png --mask allowed.png
+    python3 check/art-scope.py old-light.png new-light.png --mask allowed.png
+    python3 check/art-scope.py old-overlay.png new-overlay.png --identical
+    python3 check/art-review.py path/to/review.json
+
+The scope checker uses Pillow, already in requirements.txt. A binary mask permits changes on white pixels only; a rectangular scope can instead be specified with repeatable `--rect X0 Y0 X1 Y1` arguments (right and bottom exclusive). Use masks for nonrectangular areas, especially when an object, window or fixture must stay untouched. Output includes changed pixel count, changed bounds and changed pixels outside scope; unexpected changes fail. Use file hashes as well when byte identity is required. Do not use a permissive mask or expand the allowed area to hide an unintended edit.
+
+The review-record checker validates required evidence and artifact freshness, not artistic quality. An unavailable browser, unresolved artistic defect, unapproved reference, incomplete evidence or failed check leaves the review blocked. Keep those facts visible and do not commit or publish the art without explicit approval.

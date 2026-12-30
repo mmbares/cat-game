@@ -59,14 +59,20 @@ async def multitouch(context, page, f, frame):
     await page.wait_for_timeout(150)
     x, y = await frame.evaluate('[__game.s.x,__game.s.y]')
     await session.send('Input.dispatchTouchEvent', {'type':'touchStart','touchPoints':[p]})
-    await session.send('Input.dispatchTouchEvent', {'type':'touchStart','touchPoints':[p,q]})
+    # Chromium's CDP touch implementation applies the event to the listed IDs.
+    # Add the jump contact without starting the existing direction contact again.
+    await session.send('Input.dispatchTouchEvent', {'type':'touchStart','touchPoints':[q]})
     await page.wait_for_timeout(130)
     a, b = await frame.evaluate('[__game.s.x,__game.s.y]')
     assert a > x and b < y, (x,y,a,b)
-    await session.send('Input.dispatchTouchEvent', {'type':'touchEnd','touchPoints':[p]})
+    assert await f.locator('#t-jump').evaluate("e=>e.classList.contains('on')"), 'jump contact is held'
+    assert await f.locator('#knob').evaluate('e=>!!e.style.transform'), 'direction contact is held'
+    # A nonempty touchEnd lists contacts to release, NOT contacts to keep.
+    # Release jump (q) while keeping direction (p) active.
+    await session.send('Input.dispatchTouchEvent', {'type':'touchEnd','touchPoints':[q]})
     await page.wait_for_timeout(100)
-    assert not await f.locator('#t-jump').evaluate("e=>e.classList.contains('on')")
-    assert await f.locator('#knob').evaluate('e=>!!e.style.transform')
+    assert not await f.locator('#t-jump').evaluate("e=>e.classList.contains('on')"), 'jump released independently'
+    assert await f.locator('#knob').evaluate('e=>!!e.style.transform'), 'direction still held'
     await session.send('Input.dispatchTouchEvent', {'type':'touchCancel','touchPoints':[]})
     await page.wait_for_timeout(50)
     assert not await f.locator('#knob').evaluate('e=>!!e.style.transform')

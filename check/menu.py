@@ -9,7 +9,7 @@ PAD = '''window.PAD={connected:true,buttons:Array.from({length:17},()=>({pressed
 CHOSEN = "()=>document.querySelector('.pick[aria-checked=true]').dataset.cat"
 async def main():
     async with async_playwright() as p:
-        exe = next((x for x in (shutil.which('google-chrome'), shutil.which('chromium')) if x), None); b = await p.chromium.launch(executable_path=exe, args=['--no-sandbox', '--allow-file-access-from-files']); er = []
+        exe = None if os.environ.get('CI') else next((x for x in (shutil.which('google-chrome'), shutil.which('chromium')) if x), None); b = await p.chromium.launch(executable_path=exe, args=['--no-sandbox', '--allow-file-access-from-files']); er = []
         c = await b.new_context(viewport={'width': 1280, 'height': 900}); await c.add_init_script(PAD); g = await c.new_page(); g.set_default_timeout(5000); g.on('pageerror', lambda e: er.append(str(e))); await g.goto(PAGE); await g.wait_for_timeout(400)
         shot = lambda n: g.screenshot(path=f'{PICS}/{n}.png') if PICS else asyncio.sleep(0)
         async def press(i):

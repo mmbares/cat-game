@@ -1,25 +1,28 @@
-## Summary
-- Linked issue:
-- Baseline commit:
-- Scope and affected levels/files:
-- Approved decisions / protected behavior:
+## Summary / scope
+- Linked issue or direct request:
+- Instruction commit and reviewed baseline(s):
+- Work branch / candidate commit:
+- Scope, non-goals and affected level(s)/files:
+- Accepted decisions / protected behavior / rejected approaches:
+- Related branches / conflicts:
 
 ## Validation
-List actual commands and results; mark not applicable or blocked with a reason.
-- [ ] Relevant level, browser, menu or mobile checks run.
+Record actual commands, exit statuses, output/evidence locator and LOOK disposition. Mark not applicable or blocked with a reason; do not tick unsupported claims.
+- [ ] Applicable regression, level, browser and packaging checks passed.
 - [ ] Shared fixes checked across affected levels.
-- [ ] Standalone and packed build verified if applicable.
+- [ ] Full PR CI for this candidate passed.
 
 ## Art review (if visuals changed)
-- [ ] Approved reference, native region and protected geometry recorded.
-- [ ] Full scene, assembled gameplay, detail, lighting, masks and sprites reviewed.
-- [ ] Scope and reproducibility checks complete; analogous defects checked across levels.
-- [ ] Review record and artifact hashes verified by `check/art-review.py`.
-- Private evidence location / safe public evidence:
+- [ ] Preflight scope / approved gameplay, revision and style refs recorded.
+- [ ] Full scene, assembled gameplay and focused detail reviewed; compare lighting, masks, sprites, projection and moving objects.
+- [ ] Protected geometry, changed paths, mask and reproducibility verified.
+- [ ] Review record validated for the actual candidate; private evidence accessible to owner.
+- Review status and private evidence locator (do not put private content or credential-bearing URLs in public GitHub):
 
-## Handoff and approval
-- Known limitations, blockers, or remaining work:
-- User approval status (commit/PR; merge/deploy separately):
-- Pinned artifact update required after approved integration? (yes/no)
-
-Do not claim blocked checks passed or publish private evidence. Opening a PR does not authorize merge or deployment.
+## Handoff and approvals
+- Remaining defects / blockers / next action:
+- Owner approval locator for scope:
+- Owner approval locator for commit/push/PR:
+- Owner approval for merge (includes automatic Pages deployment after passing CI):
+- Separate pinned Claude artifact publication approval / recorded version:
+- No unauthorized merge or deployment. A record/CI pass is not visual acceptance.

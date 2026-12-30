@@ -37,10 +37,4 @@ A new level starts in plain shapes: copy `blockout2` (or `blockout`, for a level
 
 ## Art review tools
 
-Read the [visual review gate](../docs/art-review-checklist.md) before painting or reviewing art. In addition to the level and browser checks, run:
-
-    python3 check/art-scope.py before.png after.png --mask allowed.png
-    python3 check/art-review.py path/to/review.json
-    python3 check/test_art_workflow.py
-
-The scope tool verifies changed pixels stay within the explicit mask; the review tool verifies completeness and hashes of the evidence. Neither measures artistic quality or supplies user approval. The last command tests the tools using synthetic fixtures, without private evidence or game artwork. Keep the review record, reference photos and private evidence outside the public repository.
+Follow the [art review protocol](../docs/art-review-checklist.md) and [record template](../docs/art-review-record.json). Capture actual command logs and Git/asset manifests with `check/art-evidence.py`; run `python check/art-review.py <record.json> --repo .` against the reviewed checkout. `check/art-scope.py` can independently preview explicit mask containment. `python check/test_art_workflow.py` runs synthetic tool regressions. No private evidence is uploaded to CI. A record pass is not a visual judgment or owner approval.

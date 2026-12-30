@@ -15,11 +15,18 @@ Minimal safe change; what is explicitly not being rewritten:
 ## Compatibility
 Standalone, offline/PWA, pinned artifact, existing levels and shared branches:
 
-## Handoff
-- Baseline commit / branch:
-- Relevant level(s), paths and linked decisions:
-- Intended owner (Claude / ChatGPT / either):
-- Dependencies or blockers:
+## Preflight / handoff (update when work changes)
+- Status / intended owner (Claude / ChatGPT / either):
+- Current main / instructions commit:
+- Approved baseline(s) and decision locator:
+- Working branch / latest commit:
+- Relevant level(s), source paths and expected changed paths:
+- Scope and non-goals:
+- Accepted decisions / rejected approaches:
+- Dependencies, conflicts or blockers:
+- Exact commands, results and safe evidence locator:
+- Remaining work / next action:
+- Approval status (scope / commit+push+PR / merge+Pages / pinned artifact):
 
 ## Acceptance criteria
 - [ ] Requested scope completed and unrelated behavior preserved.

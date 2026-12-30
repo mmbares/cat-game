@@ -2,7 +2,7 @@
 
 Before editing artwork, follow the mandatory [painting guide](PAINTING-GUIDE.md), [reference register](../docs/art-reference-register.md) and [visual review checklist](../docs/art-review-checklist.md). The commands below describe the existing main-branch painting pipeline; do not assume unfinished painter revisions from other branches are integrated.
 
-Every picture in the game is made by these scripts. Run them from the `cat-game` folder, in this order. They need Python with numpy, opencv-python, matplotlib and Pillow.
+Every picture in the game is made by these scripts. Run from the `cat-game` folder. **For a finished level revision, use the scene entry point in the table below, not the raw daylight command.** The daylight commands are construction/reference commands, not the final painted output. They need Python with numpy, opencv-python, matplotlib and Pillow.
 
     mkdir -p out
     CANVAS=720x400 python3 art/rooms.py
@@ -38,6 +38,20 @@ How the cat goes with the furniture, in every level:
 - Inside a wall the cat is hidden: it shows through the opening, not over the wall. The opened duct of a vent starts behind the frame of the vent and has no left end.
 - Beside a low opening (`LEVEL.gaps`) a cat that sits still is drawn clear of the opening, so the wall never cuts its face (near.js). check/browser.py sits it at both ends of every gap to test this.
 - The tree that closes off a yard is the broad old spruce in art/spruce.py, on every level.
+
+## Finished scene entry points (current main)
+
+| Folder | Scene generation command |
+|---|---|
+| level1 | `python art/mood.py level1` |
+| level2 | `python art/mood.py level2` |
+| level3 | `python art/mood.py level3` |
+| level4 | `python art/mood.py level4` |
+| level5 | `CANVAS=1630x890 LEFT=230 python art/house5.py` |
+| level7 | `CANVAS=1860x1010 LEFT=60 python art/house7.py` |
+| page | `python art/mood.py page` |
+
+Use the corresponding sprite commands above if sprites change; verify generated paths against the approved scope. The mood script can rebuild shared/foreground art as a side effect; inspect the actual changed paths and restore only unauthorized generated output from the verified baseline (never discard another agent's work). The art review must hash the actual background, applicable lighting map, masks, sprites and packed build. Do not run a daylight painter after the final lighting stage.
 
 ## Light and weather
 

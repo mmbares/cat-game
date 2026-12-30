@@ -1,5 +1,7 @@
 # Drawing code
 
+Before editing artwork, follow the mandatory [painting guide](PAINTING-GUIDE.md), [reference register](../docs/art-reference-register.md) and [visual review checklist](../docs/art-review-checklist.md). The commands below describe the existing main-branch painting pipeline; do not assume unfinished painter revisions from other branches are integrated.
+
 Every picture in the game is made by these scripts. Run them from the `cat-game` folder, in this order. They need Python with numpy, opencv-python, matplotlib and Pillow.
 
     mkdir -p out

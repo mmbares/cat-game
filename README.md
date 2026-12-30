@@ -16,6 +16,12 @@ GitHub Pages can publish the same game automatically after validation on `main` 
 See [mobile deployment and shared workflow](docs/mobile-deployment.md) for setup, offline play, testing and release rules.
 The Claude artifact instructions below remain in force.
 
+## Shared development workflow
+
+Both Claude and ChatGPT use [AGENTS.md](AGENTS.md) as the shared repository instructions; [CLAUDE.md](CLAUDE.md) points Claude to the same rules. Start new work from a GitHub issue using the repository templates, then use a focused task branch and pull request. Keep the approved [game plan](https://claude.ai/artifact/1EveYW9Wvnd6idGLd6JCCH) as the design authority.
+
+For painting and visual fixes, follow the [painting guide](art/PAINTING-GUIDE.md), [reference register](docs/art-reference-register.md) and [art review gate](docs/art-review-checklist.md). A passing gameplay check is not visual approval. Keep private reference photos and review evidence out of this public repository.
+
 ## Latest build
 
 **[Cat game (latest build)](https://claude.ai/artifact/MgyaEwPxvd5pNWk6AQRpii)** always holds the newest finished game. The front page shows which build it is. Only Matt can open it unless he shares it.

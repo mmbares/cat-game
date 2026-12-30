@@ -34,3 +34,13 @@ It ends with PASSED or FAILED. `FAIL` means fix it. `LOOK` means it works, but s
 What it cannot tell you: whether a thing is recognizable at a glance, whether a room is cluttered, whether a jump feels good, or whether a level is fun. Those need a person to look.
 
 A new level starts in plain shapes: copy `blockout2` (or `blockout`, for a level that stays inside one house), change `level.js`, and `blocks.js` draws it. Give it a name of its own and its own file in `rules/`, because the check picks the rules by the level's name. `blockout2` is the first layout of Out the window, and the finished level has moved on since, so the check will complain about it as it is. Set `picture` to null in its rules until the art is ready. If the cat goes outside, set `top` in `level.js` to the highest it can ever get: the check then makes sure it never reaches the roofs.
+
+## Art review tools
+
+Read the [visual review gate](../docs/art-review-checklist.md) before painting or reviewing art. In addition to the level and browser checks, run:
+
+    python3 check/art-scope.py before.png after.png --mask allowed.png
+    python3 check/art-review.py path/to/review.json
+    python3 check/test_art_workflow.py
+
+The scope tool verifies changed pixels stay within the explicit mask; the review tool verifies completeness and hashes of the evidence. Neither measures artistic quality or supplies user approval. The last command tests the tools using synthetic fixtures, without private evidence or game artwork. Keep the review record, reference photos and private evidence outside the public repository.

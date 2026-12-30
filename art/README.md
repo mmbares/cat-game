@@ -1,15 +1,32 @@
 # Drawing code
 
-Before editing artwork, follow the mandatory [painting guide](PAINTING-GUIDE.md), [reference register](../docs/art-reference-register.md) and [visual review checklist](../docs/art-review-checklist.md). The commands below describe the existing main-branch painting pipeline; do not assume unfinished painter revisions from other branches are integrated.
+Before editing artwork, follow the mandatory [painting guide](PAINTING-GUIDE.md), [reference register](../docs/art-reference-register.md) and [visual review checklist](../docs/art-review-checklist.md). The commands below describe the integrated playable painting pipeline; do not use unfinished candidates as production layers.
 
-Every picture in the game is made by these scripts. Run from the `cat-game` folder. **For a finished level revision, use the scene entry point in the table below, not the raw daylight command.** The daylight commands are construction/reference commands, not the final painted output. They need Python with numpy, opencv-python, matplotlib and Pillow.
+## Playable cats
+
+Run `CANVAS=640x360 python3 art/catsheet.py` from the repository root. After drawing the poses this invokes `art/coat.js` with Node and ImageMagick (convert). It finishes each fresh sprite sheet once, using nose positions to align the eyes and whiskers. Run `node art/breakfast-finish.js` followed by `python3 play/build.py` to refresh every player choice, portrait and level preview.
+
+## Breakfast time knock-offs
+
+Run `node art/breakfast-props.js` from the repository root after rebuilding the Level 1 sprite sheet. The script reads the sprite rectangles in `level1/sprites.js` and replaces only the eight knock-off designs. Both mugs use one design. After rebuilding the coats and knock-offs, run `node art/breakfast-finish.js`. It applies the cardboard texture using the empty box from box.py as a mask, draws the toaster and bread, and prepares the three occupied box frames per cat. Run `python3 play/build.py` to pack the game.
+
+## Backgrounds
+
+
+Breakfast time requires Node and ImageMagick (convert). The painted atlas supplies the surface textures. The daylight settings in level1/level.js place all four windows, the direct light in art/breakfast-windows.js and the airborne dust in level1/game.js. The three horizontal strips join at the arch and the stove. Edit the registration points in breakfast.js when changing the painting. The base cutaway comes from breakfast-frame.png. breakfast-exterior.js paints the dawn sky, roof, chimney, birds, masonry reveals and paving before the contrast pass. The script also builds the sofa overlay and a per-channel light map that records the contrast adjustment. The existing sheet.png supplies the moving sprites. The legacy home1.py and sheet1.py are only needed to reconstruct the old painting.
+
+For Out the window, run `node art/window.js` from the repository root with ImageMagick installed. The three overlapping views of `art/window.png` are registered to the laundry, yard and greenhouse in world coordinates. The script cuts four walk-through openings into the side walls, lights the scene, updates `check/light/level2.png` and copies each foreground post from the finished background through the masks in the existing Level 2 sheet. It copies shared cat and box sprites from the Level 1 sheet and finishes the ambient laundry from `art/window-props.png`. The nine distinct knock-off paintings in `art/window-knocks.png` are registered by `art/window-knocks.js` to their original sprite cells and resting anchors. The greenhouse pot is a leafy basil seedling, distinct from the kitchen flower pot; both greenhouse collectible instances use the same sprite. To regenerate the original sprite masks from scratch, run the legacy home2.py and sheet2.py commands below first.
+
+The details pass in `art/window-details.js` keeps laundry-room ticking distinct from the floral paper in Breakfast time. The greenhouse uses a plain aluminium gable, regular rectangular glazing from `art/window-glass.png`, a hinged vent, suspension chains and a brick plinth. The five tree perches retain the original painted silhouettes with fine bark accents. The laundry appliances use the same front width, and the roof panes show the hedge behind the glazing.
+The fence pass in `art/window-fence.js` registers all dog-ear boards to a continuous world-space grid, preserving the clothesline, furniture, foliage and perspective return; grain and dappled light vary independently of board dimensions.
+
+These are raw construction/source commands, not final scene entry points. Use the finished scene table below for a revision. Python painters require numpy, opencv-python, matplotlib and Pillow; registered Node painters require ImageMagick.
 
     mkdir -p out
     CANVAS=720x400 python3 art/rooms.py
     CANVAS=2208x1024 LEFT=96 python3 art/town.py
     CANVAS=640x360 python3 art/sheet.py
-    CANVAS=1696x480 LEFT=36 python3 art/home1.py
-    CANVAS=640x360 python3 art/sheet1.py
+    CANVAS=1696x480 LEFT=36 python3 art/home1.py  # legacy only; not current playable art
     CANVAS=2588x560 LEFT=36 python3 art/home2.py
     CANVAS=640x360 python3 art/sheet2.py
     CANVAS=2456x710 LEFT=170 python3 art/house3.py
@@ -17,7 +34,7 @@ Every picture in the game is made by these scripts. Run from the `cat-game` fold
     CANVAS=1630x890 LEFT=230 python3 art/house5.py
     CANVAS=1860x1010 LEFT=60 python3 art/house7.py
 
-The first three make Over the rooftops, the next two make Breakfast time, and the next two make Out the window (home2.py uses yard2.py and green2.py). house3.py makes Curtain call, house4.py makes Behind the walls, house5.py makes The hollow house and house7.py makes The rainy gap: house.png behind the cat, and front.png (walls) and near.png (furniture) over it. Whatever is nearer than the cat goes over it. In a room, paint things from right to left: a thing stands in front of the left side of its right-hand neighbour.
+The first three make Over the rooftops source art. The legacy home1.py and home2.py commands are for reconstruction only; do not use their raw outputs as the current finished Levels 1/2. house3.py makes Curtain call, house4.py makes Behind the walls, house5.py makes The hollow house and house7.py makes The rainy gap: house.png behind the cat, and front.png (walls) and near.png (furniture) over it. Whatever is nearer than the cat goes over it. In a room, paint things from right to left: a thing stands in front of the left side of its right-hand neighbour.
 
 In Curtain call, furniture that the cat jumps up in front of stands back against the wall (set_back in house3.py). Furniture that the cat sits in is solid, with its near half over the cat.
 
@@ -34,7 +51,7 @@ cats.py draws the playable cats: Wonton, Charlie and Biscuit. After a change to 
 How the cat goes with the furniture, in every level:
 
 - Tables, chairs, stools, benches, shelves, counters and cupboards are not solid. The cat walks in front of them, and jumps up in front of them to land on top. `lanes` in `level.js` says where, and how many pixels lower the cat is drawn there, so its paws are below the feet of the furniture.
-- Things the cat sits in (couch, armchair, bed) have their near arms and posts in `near.png`, which goes over the cat while it sits there. `near.py` cuts them out of the pictures of Breakfast time and Over the rooftops. Run it again when one of those pictures changes.
+- Things the cat sits in (couch, armchair, bed) have their near arms and posts in `near.png`, which goes over the cat while it sits there. For Breakfast time, `node art/breakfast.js` generates the updated sofa overlay. Use `python art/near.py page` for the rooftop mask; the legacy no-argument command regenerates both, including the old Level 1 overlay. Do not use it on the current Level 1. `mood.py page` now refreshes only the rooftop mask.
 - Inside a wall the cat is hidden: it shows through the opening, not over the wall. The opened duct of a vent starts behind the frame of the vent and has no left end.
 - Beside a low opening (`LEVEL.gaps`) a cat that sits still is drawn clear of the opening, so the wall never cuts its face (near.js). check/browser.py sits it at both ends of every gap to test this.
 - The tree that closes off a yard is the broad old spruce in art/spruce.py, on every level.
@@ -55,15 +72,21 @@ Use the corresponding sprite commands above if sprites change; verify generated 
 
 ## Light and weather
 
-Every finished level has a mood of its own, on purpose: Breakfast time is early morning, Out the window bright noon, Curtain call a windy afternoon, Behind the walls a stormy night, and Over the rooftops sunset. The scripts above paint every level in plain daylight. mood.py adds the mood:
+Every finished level has a mood of its own, on purpose: Breakfast time is early morning, Out the window bright noon, Curtain call a windy afternoon, Behind the walls a stormy night, and Over the rooftops sunset. The Python source painters generally create daylight art; the integrated Node painters include their own final lighting. mood.py selects the right pipeline:
 
     python3 art/mood.py level3 page      only these levels
     python3 art/mood.py                  all five, about 4 minutes
 
-- After a change to a level's picture, run mood.py for it **instead of** home1.py, home2.py, house3.py, house4.py or town.py. It runs them itself, in a folder of its own. Running one of those by hand puts plain daylight back into the level.
+- After a change to a level's picture, run mood.py for it **instead of** home1.py, home2.py, house3.py, house4.py or town.py. It calls the Node painters directly for Breakfast time and Out the window, and runs the other painters in a folder of its own. Running one of those by hand puts plain daylight back into the level.
 - It only changes sky, light and colour, plus things that are only for looks (ceiling lamps, a mirror light, chimney smoke, fallen leaves, puddles). Floors and walls stay where they are.
 - It cuts `front.png`, `near.png` and the wall posts in `sheet.png` out of the lit picture again, so nothing that goes over the cat is in another light.
 - It leaves the light it used in `check/light`. The level check takes that light off again to look for outlines and stripes.
 - The hollow house is not in this list: house5.py paints its golden hour itself, because the low sun shines in through the windows. Run house5.py for it, not mood.py.
 - Neither is The rainy gap: house7.py paints it by daylight and puts its own rainy evening on it, with lamps, lit windows and wet ground. It also writes `check/light/level7.png`.
 - Rain, lightning and blowing leaves are drawn by the game: `weather.js` in `level3` and `level4` (the same file) and `weather` in their `level.js`. With reduced motion they hang still and there is no lightning.
+
+### Level 2 draft finishing pass
+
+The working Level 2 draft uses `art/window-finish.js` for the raised sash, open reveals, enamel posts, rope, grill, hose and grass before the lighting and foreground masks. `art/window-laundry.js` paints the six butterfly frames and peg cell on the existing sheet. The board sampler from `art/window-fence.js` is shared with the openings. Distant brickwork is registered separately from the foreground grill. Run `node art/window.js` from the repository root.
+
+The next contextual repaint is an incomplete checkpoint. Its three inactive source-painting candidates and exact baseline crop registration notes are in [wip/level2-context/README.md](wip/level2-context/README.md). They are not used by the player or current painter. The current guide and visual acceptance gate still govern the next pass; The owner authorized integration of only the existing playable draft as-is, subject to technical validation. The three contextual candidates remain inactive, not visually approved or release-ready. See [integration handoff](../docs/level1-2-art-integration.md).

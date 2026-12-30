@@ -65,6 +65,8 @@ In `testroom`, `blockout3` and `blockout4`, `flat.png` is only the picture for t
 
 ## Build and check
 
+Levels 1 and 2 use the registered art source and updated playable sprites documented in [art/README.md](art/README.md) and the [integration handoff](docs/level1-2-art-integration.md). The inactive Level 2 contextual candidates are preserved separately as WIP and are not packed.
+
 Run these from the top folder. The check needs Node. The rest needs Python 3.
 
     pip install -r requirements.txt

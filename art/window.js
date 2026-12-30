@@ -36,6 +36,9 @@ function atlas(x,y){
     if(x>492 && x<560 && y>312 && y<410)v=map(y,[312,277,382,351,390,359,410,378]);
   }else if(x<1452){
     u=map(x,garden); v=map(y,lawn);
+    // The remote brick terrace has its own scale. Mapping it through the
+    // furniture below pulled the centre dormer into the narrow grill lid.
+    if(y<360&&x>=995&&x<=1430)u=map(x,[995,map(995,garden),1110,532,1360,782,1430,map(1430,garden)]);
     if(y>=382 && y<=503){
       if(x>=1180 && x<1325)v=map(y,[382,868,412,890,442,922,503,983]);
       if(x>=1390)v=map(y,[382,868,468,949,503,983]);
@@ -75,50 +78,9 @@ function put(x,y,c){
 }
 function hex(s){return s.match(/../g).map(q=>parseInt(q,16))}
 const colors=s=>s.split(' ').map(hex);
-const ivory=colors('513c3c b58860 ffdc92 fffff1 fff6c9 e8d3ab 876348 5d4240');
-const edge=colors('674738 ebad63 fff4bd fffde1 f7deb3 c79865 74534c');
-const trim=colors('4b3943 92624a ffd286 fffbd9 fff5c4 f8d596 dcad79 b57c5c 634845');
-const head=colors('634133 ffdf93 fffdd9 ffe2ae b1794e 48364a');
-function opening(front,y0,y1,width,depth,side){
-  const left=front-depth;
-  for(let x=left;x<front+width;x++){
-    const d=Math.floor(Math.max(0,front-x)/3);
-    for(let t=y0-6;t<y1+6;t++){
-      const y=t-d;
-      let c;
-      if(t<y0)c=head[t-y0+6];
-      else if(t>=y1)c=ivory[t-y1+1];
-      else if(x-left<7)c=edge[x-left];
-      else if(x>=front)c=trim[Math.round((x-front)*8/(width-1))];
-      else{
-        // Warm reflected light, sky over the pickets and soft leaf detail.
-        const u=x-left,h=t-y0;
-        const outside=side==='east'&&y0<300 ? sample(625+u*.95,map(y,tree)) :
-            side==='east' ? sample(767+u*.48,map(y,lawn)) :
-            side==='west' ? sample(760+u*.97,map(y,lawn)) :
-            sample(285+u*.9,map(y,lawn));
-        c=mix(outside,[225,224,185],.12);
-        if(side==="house"&&y>=357)c=mix(sample(132+u,map(y,lawn)),[225,224,185],.12);
-        if(h<4)c=mix(c,[51,46,67],.44-h*.09);
-      }
-      put(x,y,c);
-    }
-  }
-  // The sill runs through the opening on the same slope as the wall.
-  const end=front+width+(side==="house"?16:6);
-  for(let i=0;i<=depth;i++){
-    const x=left-6+i,y=y1-Math.floor((depth-i)/3);
-    for(let a=0;a<end-front+6;a++)put(x+a,y,a===0?ivory[0]:i===0?ivory[1]:a===1?ivory[2]:a<5?ivory[3]:ivory[4]);
-    put(end-depth+i,y,ivory[0]);
-  }
-  for(let x=front-6;x<=end;x++)for(let i=0;i<6;i++)put(x,y1+i,x===end?ivory[0]:ivory[i+2]);
-}
 require('./window-details')({at,yard,mix,put,clamp,convert,colors});
-require('./window-fence')({at,yard,mix,put,clamp});
-opening(524,322,390,11,39,'house');
-opening(1556,336,406,18,57,'west');
-opening(2016,250,306,18,57,'east');
-opening(2016,382,452,18,57,'east');
+const fence=require('./window-fence')({at,yard,mix,put,clamp});
+require('./window-finish')({at,yard,mix,put,clamp,colors,sample,map,lawn,tree,fence,L});
 // Cool reflected light separates detail in dark wood, brickwork and leaves.
 // Keep the unlit artwork recoverable in the same way as breakfast.js.
 for(let y=0;y<H;y++)for(let x=L.left;x<L.w;x++){
@@ -174,6 +136,7 @@ for(const name of ['shirt','bedsheet']){
     }
   }
 }
+require('./window-laundry')({sheet,index,colors});
 require('./window-knocks')({convert,sheet,index});
 for(const [key,x,y] of posts){
   const [a,b,w,h]=index[key];

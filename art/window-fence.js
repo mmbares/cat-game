@@ -7,8 +7,6 @@ module.exports=function({at,yard,mix,put,clamp}){
  const polys=[
  [540,350,552,350,552,484,540,484],
  [582,419,594,413,634,413,660,420,662,486,583,486],
- [690,349,714,356,714,362,705,363,705,493,696,493,696,359,690,358],
- [896,349,922,355,922,363,913,362,913,493,903,493,903,359,896,358],
  [718,451,759,452,782,459,784,486,718,486],
  [810,468,824,464,851,466,874,477,874,490,810,490],
  // Preserve separate slats, seats, legs and table rather than a solid bounding box.
@@ -26,10 +24,6 @@ module.exports=function({at,yard,mix,put,clamp}){
  [1103,467,1110,467,1110,495,1103,495],[1118,469,1125,469,1125,504,1118,504],
  [1127,469,1133,469,1133,491,1127,491],[1136,468,1144,468,1144,502,1136,502],
  [727,451,727,443,735,441,734,430,742,427,747,430,745,424,752,421,758,420,761,426,770,426,774,433,770,440,778,441,778,451,781,456,789,458,789,466,729,466],
- [1230,409,1254,408,1274,412,1284,429,1284,488,1230,488],
- [1200,438,1214,433,1220,432,1236,434,1251,441,1251,449,1200,449],
- [1223,446,1232,446,1232,473,1223,473],
- [1379,413,1389,413,1389,425,1379,425],
  [1392,466,1405,462,1427,462,1445,471,1445,485,1392,485],
  [1451,430,1462,424,1493,425,1504,432,1504,488,1451,488],
  [2026,349,2040,349,2040,482,2026,482],
@@ -41,15 +35,13 @@ module.exports=function({at,yard,mix,put,clamp}){
  [2302,473,2313,468,2342,468,2351,477,2351,489,2302,489]];
  function inside(x,y,p){let b=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2)if((p[i+1]>y)!==(p[j+1]>y)&&x<(p[j]-p[i])*(y-p[i+1])/(p[j+1]-p[i+1])+p[i])b=!b;return b}
  function fore(x,y,c){
+  if(x>=713&&x<=786&&y>=406&&y<420)return false;
   if(polys.some(p=>inside(x+.5,y+.5,p)))return true;
-  if(x>=705&&x<=910){const u=(x-707)/200,q=369+11.5*4*u*(1-u);if(Math.abs(y-q)<2.6)return true}
-  const hose=Math.hypot(x-1385,y-429);
-  if((hose>8&&hose<17)||(x>=1394&&x<=1401&&y>=438&&y<=455))return true;
   const veg=c[1]>=c[0]*.91&&c[1]>c[2]*1.02;
   const pink=c[0]>c[1]*1.13&&c[2]>c[1]*.98&&c[0]>c[2]*1.07;
   const cool=c[2]>c[0]*.88&&c[1]>c[0]*.79;
   const pale=c[0]>160&&c[1]>c[0]*.8&&c[2]>c[0]*.66;
-  if((x>=1010&&x<=1201&&y<=424)||(x>=1236&&x<=1294&&y<393)||(x>=713&&x<=786&&y>=411&&y<=467))
+  if((x>=1010&&x<=1201&&y<=424)||(x>=713&&x<=786&&y>=411&&y<=467))
     if(veg||pink||(cool&&c[1]>c[0]*.94)||(pale&&c[2]>c[0]*.77))return true;
   if(x>=2040&&x<=2418&&y<463&&!wood(c))return true;
   if(y>462&&veg)return true;
@@ -65,9 +57,12 @@ module.exports=function({at,yard,mix,put,clamp}){
  function grain(i,u,y){return 6*Math.sin(1.61*u+.35*Math.sin(.065*y+i*1.7)+i*.93)+4*Math.sin(3.81*u+.34*Math.sin(.105*y+i)+i*2.2)+2*Math.sin(.21*y+u*2.14+i*9.3)}
  function board(x,y,side){
   const pitch=side?11:16,start=side?2440:548,u=((x-start)%pitch+pitch)%pitch,i=Math.floor((x-start)/pitch),drop=side?Math.floor((x-2440)/3):0,top=360+drop,rel=y-top,inset=side?2:3,cap=Math.max(0,inset-u,inset-(pitch-1-u));
-  if(rel<cap){const c=old(x,y);if(wood(c)&&rel>=-8)return mix(old(x,Math.max(0,top-9-(Math.abs(x)%4))),[36,63,43],.12);return null}
-  if(rel>=120)return null;
-  const lum=light(x,y),local=light(x,y,3,4),m=clamp((local-lum)*1.25+24,60)-24;
+  // Brick and tiles share cedar's warm hues. Never sample upwards into
+  // a distant facade when cutting a notch between two adjacent boards.
+  if(rel<cap)return rel>=-2?mix(old(x,top-8),[29,46,48],.35):null;
+  if(rel>=124)return null;
+  const clean=clamp(Math.max(Math.min(x-1175,1420-x),Math.min(x-664,949-x,448-y))/25,1);
+  const lum=light(x,y),local=clean*lum+(1-clean)*light(x,y,3,4),m=clamp((local-lum)*1.25+24,60)-24;
   const d=clamp((lum-100)*.85+m+Math.sin(i*1.88)*3+36,100)-36,g=grain(i,u,rel);
   const c=[138,87,59].map((v,j)=>v+g*[1,.87,.7][j]+d*[1.1,.89,.68][j]);
   if(u===0)return mix(c,[50,36,38],.74);if(u===pitch-1)return mix(c,[65,38,31],.58);
@@ -75,7 +70,8 @@ module.exports=function({at,yard,mix,put,clamp}){
   if((u===Math.round(pitch*.31)||u===Math.round(pitch*.69))&&(rel===24||rel===99))return mix(c,[202,181,145],.59);
   return c;
  }
- function run(x0,x1,side){for(let x=x0;x<x1;x++){const drop=side?Math.floor((x-2440)/3):0;for(let y=352+drop;y<480+drop;y++){const c=old(x,y);if(fore(x,y,c))continue;const a=board(x,y,side);if(a)put(x,y,a)}}}
- run(548,1498,false);run(2040,2440,false);run(2440,2552,true);
+ function run(x0,x1,side){for(let x=x0;x<x1;x++){const drop=side?Math.floor((x-2440)/3):0;for(let y=352+drop;y<484+drop;y++){const c=old(x,y);if(fore(x,y,c))continue;const a=board(x,y,side);if(a)put(x,y,mix(a,[47,45,33],.65*clamp((y-460-drop)/23,1)))}}}
+ run(548,1498,false);run(2034,2440,false);run(2440,2552,true);
  for(let x=2434;x<=2445;x++)for(let y=351;y<486+(x>2440?Math.floor((x-2440)/3):0);y++){const c=x<2437?[179,119,77]:x<2442?[122,76,49]:[75,45,33],n=old(x,y);if(y>462&&n[1]>=n[0]*.9)continue;put(x,y,y<354?mix(c,[218,166,108],.44):c)}
+ return (x,y)=>board(x,y,false);
 };

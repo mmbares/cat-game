@@ -36,17 +36,17 @@ module.exports=function({at,yard,mix,put,clamp,convert,colors}){
    }
    mask([353,338,403,338,403,325,407,323,435,323,439,326,438,341,446,341,446,349,352,349]);
    for(const x of [376,433])mask([x-6,346,x+4,346,x+2,354,x-5,358]);
-   mask([457,228,466,228,526,249,526,385,452,385,453,233]);
+   // The open window and its casing are painted after the wallpaper.
    for(const k of keep)for(let i=1;i<7;i++){
      const t=k+3*i*(at(0,1)/3-at(0,0)/3-1);
      if(!shadows.has(t))shadows.set(t,.40-i*.047);
    }
-   for(let x=28;x<526;x++)for(let y=187;y<384;y++){
+   for(let x=28;x<526;x++)for(let y=187;y<385;y++){
      const k=at(x,y),z=Math.max(0,x-464),h=y-z/3;
-     if(keep.has(k)||h<187)continue;
+     if(keep.has(k)||h<187||x>=524&&y<246)continue;
      const u=Math.floor((x-z*.55)%22),t=h+x*.77;
      const shade=Math.min(1,(h-187)/23,(x-28)/14,(386-y)/9);
-     const sky=(z>0?.72:1)*(.78+.22*shade)*(.9+.08*(y-187)/197);
+     const sky=(z>0?.79:1)*(.78+.22*shade)*(.9+.08*(y-187)/197);
      let c=mix([187,205,207],[130,170,189],u===0||u===8?.93:u===2||u===6?.54:u<9?.35:0);
      const beam=t>595&&t<618||t>672&&t<688||t>703&&t<713;
      const light=clamp((y-236)/32,1)*clamp((x-214)/190,1)*(beam?.64:t>569&&t<722?.29:.02);
@@ -113,19 +113,21 @@ module.exports=function({at,yard,mix,put,clamp,convert,colors}){
      if(x>=1884&&x<1948&&y>=290&&y<319)continue;
      if(y>=376&&x<1692||y>=354&&x>=1848||y>=395&&x>=1692&&x<1848)continue;
      let c=glass(u,v);
-     if(y>=305&&y<=324&&(x>=1774&&x<=1798||x>=1821&&x<=1849))c=pixel(x,y);
+     if(y>=305&&y<324&&x>=1774&&x<=1851)c=glass(u,383+(y-305)*2.5);
      if(y>331&&x>1691&&x<1848)c=mix(c,pixel(x,y),clamp((y-331)/39,1));
      if(y>320&&x>=1848)c=mix(c,pixel(x,y),clamp((y-320)/30,1));
      put(x,y,c);
    }
    // Back posts continue behind the planters, not through them.
-   for(const [x,bottom] of [[1795,430],[1856,388]]){
+   for(const [x,bottom] of [[1795,409],[1856,376]]){
      for(let y=r(x);y<bottom;y++){
        if(y>=322&&y<=336)continue;
-       if(y>=304&&y<322&&x===1795)continue;
+
        for(let i=-3;i<=3;i++){
          const color=frame[i+3];
-         put(x+i,y,mix(color,[69,113,126],.1+Math.max(0,y-260)/540));
+         const post=mix(color,[69,113,126],.1+Math.max(0,y-260)/540);
+         const start=at(x+i,y);
+         put(x+i,y,mix(Array.from(yard.subarray(start,start+3)),post,clamp((bottom-y)/24,1)));
        }
      }
    }
@@ -141,32 +143,16 @@ module.exports=function({at,yard,mix,put,clamp,convert,colors}){
    line(1916,r(1916),1916,224,ink,2);
    // The rear and front gables are congruent. A rafter at every bay
    // carries the roof glass from ridge to eave.
-   for(let x=1496;x<=1795;x++){
-     const top=Math.round(x<=1735?roof(x+60)-20:137+(x-1735)/3);
-     const base=Math.round(x<1556?222+(x-1496)/3:roof(x));
-     for(let y=top;y<=base;y++){
-       const d=clamp((roof(x)-y)/(1/3+85/239),60),u=x+d;
-       const sheen=(u+d*.45)%147;
-       let c=mix([49,116,162],[131,197,216],d/66);
-       // Transmit the hedge behind the glass, keeping the metal frame opaque.
-       const hedge=glass(306+(x-1496)*.34,261+(y-137)*.42);
-       c=mix(c,hedge,.46);
-       c=mix(c,[255,250,217],sheen<13?.71:sheen<18?.21:sheen<22?.65:.03);
-       c=c.map(z=>z+rand(x,y)*9);
-       put(x,y,c);
-     }
+   // Use the painted blue glazing itself. Project a full pane, including
+   // its divided lights, onto the matching four corners of the roof.
+   for(let x=1490;x<=1799;x++)for(let y=132;y<=248;y++){
+     const d=(157+(1795-x)*85/239-y)/(20+60*85/239);
+     const u=(x+60*d-1556)/239;
+     if(u<-.019||u>1.016||d<-.08||d>1.10)continue;
+     const g=glass(177+437*u-128*d,294-151*u-(34+16*u)*d);
+     const shadow=glass(211+u*370,303+42*d);
+     put(x,y,mix(g,shadow,g[2]>g[0]*1.32&&g[1]>116?.17:0));
    }
-   const bar=(x,y,X,Y,n=6)=>{
-     for(let j=0;j<n;j++)line(x,y+j-2,X,Y+j-2,frame[Math.round(j*6/(n-1))]);
-   };
-   for(let i=0;i<5;i++){
-     const x=1556+Math.round(i*239/4),y=r(x);
-     bar(x-60,y-20,x,y,i===0||i===4?7:4);
-   }
-   bar(1495,222,1735,137,6);
-   // A short hinged roof vent with a bottom rail and two hinge plates.
-   bar(1591,213,1651,192,4);
-   for(let i=0;i<2;i++)bar(1561+i*45,199-i*16,1567+i*45,197-i*16,4);
    // Side panes and jambs share the same depth as the open windows.
    for(const [left,front] of [[1499,1556],[1959,2016]]){
      for(let x=left;x<front;x++){
@@ -174,20 +160,29 @@ module.exports=function({at,yard,mix,put,clamp,convert,colors}){
        for(let t=242;t<452;t++){
          const y=t-off,d=x-left;
          if(left===1499&&y>=430&&x<1505)continue;
-         const haze=left===1499?glass(130+d*.8,310+(t-242)*1.2):glass(287+d*.77,245+(t-306)*1.13);
-         const reflection=(d+t*.49)%43;
-         let c=mix(haze,[137,202,224],t<325?.62:.43);
-         if(reflection<5||reflection>39)c=mix(c,[213,240,239],.32);
-         if(d%19<4)c=frame[[1,3,4,6][d%19]];
-         if((left===1499&&t>=288&&t<293)||(left===1959&&t>=343&&t<348))c=frame[[6,3,4,5,6][t<300?t-288:t-343]];
-         put(x,y,c);
+         const u=d/57;
+         // Map each reveal on its own plane to keep stiles plumb.
+         const v=left===1499?278+31*u+(t-242)*1.79:391+34*u+(t-306)*1.46;
+         put(x,y,glass(left===1499?53+119*u:925+109*u,v));
        }
      }
      for(let x=front;x<front+18;x++)for(let y=241;y<455;y++)put(x,y,frame[x===front?0:x-front<4?1:x-front<6?3:x-front<14?4:x-front<17?5:6]);
    }
-   bar(1490,224,1556,246,7);
-   bar(1554,243,1795,157,9);
-   bar(1795,157,2046,246,9);
+   // Clear the overhang of the earlier, steeper gable at both ends.
+   for(let x=2034;x<=2050;x++)for(let y=239;y<=256;y++)put(x,y,pixel(2053,y));
+   for(let x=1486;x<1499;x++)for(let y=224;y<=235;y++)put(x,y,pixel(1485,y));
+   for(let x=1492;x<1503;x++)for(let y=225;y<=350;y++){
+     if(x<1494)put(x,y,pixel(1492,y));
+     else put(x,y,frame[Math.round((x-1494)*6/8)]);
+   }
+   for(let x=1553;x<=2047;x++){
+     const h=roof(x),u=614+(x-1795)*1.81;
+     for(let y=Math.floor(h-4);y<=h+7;y++){
+       const v=143+Math.abs(u-614)*(u<614?151/437:168/452)+(y-h)*1.85;
+       const c=glass(u,v);
+       put(x,y,mix(c,[175,184,181],x>1795?.12:.04));
+     }
+   }
  }
  greenhouse();
  // The atlas supplies all five branch silhouettes. Add shallow bark

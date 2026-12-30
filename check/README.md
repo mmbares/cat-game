@@ -34,3 +34,7 @@ It ends with PASSED or FAILED. `FAIL` means fix it. `LOOK` means it works, but s
 What it cannot tell you: whether a thing is recognizable at a glance, whether a room is cluttered, whether a jump feels good, or whether a level is fun. Those need a person to look.
 
 A new level starts in plain shapes: copy `blockout2` (or `blockout`, for a level that stays inside one house), change `level.js`, and `blocks.js` draws it. Give it a name of its own and its own file in `rules/`, because the check picks the rules by the level's name. `blockout2` is the first layout of Out the window, and the finished level has moved on since, so the check will complain about it as it is. Set `picture` to null in its rules until the art is ready. If the cat goes outside, set `top` in `level.js` to the highest it can ever get: the check then makes sure it never reaches the roofs.
+
+## Art review tools
+
+Follow the [art review protocol](../docs/art-review-checklist.md) and [record template](../docs/art-review-record.json). Capture actual command logs and Git/asset manifests with `check/art-evidence.py`; run `python check/art-review.py <record.json> --repo .` against the reviewed checkout. `check/art-scope.py` can independently preview explicit mask containment. `python check/test_art_workflow.py` runs synthetic tool regressions. No private evidence is uploaded to CI. A record pass is not a visual judgment or owner approval.

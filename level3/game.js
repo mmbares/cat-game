@@ -10,12 +10,23 @@ const KEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: '
 const press = (k, on) => { held[k] = on ? 1 : 0; if (on) { if (k === 'l') lastX = -1; if (k === 'r') lastX = 1; if (k === 'jump') tapped = 1; } };
 addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = KEYS[e.code]; if (!k || (k === 'jump' && e.target.closest && e.target.closest('button'))) { if (e.code === 'KeyR' && mode === 'play') again(); return; } e.preventDefault(); if (!e.repeat) { if (mode !== 'play') start(0); press(k, true); } });
 addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) press(k, false); }); addEventListener('blur', () => { for (const k in held) held[k] = 0; });
-function buttons() { const k = { x: (held.l && held.r ? lastX : held.r - held.l) || pad.x, y: held.d - held.u || pad.y, jump: !!(held.jump || pad.jump || tapped) }; tapped = 0; return k; }
-{ const d = $('dpad'), knob = $('knob'); let id = null;
-  const aim = e => { const r = d.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, far = Math.hypot(x, y); held.l = held.r = held.u = held.d = 0; if (far > 12) { const a = R(Math.atan2(y, x) / (Math.PI / 4)); held.r = +(Math.abs(a) <= 1); held.l = +(Math.abs(a) >= 3); held.u = +(a < 0 && a > -4); held.d = +(a > 0 && a < 4); } const m = Math.min(1, 34 / (far || 1)); knob.style.transform = `translate(${x * m}px,${y * m}px)`; };
-  const end = e => { if (e.pointerId !== id) return; id = null; held.l = held.r = held.u = held.d = 0; knob.style.transform = ''; };
-  d.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; try { d.setPointerCapture(id); } catch (x) {} if (mode !== 'play') start(0); aim(e); }); d.addEventListener('pointermove', e => { if (e.pointerId === id) aim(e); }); d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
-  const b = $('t-jump'); b.addEventListener('pointerdown', e => { e.preventDefault(); if (mode !== 'play') start(0); press('jump', true); b.classList.add('on'); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => { press('jump', false); b.classList.remove('on'); }); }
+const touch = { x: 0, y: 0, jump: false };
+function buttons() { const k = { x: (held.l && held.r ? lastX : held.r - held.l) || touch.x || pad.x, y: held.d - held.u || touch.y || pad.y, jump: !!(held.jump || touch.jump || pad.jump || tapped) }; tapped = 0; return k; }
+{ const d = $('dpad'), knob = $('knob'), b = $('t-jump'); let direction = null, jump = null;
+  const aim = e => { const r = d.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, far = Math.hypot(x, y); touch.x = touch.y = 0; if (far > r.width * .08) { const a = R(Math.atan2(y, x) / (Math.PI / 4)); touch.x = Math.abs(a) <= 1 ? 1 : Math.abs(a) >= 3 ? -1 : 0; touch.y = a < 0 && a > -4 ? -1 : a > 0 && a < 4 ? 1 : 0; } const m = Math.min(1, r.width * .23 / (far || 1)); knob.style.transform = `translate(${x * m}px,${y * m}px)`; };
+  const capture = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch (_) {} };
+  const endDirection = e => { if (e.pointerId !== direction) return; direction = null; touch.x = touch.y = 0; knob.style.transform = ''; };
+  const endJump = e => { if (e.pointerId !== jump) return; jump = null; touch.jump = false; b.classList.remove('on'); };
+  d.addEventListener('pointerdown', e => { e.preventDefault(); if (direction !== null || mode === 'won') return; direction = e.pointerId; capture(d, e); if (mode !== 'play') start(0); aim(e); });
+  d.addEventListener('pointermove', e => { if (e.pointerId === direction) aim(e); });
+  b.addEventListener('pointerdown', e => { e.preventDefault(); if (jump !== null || mode === 'won') return; jump = e.pointerId; capture(b, e); if (mode !== 'play') start(0); touch.jump = true; tapped = 1; b.classList.add('on'); });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) { d.addEventListener(n, endDirection); b.addEventListener(n, endJump); }
+  // Also handle release outside the controls if capture is unavailable.
+  for (const n of ['pointerup', 'pointercancel']) { addEventListener(n, endDirection); addEventListener(n, endJump); }
+  const reset = () => { const a = direction, j = jump; endDirection({pointerId:a}); endJump({pointerId:j}); tapped = 0; };
+  addEventListener('blur', reset); addEventListener('pagehide', reset); addEventListener('resize', reset);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
+}
 /* ---------- game controller: stick or D-pad to move, A, B or X to jump, Y or View to go back to the last window or door ---------- */
 const pad = { x: 0, y: 0, jump: false, was: [], side: 0, mute: true };          // mute: a button that is already down when the level starts is not a jump
 function controller() {

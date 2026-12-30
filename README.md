@@ -9,6 +9,13 @@ A cozy 2D platformer about a cat, written in plain JavaScript. It runs in a web 
 
 Arrow keys or WASD move, Space jumps, and R goes back to the last safe spot. A controller works too. On the front page, pick a cat, then a level. Wonton is there from the start. Charlie joins once you have knocked off 15 different things across the levels, and Biscuit at 30. A level opened on its own always has the ginger cat.
 
+## Mobile and GitHub Pages
+
+The packed game supports touch controls in portrait and landscape; keyboard and controller support are unchanged.
+GitHub Pages can publish the same game automatically after validation on `main` once the owner enables it.
+See [mobile deployment and shared workflow](docs/mobile-deployment.md) for setup, offline play, testing and release rules.
+The Claude artifact instructions below remain in force.
+
 ## Latest build
 
 **[Cat game (latest build)](https://claude.ai/artifact/MgyaEwPxvd5pNWk6AQRpii)** always holds the newest finished game. The front page shows which build it is. Only Matt can open it unless he shares it.

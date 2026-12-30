@@ -4,7 +4,8 @@
   html, body { overscroll-behavior: none; }
   body { min-height: 100%; }
   .mobile-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 12px; }
-  .mobile-nav button { min-height: 44px; }
+  .mobile-nav button { flex: none; min-height: 44px; padding: 0 10px; font-size: 14px; }
+  .mobile-nav span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   header, .tools, #parts, .how, #keys { display: none !important; }
   main > .wrap:first-child { padding: 0 8px; }
   #stage { border: 0; padding: 0; }
@@ -23,7 +24,7 @@
   #over p { font-size: 14px; }
   .pair { gap: 5px; padding-top: 2px; }
   .pair button { padding: 0 8px; font-size: 13px; }
-  body:has(#over:not([hidden])) #touch { visibility: hidden; }
+  body:has(#over:not([hidden])) #touch, body.watching-run #touch { visibility: hidden; }
 }
 @media (pointer: coarse) and (orientation: landscape) {
   body { height: 100vh; height: 100dvh; overflow: hidden; }

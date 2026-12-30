@@ -35,9 +35,13 @@ BACK='''<style>#game:focus-visible{outline:0}</style>
 { /* this level runs inside the game's front page: start at once, and offer the way back and the next level */
 const say=m=>parent.postMessage(m,'*'),btn=(t,m)=>{const b=document.createElement('button');b.textContent=t;b.addEventListener('click',()=>say(m));return b};
 window.padMenu=()=>say('menu');document.querySelector('.tools').append(btn('All levels','menu'));
-const nav=document.createElement('nav');nav.className='mobile-nav';nav.append(btn('All levels','menu'));const title=document.createElement('span');title.textContent=document.querySelector('h1').textContent;nav.append(title);document.body.prepend(nav);const pair=document.querySelector('#over .pair');if(NEXT)pair.append(btn('Next level','next'));pair.append(btn('All levels','menu'));
-let told='';setInterval(()=>{const g=__game;if(g.mode==='demo'||!g.s)return;const o=LEVEL.knocks.map((_,i)=>i).filter(i=>g.s.off[i]),t=o.join();if(t&&t!==told){told=t;say({off:o})}},150);
-const go=()=>{if(!document.getElementById('wait').hidden)return setTimeout(go,40);__game.start(0);focus();document.getElementById('game').focus({preventScroll:true})};go();
+const nav=document.createElement('nav');nav.className='mobile-nav';nav.append(btn('All levels','menu'));const title=document.createElement('span');title.textContent=document.querySelector('h1').textContent;nav.append(title);
+const watch=document.createElement('button');watch.id='mobile-watch';watch.textContent='Watch a run';watch.disabled=true;nav.append(watch);document.body.prepend(nav);
+const syncWatch=()=>{const watching=__game.mode==='demo';document.body.classList.toggle('watching-run',watching);const label=watching?'Play':'Watch a run';if(watch.textContent!==label)watch.textContent=label;watch.disabled=false};
+watch.addEventListener('click',()=>{if(__game.mode==='demo')document.getElementById('play').click();else document.getElementById('watch').click();syncWatch()});
+const pair=document.querySelector('#over .pair');if(NEXT)pair.append(btn('Next level','next'));pair.append(btn('All levels','menu'));
+let told='',ready=false;setInterval(()=>{const g=__game;if(!ready||!g.s)return;syncWatch();if(g.mode==='demo')return;const o=LEVEL.knocks.map((_,i)=>i).filter(i=>g.s.off[i]),t=o.join();if(t&&t!==told){told=t;say({off:o})}},150);
+const go=()=>{if(!document.getElementById('wait').hidden)return setTimeout(go,40);if(@WATCH@)document.getElementById('watch').click();else __game.start(0);ready=true;syncWatch();focus();document.getElementById('game').focus({preventScroll:true})};go();
 }
 </script>'''
 def page(i,d,pic):
@@ -48,7 +52,7 @@ def page(i,d,pic):
     first="<script>{const F="+json.dumps(pics)+",d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,F[v]||v)}})}</script>\n"
     s=s.replace('<script src="engine.js">',first+'<script src="engine.js">',1); s=re.sub(r'<script src="([\w.]+)"></script>',lambda m:'<script>\n'+open(f'{d}/{m.group(1)}').read().replace('</script','<\\/script')+'\n</script>',s)
     return s.replace('</body>','<style>'+open('play/mobile.css').read()+'</style>'+BACK.replace('NEXT','true' if i<NEXT else 'false')+'</body>')
-CARDS=''.join(f'<li><button data-i="{i}"><span class="pic"><img src="{thumb(d,pic,at)}" alt="" width="640" height="360"><i class="cat" data-pose="{p}" style="left:{(cat[0]-at[0]-34)/3.2:.3f}%;top:{(cat[1]-at[1]-48)/1.8:.3f}%"></i></span><span class="n">{n}</span><b>{t}</b><span class="w">{w}</span></button></li>' for i,(d,n,t,w,pic,at,p,cat) in enumerate(LEVELS))
+CARDS=''.join(f'<li><button data-i="{i}"><span class="pic"><img src="{thumb(d,pic,at)}" alt="" width="640" height="360"><i class="cat" data-pose="{p}" style="left:{(cat[0]-at[0]-34)/3.2:.3f}%;top:{(cat[1]-at[1]-48)/1.8:.3f}%"></i></span><span class="n">{n}</span><b>{t}</b><span class="w">{w}</span></button><button class="watch-card" data-watch-i="{i}" aria-label="Watch a run: {t}">Watch a run</button></li>' for i,(d,n,t,w,pic,at,p,cat) in enumerate(LEVELS))
 PICK=''.join(f'<button class="pick" role="radio" aria-checked="false" data-cat="{c}"><span class="tile"><i class="face"></i></span><span><b>{n}</b><span class="w" data-say="{w}">{w}</span></span></button>' for c,n,w,_ in CATS)
 # which build this is, shown on the front page: the number of commits, then the commit it was made from (+ if there were unsaved changes)
 git=lambda *a:subprocess.run(['git',*a],capture_output=True,text=True).stdout.strip()
@@ -74,6 +78,7 @@ li button{{display:flex;flex-direction:column;justify-content:flex-start;width:1
 .pic{{display:block;position:relative;border:8px solid var(--wood);border-top-color:var(--lit);border-bottom-color:var(--shade);margin-bottom:12px;overflow:hidden}}
 .pic img{{display:block;width:100%;height:auto;image-rendering:pixelated}}
 .cat{{position:absolute;width:22.5%;height:35.556%;background-size:100% 100%;image-rendering:pixelated}}
+.watch-card{{display:none}}
 li button:hover .pic{{border-color:var(--ink)}}
 h2{{font:600 28px/1.15 "Pixelify Sans",Figtree,system-ui,sans-serif;margin:30px 0 12px}}
 #cats{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px 24px}}
@@ -98,6 +103,9 @@ p.c{{margin-top:14px}}
 p.b{{font-size:15px}}
 iframe{{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--ground)}}
 @media(pointer:coarse){{
+li{{display:flex;flex-direction:column;gap:8px}}
+li button[data-i]{{height:auto;flex:1}}
+li .watch-card{{display:flex;align-items:center;justify-content:center;height:auto;min-height:44px;border-radius:6px;background:#1c4d58;font-weight:600;touch-action:manipulation}}
 main{{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}}
 iframe{{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
 }}
@@ -145,8 +153,9 @@ const all=p>=0?picks:cards,here=e.getBoundingClientRect(),mid=here.left+here.wid
 const rows=[...picks,...cards].filter(q=>{{const r=q.getBoundingClientRect();return y>0?r.top>here.top+20:r.top<here.top-20}});if(!rows.length)return;const t=(y>0?Math.min:Math.max)(...rows.map(q=>q.getBoundingClientRect().top)),line=rows.filter(q=>Math.abs(q.getBoundingClientRect().top-t)<20),to=line.every(q=>picks.includes(q))&&all!==picks?picks.find(q=>q.dataset.cat===cat):line.sort((a,b)=>near(a)-near(b))[0];to.focus();if(picks.includes(to))pick(to.dataset.cat)}}
 addEventListener('keydown',e=>{{if(frame||e.ctrlKey||e.metaKey||e.altKey)return;const d={{ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],KeyA:[-1,0],KeyD:[1,0],KeyW:[0,-1],KeyS:[0,1]}}[e.code];if(d){{e.preventDefault();go(...d)}}}});
 function menu(){{if(frame)frame.remove();frame=null;main.hidden=false;document.title='Cat game';cards[now].focus()}}
-function play(i){{now=i;if(frame)frame.remove();main.hidden=true;frame=document.createElement('iframe');frame.allow='fullscreen; autoplay; gamepad';frame.title=cards[i].querySelector('b').textContent;document.title=frame.title+' - Cat game';frame.srcdoc=LEVELS[i].replace('@SHEET@',()=>SHEETS[i][cat]);document.body.append(frame);frame.addEventListener('load',()=>frame&&frame.contentWindow.focus())}}
+function play(i,watch=false){{now=i;if(frame)frame.remove();main.hidden=true;frame=document.createElement('iframe');frame.allow='fullscreen; autoplay; gamepad';frame.title=cards[i].querySelector('b').textContent;document.title=frame.title+' - Cat game';frame.srcdoc=LEVELS[i].replace('@SHEET@',()=>SHEETS[i][cat]).replace('@WATCH@',watch?'true':'false');document.body.append(frame);frame.addEventListener('load',()=>frame&&frame.contentWindow.focus())}}
 cards.forEach((b,i)=>b.addEventListener('click',()=>play(i)));
+document.querySelectorAll('[data-watch-i]').forEach(b=>b.addEventListener('click',()=>play(Number(b.dataset.watchI),true)));
 addEventListener('message',e=>{{if(!frame||e.source!==frame.contentWindow)return;if(e.data&&e.data.off)knocked(now,e.data.off);if(e.data==='menu')menu();if(e.data==='next')play(Math.min(now+1,LEVELS.length-1))}});
 /* a controller works here too: stick or D-pad to move, then A */
 let was=[],side=0,rise=0,mute=true;(function pads(){{requestAnimationFrame(pads);if(frame){{mute=true;return}}let p=null;try{{p=[...navigator.getGamepads()].find(q=>q&&q.connected&&q.buttons.length>3)}}catch(e){{}}if(!p)return;

@@ -21,7 +21,11 @@ supported; the hosted build adds a web manifest and service worker separately.
    Screen (enable Open as Web App if offered). Launch from the icon. No App Store
    or paid Apple account is needed. Turn sideways for the wider camera, but portrait
    play is supported. Use the pad and Jump simultaneously; All levels returns to
-   the menu. Existing controller and keyboard mappings remain available.
+   the menu. Tap **Watch a run** below any level card or in the in-level toolbar
+   to watch the original recorded solution; tap **Play** or the demo hint to
+   restart the level yourself. Demo knock-offs do not count toward unlocks.
+   Both replay and play work offline after caching. Existing desktop replay,
+   controller and keyboard mappings remain available.
 5. Play online at least once and allow the offline cache to finish before going
    offline. Updates arrive on a later online launch/reload, not during gameplay.
    iOS can clear website storage; offline availability and local saves are not
@@ -60,7 +64,8 @@ supported; the hosted build adds a web manifest and service worker separately.
   independent of the two engine versions. Preserve the keyboard/controller
   mappings and the ability to combine directional inputs with held jumps.
   `play/mobile.css` affects the packed game only. Keep tests for both layouts,
-  multitouch, cancel/release, local saves, returning to the menu, and offline play.
+  multitouch, cancel/release, local saves, returning to the menu, replay/play
+  switching, demo-only progress isolation, and offline play and replay.
 - Add new finished levels to the existing `LEVELS` list. The published checks
   read that list rather than silently omitting newly added levels.
 - Do not commit `out/`. The workflow packages output only, not the development

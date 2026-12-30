@@ -14,8 +14,8 @@ These are the repository-wide instructions for Claude and ChatGPT. Matt owns des
 
 | Task | Required reading beyond this file |
 |---|---|
-| Level design / gameplay | [Level design](docs/level-design.md), [development](docs/development-workflow.md), relevant level rules and current approved game plan |
-| Painting / visual defect | [Art workflow](art/PAINTING-GUIDE.md), [reference register](docs/art-reference-register.md), [art review protocol](docs/art-review-checklist.md), relevant painter commands in [art README](art/README.md) |
+| Level design / gameplay | [Level design](docs/level-design.md), [environmental art direction](docs/environment-art-direction.md), [development](docs/development-workflow.md), relevant level rules and current approved game plan |
+| Painting / visual defect | [Art workflow](art/PAINTING-GUIDE.md), [reference register](docs/art-reference-register.md), [environmental art direction](docs/environment-art-direction.md) when planning or revising environments, [art review protocol](docs/art-review-checklist.md), relevant painter commands in [art README](art/README.md) |
 | Technical defect / feature | [Development workflow](docs/development-workflow.md), relevant code and [test guide](check/README.md) |
 | Review / release / documentation | [Development workflow](docs/development-workflow.md); for releases also [README](README.md) and [mobile deployment](docs/mobile-deployment.md) |
 
@@ -26,7 +26,7 @@ For design work, the [approved game plan](https://claude.ai/artifact/1EveYW9Wvnd
 - Build believable rooms before routes; block out before painting and wait for layout approval. Do not change approved mechanics, geometry, camera/cat scale, collisions, sprite anchors, collectible behavior or windows in art-only work. Keep bounce stripes red/cream only; see [design rules](docs/level-design.md) for the complete approved constraints.
 - For visual changes, preserve original artistic lighting, projection and finish; inspect assembled gameplay, compare to reference and run the art review protocol. Do not treat a successful gameplay check, a complete record, or a candidate reference as visual approval.
 - Run the relevant level and browser checks after every level change; rebuild standalone level and packed game. Never disable tests, alter lighting metadata to hide defects, or claim skipped/blocked tests passed.
-- Keep personal photos, research imagery, private evidence, credentials and temporary output out of the public repository, issues, PRs, and public CI artifacts. Do not commit `out/`.
+- Keep personal photos, research imagery, private evidence, credentials and temporary output out of the public repository, issues, PRs, and public CI artifacts. The owner explicitly requested only the five supplied environmental inspiration illustrations U01-U05 be included in [the documentation-only collection](docs/art-inspiration/urban/README.md); this is a scoped exception, not approval to publish other reference imagery. Preserve provenance/watermarks and keep the collection out of all runtime assets, releases, packed game and Pages. Do not commit `out/`.
 - Explicit owner approval is required to commit/push/open or update a PR; approval for one task is not a blanket approval for unrelated changes. Review-only work never authorizes merge or deployment. Merging into main triggers the existing Pages deployment after successful CI; approval to merge must acknowledge that. The pinned Claude artifact is a separate owner-approved publication from clean main only. Never publish from a task branch.
 - Report actual limitations, assumptions, decisions made without direction, and unresolved defects. Never label work finished without applicable checks and owner acceptance.
 

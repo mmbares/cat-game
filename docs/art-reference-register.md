@@ -23,4 +23,8 @@ The recovered pre-kitchen Breakfast time image, commit `1e824a6b919f65642e6f8e24
 | Architecture | Existing window reveals, unmodified wall/floor | Projection, opening thickness, repeat pitch |
 | Light | Unmodified window-lit and shaded areas | Direction, softness, reflected light |
 
+## External environmental inspiration (not a baseline)
+
+The [environmental art direction guide](environment-art-direction.md) indexes five owner-supplied urban illustrations by ID (U01-U05). They inform visual direction, architecture, atmosphere and composition, not final acceptance, asset reuse or approved layout. Original images are included at the owner’s specific direction in the [urban inspiration collection](art-inspiration/urban/README.md), with exact hashes and visible provenance marks retained. The owner described them as publicly available; authorship, original source URLs and redistribution license have not been independently verified. This is a documentation-only exception; keep other references and review evidence private.
+
 Use only verified project-owned game art for style; real-world photos may inform construction only, remain private and never enter the public repo. For a new reference, store the approval locator and exact hash/crop in the issue or private review record, then add an approved master here only with owner permission. Do not assume every agent can retrieve private context; include a stable authorized locator and mark evidence unavailable when necessary.

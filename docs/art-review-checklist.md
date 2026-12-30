@@ -35,7 +35,7 @@ This gate is required for every visual change. It verifies objective evidence in
 
 ## Private evidence capture and record
 
-Use a Git checkout and Python 3.12 (Pillow). Keep evidence in a private workspace outside the repo or ignored `review-private/`, not public Actions artifacts. Store durable evidence privately and provide an authorized locator. Never expose reference photos or credential-bearing URLs in public GitHub.
+Use a Git checkout and Python 3.12 (Pillow). Keep evidence in a private workspace outside the repo or ignored `review-private/`, not public Actions artifacts. Store durable evidence privately and provide an authorized locator. Never expose private reference photos or credential-bearing URLs in public GitHub. The owner-specified five external inspiration illustrations in [the documentation collection](art-inspiration/urban/README.md) are not private review evidence or acceptable style baselines.
 
 Copy [the record template](art-review-record.json) into the private review directory; fill placeholders with actual evidence. No status starts as pass. Record SHA-256 of the actual revision Git blobs in refs.revision.assets, including every masked original. The review checks actual Git baseline, candidate HEAD/changed paths/asset hashes, valid distinct screenshots, expected commands, masks, protected level data and repeat renders. It cannot independently verify owner decisions, visual judgment, mask approval timing, screenshot provenance or fabricated logs. Inspect these separately. Evidence paths are relative to the record; repo paths relative to checkout.
 

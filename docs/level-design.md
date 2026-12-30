@@ -8,6 +8,10 @@ The [approved game plan](https://claude.ai/artifact/1EveYW9Wvnd6idGLd6JCCH) supp
 - Match Breakfast time, Out the window and Over the rooftops. Depth returns all lean in the same direction; keep interior and exterior scale consistent with the cat. Buildings must be solid roof-to-street, with roof, walls, windows and skylights using consistent axes. Furniture must be a coherent 3D solid, not overlapping flat parts. Inspect all joins, edges, clipping, foreground occlusion (especially the right sides of objects), floating parts and recognizability. Knocked objects must actually fall.
 - When iterating on disliked art or design, show a few distinct options and recommend one if exploring alternatives. Do not reintroduce rejected ideas. If repeated visual defects recur, explain the underlying cause and remove the conflicting paint passes, not just the symptom.
 
+## Environmental art direction
+
+Consult the [environmental art direction guide](environment-art-direction.md) when choosing a setting, building architecture or planning outdoor composition. Record reference IDs and the lessons applied in each design preflight. These references inspire original places, not new mechanics or changes to approved geometry.
+
 ## Mechanics and approved limits
 
 Move plus one jump button. No enemies; knock-offs are the only collectibles; each level ends at a plain open glowing box. Red and cream stripes mean bounce, and nothing else. New moves: knock it into place, squeeze and wall kick. No pounce, rolling ladders, moving buses/trucks, zoomies, sunbeam jumps, tipping, swinging or rolling on top of things. Match existing desktop, controller and touch play. Preserve approved levels and do not retune mechanics in painting work.

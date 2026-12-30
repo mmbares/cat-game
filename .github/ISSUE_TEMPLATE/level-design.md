@@ -9,6 +9,9 @@ assignees: ""
 ## Design goal
 Level, intended mechanic and difficulty:
 
+## Visual direction
+Approved place/mood, environmental reference IDs and lessons (see `docs/environment-art-direction.md`); project-owned style baseline if painting is in scope:
+
 ## Layout and route
 Believable location, platforms, knock-offs, reactions, indoor/outdoor flow and intended path:
 

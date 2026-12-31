@@ -1,9 +1,9 @@
 // Puts a painted level together from separate objects. Run from the project root:
-//   node art/assemble.js level1
-// art/objects/level1/room.png is the empty house. Every other picture there is one object with its own soft shadow, on a see-through ground.
+//   node art/assemble.js level1      (or level2)
+// In art/objects/<level>, room.png is the place with nothing in it. Every other picture there is one object with its own soft shadow, on a see-through ground.
 // layout.json lists them from the back to the front, with the place of the top left corner in picture pixels (world x + 36).
 // To fix an object, change only its picture. To move it, change its x and y. Then run this again.
-// The pictures are stored before the final contrast, which finish() puts over the whole level, so an object never needs its own.
+// The pictures are stored before the final light, which finish puts over the whole level, so an object never needs its own.
 const fs = require('fs'), { execFileSync } = require('child_process');
 const convert = (args, input) => execFileSync('convert', args, { input, maxBuffer: 64e6 });
 const size = file => { const b = fs.readFileSync(file); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
@@ -25,6 +25,14 @@ function assemble(level) {
   return { out, W, H };
 }
 
+// Do not rewrite an identical image just to change PNG metadata. New
+// encodings exclude timestamps so repeat renders have matching hashes.
+const save = (kind, file, data, type, W, H) => {
+  if (fs.existsSync(file) && size(file).join(',') === [W, H].join(',') &&
+      convert([file, '-depth', '8', `${kind}:-`]).equals(data)) return;
+  convert(['-size', `${W}x${H}`, '-depth', '8', `${kind}:-`, '-define', 'png:exclude-chunks=date,time', `${type}:${file}`], data);
+};
+
 const finish = {
   level1({ out, W, H }) {
     // The gain of every pixel is kept, so the level check can look at the art without the final contrast, as it does for mood.py.
@@ -44,14 +52,33 @@ const finish = {
       const k = W * y + x;
       if ((x < 371 || x >= 457) && y <= (x < 371 ? 423 : 424)) { out.copy(near, 4 * k, 3 * k, 3 * k + 3); near[k * 4 + 3] = 255; }
     }
-    // Do not rewrite an identical image just to change PNG metadata. New
-    // encodings exclude timestamps so repeat renders have matching hashes.
-    const save = (kind, file, data, type) => {
-      if (fs.existsSync(file) && size(file).join(',') === [W, H].join(',') &&
-          convert([file, '-depth', '8', `${kind}:-`]).equals(data)) return;
-      convert(['-size', `${W}x${H}`, '-depth', '8', `${kind}:-`, '-define', 'png:exclude-chunks=date,time', `${type}:${file}`], data);
-    };
-    save('rgb', 'level1/home.png', out, 'PNG24'); save('rgba', 'level1/near.png', near, 'PNG32'); save('rgb', 'check/light/level1.png', gain, 'PNG24');
+    save('rgb', 'level1/home.png', out, 'PNG24', W, H); save('rgba', 'level1/near.png', near, 'PNG32', W, H); save('rgb', 'check/light/level1.png', gain, 'PNG24', W, H);
+  },
+  level2({ out, W, H }) {
+    const gain = Buffer.alloc(out.length, 100), clamp = (n, max = 255) => Math.min(max, Math.max(0, n));
+    for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) {
+      const k = 3 * (y * W + i), x = i - 36, l = .299 * out[k] + .587 * out[k + 1] + .114 * out[k + 2];
+      // Cool reflected light in the dark parts, and haze over the houses and trees behind the fence.
+      const fill = Math.max(0, 1 - l / 100), far = x >= 578 && x < 1490 && y > 172 && y < 355;
+      const haze = far ? .23 * clamp((y - 172) / 60, 1) * clamp((355 - y) / 23, 1) * clamp((x - 578) / 42, 1) * clamp((1490 - x) / 41, 1) : 0;
+      // Shade under the tree, and the noon sun in slanting rays through the greenhouse.
+      const shade = x >= 2038 && x < 2450 && y >= 497 && y < 532 ? Math.max(0, 1 - ((x - 2235) / 208) ** 2 - ((y - 509) / 18) ** 2) : 0;
+      const ray = x > 1576 && x < 1955 && y < 492 && y > 175 + Math.abs(x - 1795) * .34 ? clamp(Math.cos((x + y * .056) * .069) * .9 + .15, 1) : 0;
+      const contrast = 1 + .27 * (l - 132) / 132 * (1 - l / 255) * 2;
+      for (let j = 0; j < 3; j++) {
+        let raw = Math.round(out[k + j] + fill * [45, 56, 68][j]); if (far) raw += ([164, 184, 196][j] - raw) * haze;
+        const value = clamp(Math.round(raw * (contrast * (1 - shade * [.49, .33, .18][j] + ray * [.14, .1, .04][j]))));
+        out[k + j] = value; if (raw) gain[k + j] = Math.round(100 * value / raw);
+      }
+    }
+    // The near posts of the open windows go over the cat. They are cut out of the finished picture, in the shapes they have on the sheet.
+    const spr = JSON.parse(fs.readFileSync('level2/sprites.js', 'utf8').match(/const SPR = (.*);/)[1]), posts = JSON.parse(fs.readFileSync('level2/game.js', 'utf8').match(/const POSTS = (.*);/)[1].replace(/'/g, '"'));
+    const [SW, SH] = size('level2/sheet.png'), sheet = convert(['level2/sheet.png', '-depth', '8', 'rgba:-']);
+    for (const [name, px, py] of posts) {
+      const [a, b, w, h] = spr[name];
+      for (let r = 0; r < h; r++) for (let i = 0; i < w; i++) { const k = 4 * ((b + r) * SW + a + i), q = 3 * ((py + r) * W + px + 36 + i); if (sheet[k + 3]) out.copy(sheet, k, q, q + 3); }
+    }
+    save('rgb', 'level2/yard.png', out, 'PNG24', W, H); save('rgb', 'check/light/level2.png', gain, 'PNG24', W, H); save('rgba', 'level2/sheet.png', sheet, 'PNG32', SW, SH);
   }
 };
 

@@ -1,4 +1,9 @@
-// Out the window. Run "node art/window.js" from the project root.
+// Out the window, the first painting in one piece. The level is now put together from separate objects: node art/assemble.js level2
+// Running this again would undo every fix made to those objects, so it asks for a flag.
+if(!process.argv.includes('--first-painting')){
+  console.error('Use "node art/assemble.js level2". This script brings back the first painting: add --first-painting if you really want that.');
+  process.exit(1);
+}
 // Three overlapping paintings, one continuous 2588 x 560 cutaway.
 // Registration lists alternate world coordinate and atlas coordinate.
 const fs = require('fs'), {execFileSync} = require('child_process');

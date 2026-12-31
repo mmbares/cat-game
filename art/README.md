@@ -15,7 +15,7 @@ Run `node art/breakfast-props.js` from the repository root after rebuilding the 
 
 Breakfast time is made of separate objects. See [Separate objects](#separate-objects) below. Its first painting, in one piece, came from `breakfast.js` with `breakfast-exterior.js`, `breakfast-floor.js` and `breakfast-windows.js`. They are kept as the source of the objects, but they no longer make the level. The daylight settings in level1/level.js still drive the airborne dust in level1/game.js. The existing sheet.png supplies the moving sprites. The legacy home1.py and sheet1.py are only needed to reconstruct the old painting.
 
-For Out the window, run `node art/window.js` from the repository root with ImageMagick installed. The three overlapping views of `art/window.png` are registered to the laundry, yard and greenhouse in world coordinates. The script cuts four walk-through openings into the side walls, lights the scene, updates `check/light/level2.png` and copies each foreground post from the finished background through the masks in the existing Level 2 sheet. It copies shared cat and box sprites from the Level 1 sheet and finishes the ambient laundry from `art/window-props.png`. The nine distinct knock-off paintings in `art/window-knocks.png` are registered by `art/window-knocks.js` to their original sprite cells and resting anchors. The greenhouse pot is a leafy basil seedling, distinct from the kitchen flower pot; both greenhouse collectible instances use the same sprite. To regenerate the original sprite masks from scratch, run the legacy home2.py and sheet2.py commands below first.
+Out the window is made of separate objects too. See [Separate objects](#separate-objects). Its first painting, in one piece, came from `node art/window.js --first-painting`, which is kept as the source of the objects and of the moving sprites. Do not run it for a fix, because it would undo later fixes to the objects. This is what it does: the three overlapping views of `art/window.png` are registered to the laundry, yard and greenhouse in world coordinates. The script cuts four walk-through openings into the side walls, lights the scene, updates `check/light/level2.png` and copies each foreground post from the finished background through the masks in the existing Level 2 sheet. It copies shared cat and box sprites from the Level 1 sheet and finishes the ambient laundry from `art/window-props.png`. The nine distinct knock-off paintings in `art/window-knocks.png` are registered by `art/window-knocks.js` to their original sprite cells and resting anchors. The greenhouse pot is a leafy basil seedling, distinct from the kitchen flower pot; both greenhouse collectible instances use the same sprite. To regenerate the original sprite masks from scratch, run the legacy home2.py and sheet2.py commands below first.
 
 The details pass in `art/window-details.js` keeps laundry-room ticking distinct from the floral paper in Breakfast time. The greenhouse uses a plain aluminium gable, regular rectangular glazing from `art/window-glass.png`, a hinged vent, suspension chains and a brick plinth. The five tree perches retain the original painted silhouettes with fine bark accents. The laundry appliances use the same front width, and the roof panes show the hedge behind the glazing.
 The fence pass in `art/window-fence.js` registers all dog-ear boards to a continuous world-space grid, preserving the clothesline, furniture, foliage and perspective return; grain and dappled light vary independently of board dimensions.
@@ -58,19 +58,19 @@ How the cat goes with the furniture, in every level:
 
 ## Separate objects
 
-Breakfast time (`level1`) is the first level built this way. `art/objects/level1` holds:
+Breakfast time (`level1`) and Out the window (`level2`) are built this way. `art/objects/level1` and `art/objects/level2` hold:
 
-- `room.png`: the house with nothing in it. The wall, panelling and floor behind every object are painted in.
+- `room.png`: the place with nothing in it. The wall, panelling and floor behind every object are painted in. In Out the window it is the laundry room, the yard with its fence and paving, the greenhouse, the sky and the view over the fence.
 - One see-through picture for each object, such as `fridge.png`, with its own soft shadow.
 - `layout.json`: the objects from the back to the front, with the place of each one's top left corner in picture pixels.
 
-To fix an object, change only its picture, then run `node art/assemble.js level1`. It needs Node and ImageMagick, takes about a second and writes `level1/home.png`, `level1/near.png` and `check/light/level1.png`. `python3 art/mood.py level1` does the same.
+To fix an object, change only its picture, then run `node art/assemble.js level1` (or `level2`). It needs Node and ImageMagick and takes about a second. For Breakfast time it writes `level1/home.png`, `level1/near.png` and `check/light/level1.png`. For Out the window it writes `level2/yard.png` and `check/light/level2.png`, and cuts the near posts of the open windows into `level2/sheet.png`. `python3 art/mood.py level1` or `level2` does the same.
 
-- The object pictures are a little flatter than the game, because the final contrast goes over the whole level afterwards. Take colors for a repaint from the other pictures in the folder, not from `home.png`.
-- Sunlight is painted onto the objects and the room (Matt's choice). An object that moves or gets a new picture needs its sunlight painted to match its place.
+- The object pictures are a little flatter than the game, because the final contrast goes over the whole level afterwards. Take colors for a repaint from the other pictures in the folder, not from `home.png` or `yard.png`.
+- Sunlight is painted onto the objects and the room (Matt's choice). An object that moves or gets a new picture needs its sunlight painted to match its place. In Out the window, three things belong to the place and not to an object, so `assemble.js` adds them: the slanting rays in the greenhouse, the shade under the tree and the haze behind the fence.
 - Where one object stands behind another, the hidden part is only roughly filled in. Paint it properly before moving either of them apart.
-- Moving an object here does not move its platform or wall in `level1/level.js`. Change both, and only with an approved layout.
-- What the cat knocks off, the toaster and the ending box are sprites in `sheet.png`, not objects here.
+- Moving an object here does not move its platform or wall in the level's `level.js`. Change both, and only with an approved layout.
+- What the cat knocks off, the toaster, the washing on the line and the ending box are sprites in `sheet.png`, not objects here.
 
 ## Finished scene entry points (current main)
 

@@ -51,15 +51,15 @@ const BLOCKS = (() => {
     /* the blue hour, and the roofs across the square */
     ['#1d2a56', '#26356a', '#35437c', '#4d5290', '#6d649c', '#9478a0', '#c08d9c', '#e3a68f'].forEach((c, i) => rect(L.left, i * 105, L.w, i * 105 + 106, c)); for (let i = 0; i < 40; i++) rect(L.left + (i * 397) % 1780, (i * 173) % 330, L.left + (i * 397) % 1780 + 2, (i * 173) % 330 + 2, '#dfe6ff');
     for (let x = L.left, i = 0; x < L.w; i++) { const w = 56 + (i * 37) % 50, h = 120 + (i * 53) % 90; rect(x, F - h, x + w, F, i % 2 ? '#4b4a78' : '#403f6c'); for (let y = F - h + 14; y < F - 60; y += 26) for (let q = x + 10; q < x + w - 12; q += 18) if ((q * 7 + y * 3) % 5 === 0) rect(q, y, q + 7, y + 11, '#f0c078'); x += w; }
-    { /* the two buildings next door, with their shops along the bottom. Every bright top edge holds the cat */
-      const B = L.back, [a, m, z] = B.edge, C = B.cornice, lit = (x0, x1, h) => h < B.high && rect(x0, up(h), x1, up(h) + 3, '#fff6dc');
-      const front = (x0, x1, h1, c, c2) => { rect(x0, up(h1), x1, F - 42, c); bricks(x0, up(h1), x1, up(C), c2); line(x0, up(h1), x0, F - 42, K, 2); };
-      front(a, m, 760, '#84403c', '#6a3233'); front(m, z + 30, 800, '#966a4a', '#7a5240');
-      for (const [b, lamps] of [[B.old, '-400,400 0,550 -110,250'], [B.next, '240,450']]) for (const x of b.cx) for (const h of b.sills) { pane(x - 33, up(h + B.tall - 13), x + 33, up(h), STONE); pane(x - 28, up(h + B.tall - 18), x + 28, up(h + 5), lamps.includes(x + ',' + h) ? '#e8b86e' : '#34426a'); line(x, up(h + B.tall - 18), x, up(h + 5)); line(x - 28, up(h + 44), x + 28, up(h + 44));
+    { /* the two buildings next door, with their shops along the bottom. A bright top edge holds the cat */
+      const B = L.back, [a, m, z] = B.edge, C = B.trim, lit = (x0, x1, h) => rect(x0, up(h), x1, up(h) + 3, '#fff6dc');
+      const front = (x0, x1, h1, c, c2) => { rect(x0, up(h1), x1, F - 42, c); bricks(x0, up(h1), x1, up(C), c2); line(x0, up(h1), x0, F - 42, K, 2); pane(x0 - 4, up(h1 + 14), x1 + 4, up(h1), '#a89890'); };
+      front(a, m, B.old.roof, '#84403c', '#6a3233'); front(m, z + 30, B.next.roof, '#966a4a', '#7a5240');
+      for (const [bld, lamps] of [[B.old, '-256,400 104,250'], [B.next, '240,450']]) for (const x of bld.cx) for (const h of bld.sills) { pane(x - 33, up(h + B.tall - 13), x + 33, up(h), STONE); pane(x - 28, up(h + B.tall - 18), x + 28, up(h + 5), lamps.includes(x + ',' + h) ? '#e8b86e' : '#34426a'); line(x, up(h + B.tall - 18), x, up(h + 5)); line(x - 28, up(h + 44), x + 28, up(h + 44));
         pane(x - 38, up(h), x + 38, up(h - 6), '#a89890'); lit(x - 38, x + 38, h); pane(x - 46, up(h + B.tall), x + 46, up(h + B.tall - 14), '#cbb9a8'); lit(x - 46, x + 46, h + B.tall); }
-      for (const p of L.plats.filter(p => p.use === 'corner stone')) { pane(p.x0, p.y, p.x1, p.y + 19, '#cbb9a8'); lit(p.x0, p.x1, FLOOR - p.y); }
-      ['#3e605c', '#604a36', '#3a4a70', '#466246'].forEach((c, i) => { const x = a + 10 + i * 205; pane(x, up(C - 24), x + 180, F - 42, c); pane(x + 12, up(C - 70), x + 112, up(70), '#34426a'); pane(x + 126, up(142), x + 166, F - 42, '#2c2232'); pane(x + 8, up(C - 34), x + 172, up(C - 58), '#282030'); });
-      pane(a, up(C), z, up(C - 10), '#cbb9a8'); lit(a, z, C); }
+      for (let i = 0, h = C + 4; h < B.old.roof - 20; i++, h += 22) pane(B.corner, up(h + 19), B.corner + (i % 2 ? 30 : 22), up(h), '#a89890');
+      ['#3e605c', '#604a36', '#3a4a70'].forEach((c, i) => { const x = a + 14 + i * 215; pane(x, up(C - 24), x + 190, F - 42, c); pane(x + 12, up(C - 70), x + 118, up(70), '#34426a'); pane(x + 134, up(142), x + 174, F - 42, '#2c2232'); pane(x + 8, up(C - 34), x + 182, up(C - 58), '#282030'); });
+      pane(a, up(C), z, up(C - 10), '#8a7a80'); }
     rect(L.left, F - 42, L.w, L.h, '#6d6a86'); for (let x = L.left - 60; x < L.w; x += 46) line(x, F - 42, x + 190, F + 21, '#5d5a78'); rect(L.left, F + 21, L.w, L.h, '#3c3654');
     /* the wall of the house behind the yard */
     side(1460, up(756), F, tone(BRICK, -.3), -90, 30); for (let h = 14; h < 750; h += 14) line(1370, up(h) - 30, 1490, up(h) + 10, tone(BRICK, -.42));
@@ -84,7 +84,7 @@ const BLOCKS = (() => {
     wall(deep, 176, -30, 0, '#4f7d6c'); wall(32, 130, -24, 26, '#ffd98c'); wall(28, 126, -22, 30, '#c39a68'); wall(74, 150, 40, 0, CREAM); wall(70, 144, 44, 2, '#8a5a3c'); wall(66, 134, 48, 66, '#ffd98c');
     for (const f of [ONE, TWO]) for (const k of [-16, 40]) { wall(k + 36, f + HEAD + 5, k - 4, f + SILL - 4, CREAM); wall(k + 32, f + HEAD, k, f + SILL, k > 0 ? '#39406e' : DARK); if (k > 0) line(...at(k + 32, f + 72), ...at(k, f + 72), CREAM, 2); }
     /* the square: the old spruce, then the street things from right to left */
-    { const y = F, c = -692; pane(c - 14, y - 60, c + 14, y + 4, '#5a4038'); for (let t = 0, h = 26; t < 10; t++, h += 62) { const w = h < 330 ? 84 - t * 2 : 84 * (700 - h) / 400; for (let q = 0; q < 96 && h + q < 700; q++) { const r = Math.max(2, Math.round(w * (1 - q / 170) + Math.sin(q * .8 + t) * 3)); rect(c - r, y - h - q, c + r, y - h - q + 1, q < 3 ? '#1e403f' : t % 2 ? '#2f5c56' : '#356660'); } } }
+    { const y = F, c = -464; pane(c - 14, y - 60, c + 14, y + 4, '#5a4038'); for (let t = 0, h = 26; t < 10; t++, h += 62) { const w = h < 330 ? 84 - t * 2 : 84 * (700 - h) / 400; for (let q = 0; q < 96 && h + q < 700; q++) { const r = Math.max(2, Math.round(w * (1 - q / 170) + Math.sin(q * .8 + t) * 3)); rect(c - r, y - h - q, c + r, y - h - q + 1, q < 3 ? '#1e403f' : t % 2 ? '#2f5c56' : '#356660'); } } }
     for (const k of ['awning', 'flowerbox', 'lamp']) for (const p of L.plats.filter(p => p.look === k)) if (k !== 'awning') LOOK[k](p, F); for (const p of L.plats.filter(p => p.look === 'awning')) LOOK.awning(p); put(0, -10, 330);
     /* the yard: the fire escape on its wall, its ladder, and the crates */
     for (const p of L.plats.filter(p => p.look === 'landing').sort((a, b) => b.y - a.y)) LOOK.landing(p); { const c = L.climbs[0]; for (let y = c.y0 - 26; y < c.y1 + 10; y += 15) line(c.x - 12, y - 4, c.x + 12, y + 4, STEEL, 2); for (const z of [-13, 13]) pane(c.x + z - 2, c.y0 - 34 + z / 3, c.x + z + 2, c.y1 + 4 + z / 3, STEEL); } put(0, 1184, 1460);

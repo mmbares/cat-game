@@ -213,14 +213,10 @@ def deliver(name,png,T):
         for p,x,y in json.loads(posts.group(1).replace("'",'"')): a,b,w,h=spr[p]; q=sh[b:b+h,a:a+w]; m=q[...,3]>0; q[m,:3]=new[y:y+h,x-left:x-left+w][m]
         cv2.imwrite(f'{d}/sheet.png',sh,[cv2.IMWRITE_PNG_COMPRESSION,9])
 def main(names):
-    if 'level1' in names:
-        subprocess.run(['node','art/assemble.js','level1'],cwd=GAME,check=True)
-        names=[n for n in names if n!='level1']
-        if not names: return
-    if "level2" in names:
-        subprocess.run(["node", "art/window.js"], cwd=GAME, check=True)
-        names = [n for n in names if n != "level2"]
-        if not names: return
+    for n in ('level1','level2'):          # made of separate objects
+        if n in names: subprocess.run(['node','art/assemble.js',n],cwd=GAME,check=True)
+    names=[n for n in names if n not in ('level1','level2')]
+    if not names: return
     me=os.path.abspath(__file__)
     with tempfile.TemporaryDirectory() as T:
         def run(cwd,canvas,left,*a): subprocess.run([sys.executable,*a],cwd=cwd,check=True,stdout=subprocess.DEVNULL,env={**os.environ,'CANVAS':canvas,'LEFT':str(left),'OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1'})

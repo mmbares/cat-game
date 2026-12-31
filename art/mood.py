@@ -213,6 +213,14 @@ def deliver(name,png,T):
         for p,x,y in json.loads(posts.group(1).replace("'",'"')): a,b,w,h=spr[p]; q=sh[b:b+h,a:a+w]; m=q[...,3]>0; q[m,:3]=new[y:y+h,x-left:x-left+w][m]
         cv2.imwrite(f'{d}/sheet.png',sh,[cv2.IMWRITE_PNG_COMPRESSION,9])
 def main(names):
+    if 'level1' in names:
+        subprocess.run(['node','art/assemble.js','level1'],cwd=GAME,check=True)
+        names=[n for n in names if n!='level1']
+        if not names: return
+    if "level2" in names:
+        subprocess.run(["node", "art/window.js"], cwd=GAME, check=True)
+        names = [n for n in names if n != "level2"]
+        if not names: return
     me=os.path.abspath(__file__)
     with tempfile.TemporaryDirectory() as T:
         def run(cwd,canvas,left,*a): subprocess.run([sys.executable,*a],cwd=cwd,check=True,stdout=subprocess.DEVNULL,env={**os.environ,'CANVAS':canvas,'LEFT':str(left),'OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1'})
@@ -221,14 +229,13 @@ def main(names):
             for l in LEVELS: shutil.copytree(f'{GAME}/{l}',f'{d}/{l}')
             return d
         first=folder('first'); run(first,'720x400',0,'art/rooms.py')
-        if 'level1' in names: run(first,'2208x1024',96,'art/town.py')          # Breakfast time has the same pavement as Over the rooftops
         jobs=[]
         for how in sorted({h for n in names for h in LEVELS[n][5]}):
             d=folder(how); [shutil.copy(f'{first}/{x}',d) for x in os.listdir(first) if x.endswith('.npy')]
             jobs+=[(d,LEVELS[n][2],LEVELS[n][3],me,'--paint',how,LEVELS[n][0],str(LEVELS[n][4])) for n in names if how in LEVELS[n][5]]
         with ThreadPoolExecutor(os.cpu_count() or 2) as pool: list(pool.map(lambda j:run(*j),jobs))
         for n in names: run(T,LEVELS[n][2],LEVELS[n][3],me,'--relight',n,T,f'{T}/{n}.png'); deliver(n,f'{T}/{n}.png',T); print(n)
-    if {'level1','page'}&set(names): subprocess.run([sys.executable,me.replace('mood.py','near.py')],cwd=GAME,check=True)
+    if 'page' in names: subprocess.run([sys.executable,me.replace('mood.py','near.py'),'page'],cwd=GAME,check=True)
 if __name__=='__main__':
     a=sys.argv[1:]
     if a[:1]==['--paint']: paint(a[1],a[2],int(a[3]))

@@ -9,11 +9,24 @@ A cozy 2D platformer about a cat, written in plain JavaScript. It runs in a web 
 
 Arrow keys or WASD move, Space jumps, and R goes back to the last safe spot. A controller works too. On the front page, pick a cat, then a level. Wonton is there from the start. Charlie joins once you have knocked off 15 different things across the levels, and Biscuit at 30. A level opened on its own always has the ginger cat.
 
+## Mobile and GitHub Pages
+
+The packed game supports touch controls in portrait and landscape; keyboard and controller support are unchanged.
+GitHub Pages can publish the same game automatically after validation on `main` once the owner enables it.
+See [mobile deployment and shared workflow](docs/mobile-deployment.md) for setup, offline play, testing and release rules.
+The Claude artifact instructions below remain in force.
+
+## Shared development workflow
+
+Both Claude and ChatGPT start with [AGENTS.md](AGENTS.md) from current main; [CLAUDE.md](CLAUDE.md) imports it in Claude Code. Follow its task-routing table and [development workflow](docs/development-workflow.md). Use a focused issue/task branch and pull request. Keep the approved [game plan](https://claude.ai/artifact/1EveYW9Wvnd6idGLd6JCCH) as the design authority.
+
+For painting and visual fixes, follow the [painting guide](art/PAINTING-GUIDE.md), [reference register](docs/art-reference-register.md), [environmental art direction](docs/environment-art-direction.md) and [art review gate](docs/art-review-checklist.md). To fix one small thing in a finished picture, use [small art fixes](docs/small-art-fixes.md) instead of the gate. A passing gameplay check is not visual approval. Keep private reference photos and review evidence out of this public repository. The [owner-supplied urban inspiration collection](docs/art-inspiration/urban/README.md) is a specific documentation-only exception, not production artwork.
+
 ## Latest build
 
 **[Cat game (latest build)](https://claude.ai/artifact/MgyaEwPxvd5pNWk6AQRpii)** always holds the newest finished game. The front page shows which build it is. Only Matt can open it unless he shares it.
 
-Update it every time a finished change reaches `main`, always at that same link:
+Update it every time a finished change to the game reaches `main`, always at that same link. Matt's OK to merge covers this too:
 
 1. Get the newest `main`, with nothing uncommitted. Never publish from another branch, or one change can wipe out another. Finished work goes into `main` first, and unfinished work stays out.
 2. Run the checks below, then `python3 play/build.py`.
@@ -52,6 +65,8 @@ Each folder has its own copy of `engine.js`. There are two versions. `testroom`,
 In `testroom`, `blockout3` and `blockout4`, `flat.png` is only the picture for the card on the front page. In `testroom` and `level4`, `sheet.png` includes the flattened cat, which the scripts in `art` can't redraw yet.
 
 ## Build and check
+
+Levels 1 and 2 use the registered art source and updated playable sprites documented in [art/README.md](art/README.md) and the [integration handoff](docs/level1-2-art-integration.md). The inactive Level 2 contextual candidates are preserved separately as WIP and are not packed.
 
 Run these from the top folder. The check needs Node. The rest needs Python 3.
 

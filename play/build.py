@@ -25,18 +25,27 @@ def thumb(d,pic,at):
 def sheet(d,c):
     """The level's sheet.png with this cat in place of the ginger one."""
     im=Image.open(f'{d}/sheet.png').convert('RGBA'); S=sprites(d)
+    box_strip=Image.open(f"play/cats/{c}-breakfast.png").convert("RGBA") if d in ("level1","level2") else None
     for p in WHERE:
         if p not in S: continue
         x,y,w,h=S[p]; q=pose(c,p); assert q.size==(w,h),f'{d}: {p} is not the size catsheet.py draws'; im.paste(q,(x,y))
+        if box_strip is not None and p in ("box0","box1","box2"):
+            a=int(p[-1])*w
+            im.paste(box_strip.crop((a,0,a+w,h)),(x,y))
     left=[p for p in S if re.match(r'(run|jump|fall|climb|sit|blink|perch|look|bat|flat|box)\d*$',p) and p not in WHERE and p!='box']; assert not left,f'{d}: catsheet.py does not draw {left}'
     return png(im)
 BACK='''<style>#game:focus-visible{outline:0}</style>
 <script>
 { /* this level runs inside the game's front page: start at once, and offer the way back and the next level */
 const say=m=>parent.postMessage(m,'*'),btn=(t,m)=>{const b=document.createElement('button');b.textContent=t;b.addEventListener('click',()=>say(m));return b};
-window.padMenu=()=>say('menu');document.querySelector('.tools').append(btn('All levels','menu'));const pair=document.querySelector('#over .pair');if(NEXT)pair.append(btn('Next level','next'));pair.append(btn('All levels','menu'));
-let told='';setInterval(()=>{const g=__game;if(g.mode==='demo'||!g.s)return;const o=LEVEL.knocks.map((_,i)=>i).filter(i=>g.s.off[i]),t=o.join();if(t&&t!==told){told=t;say({off:o})}},150);
-const go=()=>{if(!document.getElementById('wait').hidden)return setTimeout(go,40);__game.start(0);focus();document.getElementById('game').focus({preventScroll:true})};go();
+window.padMenu=()=>say('menu');document.querySelector('.tools').append(btn('All levels','menu'));
+const nav=document.createElement('nav');nav.className='mobile-nav';nav.append(btn('All levels','menu'));const title=document.createElement('span');title.textContent=document.querySelector('h1').textContent;nav.append(title);
+const watch=document.createElement('button');watch.id='mobile-watch';watch.textContent='Watch a run';watch.disabled=true;nav.append(watch);document.body.prepend(nav);
+const syncWatch=()=>{const watching=__game.mode==='demo';document.body.classList.toggle('watching-run',watching);const label=watching?'Play':'Watch a run';if(watch.textContent!==label)watch.textContent=label;watch.disabled=false};
+watch.addEventListener('click',()=>{if(__game.mode==='demo')document.getElementById('play').click();else document.getElementById('watch').click();syncWatch()});
+const pair=document.querySelector('#over .pair');if(NEXT)pair.append(btn('Next level','next'));pair.append(btn('All levels','menu'));
+let told='',ready=false;setInterval(()=>{const g=__game;if(!ready||!g.s)return;syncWatch();if(g.mode==='demo')return;const o=LEVEL.knocks.map((_,i)=>i).filter(i=>g.s.off[i]),t=o.join();if(t&&t!==told){told=t;say({off:o})}},150);
+const go=()=>{if(!document.getElementById('wait').hidden)return setTimeout(go,40);if(@WATCH@)document.getElementById('watch').click();else __game.start(0);ready=true;syncWatch();focus();document.getElementById('game').focus({preventScroll:true})};go();
 }
 </script>'''
 def page(i,d,pic):
@@ -46,8 +55,8 @@ def page(i,d,pic):
         if os.path.exists(f'{d}/{n}'): pics[n]=uri(f'{d}/{n}','image/png')
     first="<script>{const F="+json.dumps(pics)+",d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,get(){return d.get.call(this)},set(v){d.set.call(this,F[v]||v)}})}</script>\n"
     s=s.replace('<script src="engine.js">',first+'<script src="engine.js">',1); s=re.sub(r'<script src="([\w.]+)"></script>',lambda m:'<script>\n'+open(f'{d}/{m.group(1)}').read().replace('</script','<\\/script')+'\n</script>',s)
-    return s.replace('</body>',BACK.replace('NEXT','true' if i<NEXT else 'false')+'</body>')
-CARDS=''.join(f'<li><button data-i="{i}"><span class="pic"><img src="{thumb(d,pic,at)}" alt="" width="640" height="360"><i class="cat" data-pose="{p}" style="left:{(cat[0]-at[0]-34)/3.2:.3f}%;top:{(cat[1]-at[1]-48)/1.8:.3f}%"></i></span><span class="n">{n}</span><b>{t}</b><span class="w">{w}</span></button></li>' for i,(d,n,t,w,pic,at,p,cat) in enumerate(LEVELS))
+    return s.replace('</body>','<style>'+open('play/mobile.css').read()+'</style>'+BACK.replace('NEXT','true' if i<NEXT else 'false')+'</body>')
+CARDS=''.join(f'<li><button data-i="{i}"><span class="pic"><img src="{thumb(d,pic,at)}" alt="" width="640" height="360"><i class="cat" data-pose="{p}" style="left:{(cat[0]-at[0]-34)/3.2:.3f}%;top:{(cat[1]-at[1]-48)/1.8:.3f}%"></i></span><span class="n">{n}</span><b>{t}</b><span class="w">{w}</span></button><button class="watch-card" data-watch-i="{i}" aria-label="Watch a run: {t}">Watch a run</button></li>' for i,(d,n,t,w,pic,at,p,cat) in enumerate(LEVELS))
 PICK=''.join(f'<button class="pick" role="radio" aria-checked="false" data-cat="{c}"><span class="tile"><i class="face"></i></span><span><b>{n}</b><span class="w" data-say="{w}">{w}</span></span></button>' for c,n,w,_ in CATS)
 # which build this is, shown on the front page: the number of commits, then the commit it was made from (+ if there were unsaved changes)
 git=lambda *a:subprocess.run(['git',*a],capture_output=True,text=True).stdout.strip()
@@ -58,7 +67,7 @@ OUT=f'''<!DOCTYPE html>
 <meta charset="utf-8">
 <title>Cat game</title>
 <meta name="claude:search" content="A cozy pixel-art 2D platformer about a cat. Pick a level, then run, jump and climb to the cardboard box, knocking things off on the way. Plays with a keyboard, a controller or touch. Holds every finished level and a test room for new moves.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 {FONTS}
 <style>
 :root{{color-scheme:dark;--ground:#12363f;--ink:#fbf0d6;--soft:#b9cfc6;--wood:#a5714c;--lit:#e6b784;--shade:#6f4836;--goal:#b98cf0}}
@@ -68,11 +77,12 @@ body{{margin:0;background:var(--ground);color:var(--ink);font:16px/1.5 Figtree,s
 main{{max-width:1240px;margin:0 auto;padding:clamp(28px,7vh,72px) 24px 40px}}
 h1{{font:600 clamp(44px,7vw,72px)/1 "Pixelify Sans",Figtree,system-ui,sans-serif;margin:0 0 10px}}
 p{{margin:0;color:var(--soft);font-size:18px}}
-ul{{list-style:none;margin:0 0 30px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}}
+ul{{list-style:none;margin:0 0 30px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px}}
 li button{{display:flex;flex-direction:column;justify-content:flex-start;width:100%;height:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}}
 .pic{{display:block;position:relative;border:8px solid var(--wood);border-top-color:var(--lit);border-bottom-color:var(--shade);margin-bottom:12px;overflow:hidden}}
 .pic img{{display:block;width:100%;height:auto;image-rendering:pixelated}}
 .cat{{position:absolute;width:22.5%;height:35.556%;background-size:100% 100%;image-rendering:pixelated}}
+.watch-card{{display:none}}
 li button:hover .pic{{border-color:var(--ink)}}
 h2{{font:600 28px/1.15 "Pixelify Sans",Figtree,system-ui,sans-serif;margin:30px 0 12px}}
 #cats{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px 24px}}
@@ -96,6 +106,14 @@ kbd{{font:600 14px/1 Figtree,system-ui,sans-serif;display:inline-block;backgroun
 p.c{{margin-top:14px}}
 p.b{{font-size:15px}}
 iframe{{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--ground)}}
+@media(pointer:coarse){{
+li{{display:flex;flex-direction:column;gap:8px}}
+li button[data-i]{{height:auto;flex:1}}
+li .watch-card{{display:flex;align-items:center;justify-content:center;height:auto;min-height:44px;border-radius:6px;background:#1c4d58;font-weight:600;touch-action:manipulation}}
+main{{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-top:max(24px,env(safe-area-inset-top));padding-bottom:max(24px,env(safe-area-inset-bottom))}}
+iframe{{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);width:calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right));height:calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom));height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
+}}
+.touch-help{{display:none}}@media(pointer:coarse){{.touch-help{{display:block}}}}
 [hidden]{{display:none!important}}
 </style>
 </head>
@@ -109,6 +127,7 @@ iframe{{position:fixed;inset:0;width:100%;height:100%;border:0;background:var(--
 <ul>{CARDS}</ul>
 <p><kbd>Arrows</kbd> or <kbd>WASD</kbd> to move, <kbd>Space</kbd> to jump. Hold it to jump higher. <kbd>R</kbd> goes back to the last safe spot.</p>
 <p class="c">A controller works too: stick or D-pad to move, <kbd>A</kbd> to jump, <kbd>Y</kbd> to go back, <kbd>Menu</kbd> for this page. Plug it in and press any button.</p>
+<p class="c touch-help">Touch: hold the direction pad and Jump together. Turn your phone sideways for a wider view.</p>
 <p class="c b">{BUILD}</p>
 </main>
 <p id="news" role="status" hidden></p>
@@ -138,8 +157,9 @@ const all=p>=0?picks:cards,here=e.getBoundingClientRect(),mid=here.left+here.wid
 const rows=[...picks,...cards].filter(q=>{{const r=q.getBoundingClientRect();return y>0?r.top>here.top+20:r.top<here.top-20}});if(!rows.length)return;const t=(y>0?Math.min:Math.max)(...rows.map(q=>q.getBoundingClientRect().top)),line=rows.filter(q=>Math.abs(q.getBoundingClientRect().top-t)<20),to=line.every(q=>picks.includes(q))&&all!==picks?picks.find(q=>q.dataset.cat===cat):line.sort((a,b)=>near(a)-near(b))[0];to.focus();if(picks.includes(to))pick(to.dataset.cat)}}
 addEventListener('keydown',e=>{{if(frame||e.ctrlKey||e.metaKey||e.altKey)return;const d={{ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],KeyA:[-1,0],KeyD:[1,0],KeyW:[0,-1],KeyS:[0,1]}}[e.code];if(d){{e.preventDefault();go(...d)}}}});
 function menu(){{if(frame)frame.remove();frame=null;main.hidden=false;document.title='Cat game';cards[now].focus()}}
-function play(i){{now=i;if(frame)frame.remove();main.hidden=true;frame=document.createElement('iframe');frame.allow='fullscreen; autoplay; gamepad';frame.title=cards[i].querySelector('b').textContent;document.title=frame.title+' - Cat game';frame.srcdoc=LEVELS[i].replace('@SHEET@',()=>SHEETS[i][cat]);document.body.append(frame);frame.addEventListener('load',()=>frame&&frame.contentWindow.focus())}}
+function play(i,watch=false){{now=i;if(frame)frame.remove();main.hidden=true;frame=document.createElement('iframe');frame.allow='fullscreen; autoplay; gamepad';frame.title=cards[i].querySelector('b').textContent;document.title=frame.title+' - Cat game';frame.srcdoc=LEVELS[i].replace('@SHEET@',()=>SHEETS[i][cat]).replace('@WATCH@',watch?'true':'false');document.body.append(frame);frame.addEventListener('load',()=>frame&&frame.contentWindow.focus())}}
 cards.forEach((b,i)=>b.addEventListener('click',()=>play(i)));
+document.querySelectorAll('[data-watch-i]').forEach(b=>b.addEventListener('click',()=>play(Number(b.dataset.watchI),true)));
 addEventListener('message',e=>{{if(!frame||e.source!==frame.contentWindow)return;if(e.data&&e.data.off)knocked(now,e.data.off);if(e.data==='menu')menu();if(e.data==='next')play(Math.min(now+1,LEVELS.length-1))}});
 /* a controller works here too: stick or D-pad to move, then A */
 let was=[],side=0,rise=0,mute=true;(function pads(){{requestAnimationFrame(pads);if(frame){{mute=true;return}}let p=null;try{{p=[...navigator.getGamepads()].find(q=>q&&q.connected&&q.buttons.length>3)}}catch(e){{}}if(!p)return;

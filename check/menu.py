@@ -9,7 +9,7 @@ PAD = '''window.PAD={connected:true,buttons:Array.from({length:17},()=>({pressed
 CHOSEN = "()=>document.querySelector('.pick[aria-checked=true]').dataset.cat"
 async def main():
     async with async_playwright() as p:
-        exe = next((x for x in (shutil.which('google-chrome'), shutil.which('chromium')) if x), None); b = await p.chromium.launch(executable_path=exe, args=['--no-sandbox', '--allow-file-access-from-files']); er = []
+        exe = None if os.environ.get('CI') else next((x for x in (shutil.which('google-chrome'), shutil.which('chromium')) if x), None); b = await p.chromium.launch(executable_path=exe, args=['--no-sandbox', '--allow-file-access-from-files']); er = []
         c = await b.new_context(viewport={'width': 1280, 'height': 900}); await c.add_init_script(PAD); g = await c.new_page(); g.set_default_timeout(5000); g.on('pageerror', lambda e: er.append(str(e))); await g.goto(PAGE); await g.wait_for_timeout(400)
         shot = lambda n: g.screenshot(path=f'{PICS}/{n}.png') if PICS else asyncio.sleep(0)
         async def press(i):
@@ -25,6 +25,19 @@ async def main():
         ok(await g.evaluate('document.activeElement.dataset.cat') == cats[0], 'up goes back to the chosen cat')
         await press(15); ok(await g.evaluate(CHOSEN) == cats[1], 'the controller picks a cat'); await press(13); await press(0); await g.wait_for_timeout(700); ok(await g.evaluate('!!frame'), 'the controller starts a level')
         await g.evaluate('PAD_ON=0;menu()')
+        print('\nDesktop replay')
+        ok(not await g.locator('[data-watch-i="0"]').is_visible(), 'mobile replay entry is hidden on desktop')
+        await g.locator('[data-i="0"]').click()
+        q = g.frame_locator('iframe'); await q.locator('#wait').wait_for(state='hidden'); f = g.frames[-1]
+        await f.wait_for_function('window.__game && __game.mode === "play" && document.getElementById("wait").hidden')
+        ok(not await q.locator('#mobile-watch').is_visible(), 'mobile replay controls are hidden on desktop')
+        await q.locator('#watch').click()
+        await f.wait_for_function('__game.mode === "demo"')
+        ok(await q.locator('#hint').is_visible(), 'desktop Watch a run starts the original demo')
+        await q.locator('#hint').click()
+        await f.wait_for_function('__game.mode === "play"')
+        ok(await q.locator('#hint').is_hidden(), 'desktop demo hint returns to play')
+        await g.evaluate('menu()')
         print('\nEvery cat in every level')
         for i in range(levels):
             for k in cats:

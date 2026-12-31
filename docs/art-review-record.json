@@ -1,0 +1,136 @@
+{
+  "schema_version": 2,
+  "level": "",
+  "scope": "local",
+  "change": "",
+  "plan_locator": "",
+  "task_base": "",
+  "refs": {
+    "gameplay": {
+      "commit": "",
+      "approval": "",
+      "geometry": {
+        "level1/level.js": {
+          "baseline_path": "level1/level.js",
+          "exception_approval": "",
+          "reason": ""
+        }
+      }
+    },
+    "revision": {
+      "commit": "",
+      "approval": "",
+      "assets": {
+        "level1/home.png": ""
+      }
+    },
+    "style": [
+      {
+        "commit": "",
+        "path": "",
+        "sha256": "",
+        "rect": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "approval": ""
+      }
+    ]
+  },
+  "candidate": {
+    "base": "",
+    "head": "",
+    "changes": {},
+    "assets": {}
+  },
+  "allowed_changes": [],
+  "pixel_scopes": {
+    "level1/home.png": {
+      "baseline_path": "level1/home.png",
+      "mask": "",
+      "plan_mask_sha256": ""
+    }
+  },
+  "images": {
+    "before_scene": "",
+    "after_scene": "",
+    "gameplay": "",
+    "before_detail": "",
+    "after_detail": ""
+  },
+  "evidence_hashes": {},
+  "commands": {
+    "level_check": "",
+    "browser_check": "",
+    "build": ""
+  },
+  "repeat_builds": [
+    [],
+    []
+  ],
+  "look_disposition": "",
+  "criteria": {
+    "baseline": {
+      "status": "blocked",
+      "note": "Not yet inspected",
+      "evidence": []
+    },
+    "style": {
+      "status": "blocked",
+      "note": "Not yet inspected",
+      "evidence": []
+    },
+    "projection": {
+      "status": "blocked",
+      "note": "Not yet inspected",
+      "evidence": []
+    },
+    "lighting": {
+      "status": "blocked",
+      "note": "Not yet inspected",
+      "evidence": []
+    },
+    "integration": {
+      "status": "blocked",
+      "note": "Not yet inspected",
+      "evidence": []
+    },
+    "gameplay_view": {
+      "status": "blocked",
+      "note": "Not yet inspected",
+      "evidence": []
+    },
+    "scope": {
+      "status": "blocked",
+      "note": "Not yet inspected",
+      "evidence": []
+    },
+    "cross_level": {
+      "status": "blocked",
+      "note": "Not yet inspected",
+      "evidence": []
+    },
+    "reproducibility": {
+      "status": "blocked",
+      "note": "Not yet inspected",
+      "evidence": []
+    },
+    "level_check": {
+      "status": "blocked",
+      "note": "Not yet inspected",
+      "evidence": []
+    },
+    "browser_check": {
+      "status": "blocked",
+      "note": "Not yet inspected",
+      "evidence": []
+    },
+    "build": {
+      "status": "blocked",
+      "note": "Not yet inspected",
+      "evidence": []
+    }
+  }
+}

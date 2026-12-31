@@ -1,0 +1,39 @@
+/* Only the packed game uses this layout. Standalone level review pages stay intact. */
+.mobile-nav { display: none; }
+@media (pointer: coarse) {
+  html, body { overscroll-behavior: none; }
+  body { min-height: 100%; }
+  .mobile-nav { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 12px; }
+  .mobile-nav button { flex: none; min-height: 44px; padding: 0 10px; font-size: 14px; }
+  .mobile-nav span { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  header, .tools, #parts, .how, #keys { display: none !important; }
+  main > .wrap:first-child { padding: 0 8px; }
+  #stage { border: 0; padding: 0; }
+  #hud { font-size: 12px; padding: 4px 0; gap: 2px 12px; }
+  #where { flex-basis: 100%; }
+  #touch { position: static; width: 100%; padding: 6px 12px; gap: 8px; }
+  #dpad { width: 124px; height: 124px; }
+  #dpad::before { left: 34%; top: 8%; width: 32%; height: 84%; }
+  #dpad::after { left: 8%; top: 34%; width: 84%; height: 32%; }
+  #knob { left: 33%; top: 33%; width: 34%; height: 34%; }
+  .acts { gap: 8px; }
+  #t-back { width: 58px; height: 58px; font-size: 12px; }
+  #t-jump { width: 96px; height: 96px; }
+  #over { gap: 4px; padding: 8px; overflow: auto; }
+  #over h2 { font-size: 26px; }
+  #over p { font-size: 14px; }
+  .pair { gap: 5px; padding-top: 2px; }
+  .pair button { padding: 0 8px; font-size: 13px; }
+  body:has(#over:not([hidden])) #touch, body.watching-run #touch { visibility: hidden; }
+}
+@media (pointer: coarse) and (orientation: landscape) {
+  body { height: 100vh; height: 100dvh; overflow: hidden; }
+  .mobile-nav { height: 48px; }
+  main > .wrap:first-child { padding: 0; }
+  #stage { width: min(100%, calc((100vh - 48px) * 16 / 9)); width: min(100%, calc((100dvh - 48px) * 16 / 9)); margin: auto; }
+  #hud { display: none; }
+  #touch { position: fixed; inset: auto 0 4px; max-width: none; pointer-events: none; z-index: 2; padding: 0 8px; }
+  #touch > * { pointer-events: auto; opacity: .82; }
+  #dpad { width: clamp(88px, 30vh, 124px); height: clamp(88px, 30vh, 124px); }
+  #t-jump { width: clamp(76px, 25vh, 96px); height: clamp(76px, 25vh, 96px); }
+}

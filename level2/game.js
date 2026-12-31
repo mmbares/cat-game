@@ -10,12 +10,23 @@ const KEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: '
 const press = (k, on) => { held[k] = on ? 1 : 0; if (on) { if (k === 'l') lastX = -1; if (k === 'r') lastX = 1; if (k === 'jump') tapped = 1; } };
 addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const k = KEYS[e.code]; if (!k || (k === 'jump' && e.target.closest && e.target.closest('button'))) { if (e.code === 'KeyR' && mode === 'play') again(); return; } e.preventDefault(); if (!e.repeat) { if (mode !== 'play') start(0); press(k, true); } });
 addEventListener('keyup', e => { const k = KEYS[e.code]; if (k) press(k, false); }); addEventListener('blur', () => { for (const k in held) held[k] = 0; });
-function buttons() { const k = { x: (held.l && held.r ? lastX : held.r - held.l) || pad.x, y: held.d - held.u || pad.y, jump: !!(held.jump || pad.jump || tapped) }; tapped = 0; return k; }
-{ const d = $('dpad'), knob = $('knob'); let id = null;
-  const aim = e => { const r = d.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, far = Math.hypot(x, y); held.l = held.r = held.u = held.d = 0; if (far > 12) { const a = R(Math.atan2(y, x) / (Math.PI / 4)); held.r = +(Math.abs(a) <= 1); held.l = +(Math.abs(a) >= 3); held.u = +(a < 0 && a > -4); held.d = +(a > 0 && a < 4); } const m = Math.min(1, 34 / (far || 1)); knob.style.transform = `translate(${x * m}px,${y * m}px)`; };
-  const end = e => { if (e.pointerId !== id) return; id = null; held.l = held.r = held.u = held.d = 0; knob.style.transform = ''; };
-  d.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; try { d.setPointerCapture(id); } catch (x) {} if (mode !== 'play') start(0); aim(e); }); d.addEventListener('pointermove', e => { if (e.pointerId === id) aim(e); }); d.addEventListener('pointerup', end); d.addEventListener('pointercancel', end);
-  const b = $('t-jump'); b.addEventListener('pointerdown', e => { e.preventDefault(); if (mode !== 'play') start(0); press('jump', true); b.classList.add('on'); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => { press('jump', false); b.classList.remove('on'); }); }
+const touch = { x: 0, y: 0, jump: false };
+function buttons() { const k = { x: (held.l && held.r ? lastX : held.r - held.l) || touch.x || pad.x, y: held.d - held.u || touch.y || pad.y, jump: !!(held.jump || touch.jump || pad.jump || tapped) }; tapped = 0; return k; }
+{ const d = $('dpad'), knob = $('knob'), b = $('t-jump'); let direction = null, jump = null;
+  const aim = e => { const r = d.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2, far = Math.hypot(x, y); touch.x = touch.y = 0; if (far > r.width * .08) { const a = R(Math.atan2(y, x) / (Math.PI / 4)); touch.x = Math.abs(a) <= 1 ? 1 : Math.abs(a) >= 3 ? -1 : 0; touch.y = a < 0 && a > -4 ? -1 : a > 0 && a < 4 ? 1 : 0; } const m = Math.min(1, r.width * .23 / (far || 1)); knob.style.transform = `translate(${x * m}px,${y * m}px)`; };
+  const capture = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch (_) {} };
+  const endDirection = e => { if (e.pointerId !== direction) return; direction = null; touch.x = touch.y = 0; knob.style.transform = ''; };
+  const endJump = e => { if (e.pointerId !== jump) return; jump = null; touch.jump = false; b.classList.remove('on'); };
+  d.addEventListener('pointerdown', e => { e.preventDefault(); if (direction !== null || mode === 'won') return; direction = e.pointerId; capture(d, e); if (mode !== 'play') start(0); aim(e); });
+  d.addEventListener('pointermove', e => { if (e.pointerId === direction) aim(e); });
+  b.addEventListener('pointerdown', e => { e.preventDefault(); if (jump !== null || mode === 'won') return; jump = e.pointerId; capture(b, e); if (mode !== 'play') start(0); touch.jump = true; tapped = 1; b.classList.add('on'); });
+  for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) { d.addEventListener(n, endDirection); b.addEventListener(n, endJump); }
+  // Also handle release outside the controls if capture is unavailable.
+  for (const n of ['pointerup', 'pointercancel']) { addEventListener(n, endDirection); addEventListener(n, endJump); }
+  const reset = () => { const a = direction, j = jump; endDirection({pointerId:a}); endJump({pointerId:j}); tapped = 0; };
+  addEventListener('blur', reset); addEventListener('pagehide', reset); addEventListener('resize', reset);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
+}
 /* ---------- game controller: stick or D-pad to move, A, B or X to jump, Y or View to go back to the last window ---------- */
 const pad = { x: 0, y: 0, jump: false, was: [], side: 0, mute: true };          // mute: a button that is already down when the level starts is not a jump
 function controller() {
@@ -58,7 +69,7 @@ function flutter() { const p = L.plats[BED], far = Math.abs(s.x - (p.x0 + p.x1) 
 function drawFlit(X, Y) { const t = flit[1]; if (flit[0] && t > 260) return; L.butterflies.forEach(([x, h], i) => { let bx = x, by = FLOOR - h, up = calm || Math.floor((T + i * 17) / 26) & 1; if (flit[0]) { const u = Math.max(0, t - i * 6); bx += (i - 1) * u * .55 + Math.sin(u / 9 + i) * 12 * Math.min(1, u / 20); by -= u * .95 + Math.sin(u / 6 + i * 2) * 5; up = Math.floor(u / 4) & 1; } const n = `fly${i % 3}${up ? 'a' : 'b'}`, q = SPR[n]; spr(n, X(bx) - (q[2] >> 1), Y(by) - (q[3] >> 1)); }); }
 /* ---------- the washing hangs still and stirs a little at the hem, more when the cat walks along the line ---------- */
 const LINE = L.plats.find(p => p.rope), WASH = [['shirt', LINE.x0 + 80], ['bedsheet', LINE.x1 - 60]]; let gust = 0;
-function drawWash(X, Y) { gust += ((s.on >= 0 && L.plats[s.on].rope ? 3.2 : 1) - gust) * .04; for (const [n, x] of WASH) { const q = SPR[n], y = topOf(LINE, x + q[2] / 2) - 1; for (let r = 0; r < q[3]; r += 2) { const u = r / q[3], d = calm ? 0 : R(Math.sin(T / 38 + x + u * 2.2) * u * u * 1.6 * gust); v.drawImage(pics.sheet, q[0], q[1] + r, q[2], Math.min(2, q[3] - r), R(X(x) + d), R(Y(y) + r), q[2], Math.min(2, q[3] - r)); } for (const a of [5, q[2] - 9]) { const b = topOf(LINE, x + a); v.fillStyle = '#16222c'; v.fillRect(R(X(x + a)) - 1, R(Y(b)) - 5, 5, 12); v.fillStyle = '#f0c178'; v.fillRect(R(X(x + a)), R(Y(b)) - 4, 3, 10); } } }
+function drawWash(X, Y) { gust += ((s.on >= 0 && L.plats[s.on].rope ? 3.2 : 1) - gust) * .04; for (const [n, x] of WASH) { const q = SPR[n], y = topOf(LINE, x + q[2] / 2) - 1; for (let r = 0; r < q[3]; r += 2) { const u = r / q[3], d = calm ? 0 : R(Math.sin(T / 38 + x + u * 2.2) * u * u * 1.6 * gust); v.drawImage(pics.sheet, q[0], q[1] + r, q[2], Math.min(2, q[3] - r), R(X(x) + d), R(Y(y) + r), q[2], Math.min(2, q[3] - r)); } for (const a of [5, q[2] - 9]) { const b = topOf(LINE, x + a); spr('peg', X(x + a) - 3, Y(b) - 5); } } }
 /* ---------- knock-offs ---------- */
 const CRUMBS = { ketchup: ['#d9695a', '#b8433c', '#fffdf0'], pitcher: ['#f7e27a', '#cfe8ea', '#fff9dc'], gnome: ['#d9695a', '#fffdf0', '#4f82a8'], pot: ['#c4694c', '#5e9350', '#7a4f35'] };
 /* these do not break. They drop, bounce a little and stay where they land: [how bouncy, how far it ends up turned]. The iron always ends up on its heel, the way irons stand */

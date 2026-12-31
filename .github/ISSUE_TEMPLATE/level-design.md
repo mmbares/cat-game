@@ -29,7 +29,7 @@ Approved geometry / design decisions to preserve; alternatives requiring approva
 - Dependencies, conflicts or blockers:
 - Exact commands, results and safe evidence locator:
 - Remaining work / next action:
-- Approval status (scope / commit+push+PR / merge+Pages / pinned artifact):
+- Approval status (scope / commit+push+PR / merge, including Pages and pinned artifact):
 
 ## Acceptance criteria
 - [ ] Requested scope completed and unrelated behavior preserved.

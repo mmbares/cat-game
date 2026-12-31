@@ -23,7 +23,7 @@ CI uses Python 3.12 and Node 22; on a fresh Linux CI-like host use `--with-deps`
 
 | Change | Required validation |
 |---|---|
-| Level geometry / artwork / movement | `node check/check.js <folder>`, `python check/browser.py <folder>`, `python play/build.py`; inspect actual standalone and packed game. For art use [art review protocol](art-review-checklist.md). |
+| Level geometry / artwork / movement | `node check/check.js <folder>`, `python check/browser.py <folder>`, `python play/build.py`; inspect actual standalone and packed game. For art use [art review protocol](art-review-checklist.md), or [small art fixes](small-art-fixes.md) if the fix qualifies. |
 | Shared engine/input/occlusion | Same checks across all affected version-group levels; `python check/published.py`, `node check/touch.js` when input affected |
 | Packaging/menu/progress | `python play/build.py`, `python check/menu.py`; add regression tests |
 | PWA/mobile | `python play/build.py`, `python play/pages.py`, `python check/mobile.py`, relevant touch/menu checks |
@@ -35,4 +35,4 @@ Use full checks for final review; `--quick` is preliminary only. Record commands
 
 ## Release and approvals
 
-Commit/push/PR approval is scoped to the branch and request. Do not merge or deploy a review PR. Once the owner approves integration, merging to main automatically makes the Pages build eligible for deployment after green CI; if deployment must remain separate, stop and ask the owner to configure that gate. For the pinned Claude artifact, follow [README](../README.md) and [mobile deployment](mobile-deployment.md) from a clean main revision, with separate approval and live artifact version; no duplicate artifact. If access is missing, report the pending publication and provide the validated build location.
+Commit/push/PR approval is scoped to the branch and request. Do not merge or deploy a review PR. Once the owner approves integration, merging to main automatically makes the Pages build eligible for deployment after green CI; if deployment must remain separate, stop and ask the owner to configure that gate. For the pinned Claude artifact, follow [README](../README.md) and [mobile deployment](mobile-deployment.md) from a clean main revision, passing the live artifact version; no duplicate artifact. Matt's OK to merge covers this update too, so do it once CI on main is green, without asking again. A merge that changes nothing in the packed game, such as documentation, needs no update. If access is missing, report the pending publication and provide the validated build location.

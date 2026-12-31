@@ -20,13 +20,13 @@ The Claude artifact instructions below remain in force.
 
 Both Claude and ChatGPT start with [AGENTS.md](AGENTS.md) from current main; [CLAUDE.md](CLAUDE.md) imports it in Claude Code. Follow its task-routing table and [development workflow](docs/development-workflow.md). Use a focused issue/task branch and pull request. Keep the approved [game plan](https://claude.ai/artifact/1EveYW9Wvnd6idGLd6JCCH) as the design authority.
 
-For painting and visual fixes, follow the [painting guide](art/PAINTING-GUIDE.md), [reference register](docs/art-reference-register.md), [environmental art direction](docs/environment-art-direction.md) and [art review gate](docs/art-review-checklist.md). A passing gameplay check is not visual approval. Keep private reference photos and review evidence out of this public repository. The [owner-supplied urban inspiration collection](docs/art-inspiration/urban/README.md) is a specific documentation-only exception, not production artwork.
+For painting and visual fixes, follow the [painting guide](art/PAINTING-GUIDE.md), [reference register](docs/art-reference-register.md), [environmental art direction](docs/environment-art-direction.md) and [art review gate](docs/art-review-checklist.md). To fix one small thing in a finished picture, use [small art fixes](docs/small-art-fixes.md) instead of the gate. A passing gameplay check is not visual approval. Keep private reference photos and review evidence out of this public repository. The [owner-supplied urban inspiration collection](docs/art-inspiration/urban/README.md) is a specific documentation-only exception, not production artwork.
 
 ## Latest build
 
 **[Cat game (latest build)](https://claude.ai/artifact/MgyaEwPxvd5pNWk6AQRpii)** always holds the newest finished game. The front page shows which build it is. Only Matt can open it unless he shares it.
 
-Update it every time a finished change reaches `main`, always at that same link:
+Update it every time a finished change to the game reaches `main`, always at that same link. Matt's OK to merge covers this too:
 
 1. Get the newest `main`, with nothing uncommitted. Never publish from another branch, or one change can wipe out another. Finished work goes into `main` first, and unfinished work stays out.
 2. Run the checks below, then `python3 play/build.py`.

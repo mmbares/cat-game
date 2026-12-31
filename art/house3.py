@@ -355,11 +355,16 @@ def bookcase(fl):
     x0,x1,y=384,440,fl-126; on_floor(x0,x1,fl,24); a,b=half(24); F=bx(x0+1,y+5,x1-1,fl,WALN,24)[0]; PR.OFFSET=0
     for i,q in enumerate((33,62,90,117)): m=rm(x0+a+6,y+b+q-23,x1+a-6,y+b+q+1); f(ring(m),K); f(m,'#3d241a'); f(m&(Y<y+b+q-19),'#2a1812'); PR.books(x0+a+7,y+b+q+1,rowof(x1-x0-(14 if i%2 else 26),20,41+i)); (PR.pile(x1+a-19,y+b+q+1,((12,0,'gold'),(10,1,'teal'))) if i%2==0 else None); R(x0+a+5,y+b+q+1,x1+a-5,y+b+q+3,WALN[3])
     slab(x0,x1,y,5,24,WALNT,seed=5)
-def curtain():
-    """Drawn back to one side of the window in the side wall. It runs along that wall, so it slants the way the wall does, and so does its rod."""
-    X0=345+17; d=X-X0; s=np.floor(d/3.); y0=up(HEAD+13); y1=up(2); rod=(d>=-32)&(d<=30)&(Y-s>=y0-6)&(Y-s<y0-2); f(ring(rod),K); f(rod,'#e8b95c'); f(rod&(Y-s<y0-5),'#fff1c0'); e=em(X0+32,y0+7,3.8); f(grow(e),K); f(e,'#e8b95c'); f(em(X0+31,y0+6,1.4),'#fff1c0')
-    w=np.sin((Y-y0)/19.)*.9; C=(d>=-28+w)&(d<=4+w)&(Y-s>=y0-1)&(Y-s<y1-1); f(ring(C),K); k=np.mod(np.floor(d-w+28),8); c=('#8f3f5f','#d98aa8','#c96d90','#b85a7e','#b85a7e','#a94f72','#96456a','#7d3454'); [f(C&(k==i),q) for i,q in enumerate(c)]; h=C&(Y-s>=y1-10)&(Y-s<y1-6); f(h,'#f0cf8a'); f(h&(k>5),'#c79a50')
-    for q in range(-26,4,8): m=(np.abs(d-q)<2)&(Y-s>=y0-8)&(Y-s<y0); f(m,'#fff1c0'); f(m&(d>q),'#a8762a')
+CARPET=('#d8c3a5','#f1e3cb','#ab9478','#f8eedc','#9a8268'); SISAL=('#a9824f','#d9b377','#ecd09a','#e0bd84','#cfa56a','#b58a55','#93703f')
+def sisal(x,y0,y1,w=16):
+    """A post wound with rope. x is its middle."""
+    x0=x-w//2; m=rm(x0,y0,x0+w,y1); f(ring(m),K); [f(m&(((X-x0+.5)/w*7).astype(int)==i),c) for i,c in enumerate(SISAL)]; t=np.mod(Y+np.floor((X-x0)/6.),4); f(m&(t==0),'#8a6538'); f(m&(t==1)&(X<x0+11),'#f6e2b4'); S.mul(m&(Y<y0+10),(.72,.70,.78))
+def cat_tower(fl):
+    """A carpeted hideaway, a rope post to a perch as high as the window ledge, and a second post to a bed above the bookcase."""
+    x0,x1=348,384; bx(x0,fl-38,x1,fl,CARPET,24); cx,cy=x1-6,fl-13; q=em(cx,cy,11.5,11.5); g=grow(grow(q)); f(g,'#2f8f8f'); f(ring(g),K); f(grow(q),K); f(q,'#4a3640'); f(q&(Y<cy-3),'#33242e'); f(q&em(cx,cy+11,13,6),'#e0b354'); f(q&em(cx,cy+13,12,6),'#c79a50')
+    sisal(362,fl-104,fl-36); bx(x0,fl-108,x1,fl-101,TEAL,24)
+    sisal(376,fl-144,fl-107); bx(364,fl-150,393,fl-142,CARPET,24); q=em(379,fl-150,12,3); f(ring(q),'#ab9478'); f(q,'#e0b354'); f(q&(Y>fl-150),'#f8dc92')
+    x=x1+9; R(x,fl-97,x+1,fl-84,'#6a4431'); e=em(x+.5,fl-82,4.6); f(grow(e),K); f(e,'#e0b354'); f(em(x-.6,fl-83.2,2),'#fff0bd')
 def bedroom(fl):
     x0,x1,y=720,808,fl-132; on_floor(x0,x1,fl); bx(x0+1,y+6,x1-1,fl,PINE); a,b=half(30); m=(x0+x1)//2
     for p,q in ((x0+6,m-1),(m+1,x1-6)): panel(p,y+12,q,y+62,(PINE[0],PINE[1],PINE[4])); panel(p,y+64,q,fl-26,(PINE[0],PINE[1],PINE[4]))
@@ -493,7 +498,7 @@ def main():
     # living room
     r=room(OUT+30,DINE,0,CEIL,paper_living,lambda M:boards(M,F0),sc_living,'#b9a883','#8a6750',lambda M:rug(706,F0,128,((1,'#ead9b4'),(.94,'#8f4f42'),(.78,'#f0dfba'),(.72,'#c98a35'),(.44,'#f0dfba'),(.38,'#2f7f80')),M),doorhole(DINE,F0)); archway(DINE,F0,r)
     S.mix(poly((338,up(156)),(338,up(104)),(430,fl+8),(560,fl+8))&r,'#fff0b8',.16)
-    set_back(lambda:side_table(812,846,fl-42,fl,3),r,24); crisp(lambda:sofa(fl),r); set_back(lambda:side_table(454,488,fl-42,fl,4),r,24); set_back(lambda:bookcase(fl),r,24); crisp(curtain,r,4,2)
+    set_back(lambda:side_table(812,846,fl-42,fl,3),r,24); crisp(lambda:sofa(fl),r); set_back(lambda:side_table(454,488,fl-42,fl,4),r,24); set_back(lambda:bookcase(fl),r,24); set_back(lambda:cat_tower(fl),r,24,4,2)
     # kid's room
     fl=F1; r=room(DINE-24,MID,U_,TOP,paper_kid,lambda M:boards(M,F1,9),sc_kid,'#c2b48e',wood,lambda M:rug(1262,F1,84,((1,'#fffdf0'),(.92,'#5f86c0'),(.62,'#f2dfa0'),(.54,'#5f86c0')),M)); sidedoor(MID,F1,CREAMD)          # plain wall above this door: only the bedroom door has a window over it, because the cat goes through that one
     set_back(lambda:kids(fl),r,28); set_back(lambda:bookshelf(fl),r,22,3,6); PR.soft(lambda:PR.books(1201,fl-142,((5,17,'blue'),(6,14,'gold'),(4,18,'green'),(7,15,'red'),(5,17,'cream'))),'#c2b48e',.92,.96,2,1,.3); PR.soft(lambda:teddy(fl),'#c2b48e',.90,.95,4,2,.4); set_back(lambda:bunk(fl),r); set_back(lambda:toychest(fl),r,28)

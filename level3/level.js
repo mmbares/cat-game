@@ -1,10 +1,10 @@
 /* Level 3. The neighbors' house, seen from the side with its front wall cut away. The cat starts in the hall. A toddler lives here,
    so there is a gate at the bottom of the stairs and another at the top, both too tall to jump, and the bedroom door is shut. The way up is around the
-   outside: kitchen, dining room, over a second gate, living room, up the window curtain and out over the open top of a window, the porch, up the downspout, across the porch roof
+   outside: kitchen, dining room, over a second gate, living room, up the cat tower and out over the open top of a window, the porch, up the downspout, across the porch roof
    and in at the bedroom window. The bedroom door is shut, but the small window above it is open, so the cat goes from the wardrobe into the kid's room next door. The box is on the closet there. It should feel like sneaking through someone else's house.
-   New here: climbing, on a different thing each time: the curtain at the living room window, the downspout, a blanket ladder and an ivy trellis in the bedroom, and the ladder of the bunk bed.
-   The window curtain is a way onto the window ledge, so climbing it to the ledge puts the cat there, and it never has to jump from the curtain through the opening.
-   Curtains hang only at windows to the outside, never in a doorway or on an inside wall. The ladder and the ivy both end below the ceiling with nothing to stand on, so there the cat has to leap from one to the other.
+   New here: climbing, on a different thing each time: the cat tower at the living room window, the downspout, a blanket ladder and an ivy trellis in the bedroom, and the ladder of the bunk bed.
+   The cat tower has to be climbed: its perch is as high as the window ledge, 70 above the roof of the hideaway, and the cat jumps 63. The climb ends on the perch, and from there the cat walks out over the ledge.
+   There is no curtain at this window, because the inside of a wall that faces away from us can't be seen, so a curtain there looks as if it hung on the back wall. The ladder and the ivy both end below the ceiling with nothing to stand on, so there the cat has to leap from one to the other.
    The house goes on behind the rooms we see: a wide doorway leads to a music room, and the side of the house is deep enough for it. Heights are pixels above the ground floor; the upstairs floor is at U.
    The rooms were furnished first and the route found afterwards. 23 is about a foot: a door is 154 tall, a gate 78 (the extra tall kind), a step 15.
    Every window in the side wall is the same size and sits at the same height above its floor: SILL, RAIL (the middle bar) and HEAD. A closed one, one with the top half pulled down and one with
@@ -26,7 +26,7 @@ const LEVEL = {
     P(1368, 1394, 34, 'dining chair', 'chairR'), P(1208, 1346, 50, 'dining table', 'legs'), P(1160, 1186, 34, 'dining chair', 'chairL'), P(1064, 1130, 72, 'sideboard', 'doors'), P(960, 1022, 108, 'china cabinet', 'china', 'plates'), P(GATE2, GATE2 + 8, 78, 'top of the dining room gate'),
     // living room
     P(812, 846, 42, 'end table', 'legs'), P(686, 762, 35, 'sofa seat'), P(672, 686, 50, 'sofa arm'), P(762, 776, 50, 'sofa arm'), P(678, 770, 75, 'sofa back', 'sofa'),
-    P(454, 488, 42, 'side table', 'legs'), P(384, 440, 126, 'bookcase', 'bookcase', 'books'), P(OUT - 14, OUT + 58, RAIL + 2, 'open top half of the living room window'),
+    P(454, 488, 42, 'side table', 'legs'), P(384, 440, 126, 'bookcase', 'bookcase', 'books'), P(348, 384, 38, 'cat hideaway', 'doors'), P(348, 384, 108, 'cat tower perch', 'legs'), P(364, 393, 150, 'bed on the cat tower', 'legs'), P(OUT - 14, OUT + 58, RAIL + 2, 'open top half of the living room window'),
     // porch
     P(66, OUT, -2, 'porch deck', 'deck'), P(178, 262, 34, 'porch bench', 'gbench'), P(166, 250, 64, 'back of the porch bench'), P(100, 134, 16, 'planter', 'planter'), P(40, OUT, U, 'porch roof', 'proof'),
     // bedroom
@@ -52,12 +52,12 @@ const LEVEL = {
     W(DINE, U - 20, DINE + 48, 160, 'wall between the living room and the dining room'), W(MID, U - 20, MID + 48, 160, 'wall between the dining room and the kitchen'), W(HALL, U - 20, HALL + 48, 160, 'wall between the kitchen and the hall'),
     W(GATE, 78, GATE + 8, 0, 'stair gate', 'a toddler lives here', 1, 4), W(GATE2, 78, GATE2 + 8, 0, 'dining room gate', 'keeps the toddler away from the good plates', 1, 4)
   ],
-  /* one with a top ends in a place to stand; one without hangs from the ceiling. wall is the way the cat faces on the downspout */
+  /* one with a top ends in a place to stand; one without hangs from the ceiling. wall is the way the cat faces on the downspout and the cat tower */
   climbs: [
-    { x: 345, y0: up(RAIL + 2), y1: up(2), top: up(RAIL + 2), look: 'curtain' },
+    { x: 363, y0: up(108), y1: up(40), top: up(108), wall: -1, look: 'pipe' },
     { x: 36, y0: up(U), y1: up(-18), top: up(U), wall: 1, look: 'pipe' },
     { x: 584, y0: up(U + 160), y1: up(U + 2), look: 'ladder' }, { x: 664, y0: up(U + 164), y1: up(U + 95), look: 'ivy' },
-    { x: 1076, y0: up(U + 112), y1: up(U + 2), top: up(U + 112) }
+    { x: 1076, y0: up(U + 112), y1: up(U + 2), top: up(U + 112) }, { x: 377, y0: up(150), y1: up(110), top: up(150), wall: -1, look: 'pipe' }
   ],
   /* leaves blow past outdoors, over the garden and the roof */
   weather: { kind: 'leaves', out: [[-170, 0, 320, 654], [320, 0, 2286, 172], [2250, 172, 2286, 640]] },

@@ -44,7 +44,13 @@ const finish = {
       const k = W * y + x;
       if ((x < 371 || x >= 457) && y <= (x < 371 ? 423 : 424)) { out.copy(near, 4 * k, 3 * k, 3 * k + 3); near[k * 4 + 3] = 255; }
     }
-    const save = (kind, file, data, type) => convert(['-size', `${W}x${H}`, '-depth', '8', `${kind}:-`, `${type}:${file}`], data);
+    // Do not rewrite an identical image just to change PNG metadata. New
+    // encodings exclude timestamps so repeat renders have matching hashes.
+    const save = (kind, file, data, type) => {
+      if (fs.existsSync(file) && size(file).join(',') === [W, H].join(',') &&
+          convert([file, '-depth', '8', `${kind}:-`]).equals(data)) return;
+      convert(['-size', `${W}x${H}`, '-depth', '8', `${kind}:-`, '-define', 'png:exclude-chunks=date,time', `${type}:${file}`], data);
+    };
     save('rgb', 'level1/home.png', out, 'PNG24'); save('rgba', 'level1/near.png', near, 'PNG32'); save('rgb', 'check/light/level1.png', gain, 'PNG24');
   }
 };

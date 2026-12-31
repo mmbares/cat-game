@@ -23,7 +23,6 @@ For a [small art fix](https://github.com/mmbares/cat-game/blob/main/docs/small-a
 ## Handoff and approvals
 - Remaining defects / blockers / next action:
 - Owner approval locator for scope:
-- Owner approval locator for commit/push/PR:
 - Owner approval for merge (includes automatic Pages deployment after passing CI, and updating the pinned Claude artifact):
 - Pinned Claude artifact: updated version / pending / not needed:
 - No unauthorized merge or deployment. A record/CI pass is not visual acceptance.

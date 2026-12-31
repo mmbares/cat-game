@@ -46,7 +46,7 @@ canvas{display:block;width:100%;aspect-ratio:16/9;background:var(--deep);touch-a
 </style>
 <header class="wrap">
 <h1>The box in the window</h1>
-<p>Level 6, in plain shapes. The box is in the shop window, but the shop is locked. Striped cloth bounces, and holding jump bounces higher. Shelves of china fall soon after you step on them.</p>
+<p>Level 6, in plain shapes. The box is in the shop window, but the shop is locked. Every ledge on the buildings next door holds the cat. Striped cloth bounces, and holding jump bounces higher. Shelves of china fall soon after you step on them.</p>
 </header>
 <main>
 <div class="wrap">
@@ -56,7 +56,7 @@ canvas{display:block;width:100%;aspect-ratio:16/9;background:var(--deep);touch-a
 <button id="hint" hidden>Demo run. Click to play</button>
 <div id="over" hidden><h2>In the box</h2><p id="done"></p><p id="left"></p><div class="pair"><button id="keep">Keep looking</button><button id="again">Play again</button></div></div>
 </div></div>
-<div id="hud"><span id="where">Demo run</span><span>Knocked off here <b id="here">0 of 1</b></span><span>In total <b id="all">0 of 8</b></span><span>Time <b id="clock">0:00.0</b></span></div>
+<div id="hud"><span id="where">Demo run</span><span>Knocked off here <b id="here">0 of 1</b></span><span>In total <b id="all">0 of 10</b></span><span>Time <b id="clock">0:00.0</b></span></div>
 </div>
 <style>
 #touch{display:none;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;user-select:none;-webkit-user-select:none}
@@ -107,7 +107,7 @@ h2{font-size:26px}
 .plan h2{padding-bottom:6px}
 .plan p{max-width:62ch;padding-bottom:14px}
 .pan{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:4px}
-#map{width:100%;min-width:900px;aspect-ratio:1780/930;background:#6d649c}
+#map{width:100%;min-width:900px;aspect-ratio:2220/930;background:#6d649c}
 .plan ol{list-style:none;margin:0;padding:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px 30px}
 .plan li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}
 .plan li i{font:700 15px/28px Figtree,system-ui,sans-serif;width:28px;height:28px;border-radius:50%;background:#7a3fc0;color:#fff;text-align:center}
@@ -115,12 +115,12 @@ h2{font-size:26px}
 </style>
 <div class="wrap"><div id="parts"><button aria-pressed="false">Start on the street</button><button aria-pressed="false">Start at the storeroom window</button><button aria-pressed="false">Start at the repair room window</button></div></div>
 <section class="plan"><div class="wrap"><h2>The whole level</h2>
-<p>The dotted line is the demo run, which knocks off all eight things. The parlor and the space above the ceiling are drawn open here. In the game the parlor is dark until its window is open, and the space shows only while the cat is in it.</p>
-<div class="pan" tabindex="0" role="group" aria-label="Map of the level, scrolls sideways on a phone"><canvas id="map" width="1780" height="930" role="img" aria-label="Side view of an antique shop of three floors, cut open, with the demo run drawn as a dotted line and nine numbered parts"></canvas></div>
+<p>The dotted line is the demo run, which knocks off all ten things. The parlor and the space above the ceiling are drawn open here. In the game the parlor is dark until its window is open, and the space shows only while the cat is in it.</p>
+<div class="pan" tabindex="0" role="group" aria-label="Map of the level, scrolls sideways on a phone"><canvas id="map" width="2220" height="930" role="img" aria-label="Side view of an antique shop of three floors, cut open, with the demo run drawn as a dotted line and nine numbered parts"></canvas></div>
 <ol>
-<li><i>1</i><span><b>Introduce</b>The shop awning. Drop onto it from the newspaper stand, and it bounces the cat up to the flower box.</span></li>
+<li><i>1</i><span><b>Introduce</b>The shop awning. Drop onto it from the newspaper stand, and it bounces the cat up to the long ledge next door.</span></li>
 <li><i>2</i><span><b>Side trip</b>The rattling window. Bump it and it swings open on a dark parlor, with a snow globe and a candlestick to knock off.</span></li>
-<li><i>3</i><span><b>Practice</b>A second awning, up from the street lamp, and in at the storeroom window.</span></li>
+<li><i>3</i><span><b>Practice</b>Zigzag up the two old buildings, from sill to window top, with a ball and a flower pot to knock off, and in at the storeroom window.</span></li>
 <li><i>4</i><span><b>New floor, new trick</b>Shelves of china that shake and fall. The floor is right below, so a miss costs a moment.</span></li>
 <li><i>5</i><span><b>Breathe</b>Down the fire escape to the back yard, and in at the repair room window.</span></li>
 <li><i>6</i><span><b>Twist</b>A loose ceiling tile. Knock it down from the top of the parts cupboard and jump up through the hole.</span></li>
@@ -141,7 +141,7 @@ h2{font-size:26px}
 const m=document.getElementById('map'),c=m.getContext('2d'),T=0;c.imageSmoothingEnabled=false;c.translate(-LEVEL.left,-T);c.drawImage(__game.flat,LEVEL.left,0);c.drawImage(__game.front,LEVEL.left,0);for(const p of LEVEL.plats)if(p.kind==='loose')BLOCKS.shelf(c,p,0,MOVE.back,true);BLOCKS.cuckoo(c,LEVEL.cuckoo,0,0);for(const p of LEVEL.pushes)BLOCKS.thing(c,p,0,0);
 c.fillStyle='#ffe6a3';c.strokeStyle='#16222c';c.lineWidth=2;c.beginPath();c.rect(LEVEL.goal[0]-2,LEVEL.goal[1]-2,54,28);c.fill();c.stroke();
 const p=LEVEL.spots[0],s=spawn(LEVEL,p.x,p.y,1);let n=0;for(const t of DEMO.split(' ')){const q=t.charCodeAt(0)-48,k={x:Math.floor(q%9/3)-1,y:q%9%3-1,jump:q>=9};for(let i=0;i<+t.slice(1);i++){const x=s.x,y=s.y;step(LEVEL,s,k);if((x!==s.x||y!==s.y)&&n++%4===0){c.fillStyle='#16222c';c.fillRect(s.x-3,s.y-13,6,6);c.fillStyle='#fdc274';c.fillRect(s.x-2,s.y-12,4,4)}}}
-c.font='700 20px Figtree, system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';[[212,650],[470,470],[300,330],[630,220],[1290,400],[990,640],[1096,640],[804,616],[600,700]].forEach(([x,y],i)=>{c.fillStyle='#fbf0d6';c.beginPath();c.arc(x,y,18,0,7);c.fill();c.fillStyle='#7a3fc0';c.beginPath();c.arc(x,y,15.5,0,7);c.fill();c.fillStyle='#fff';c.fillText(i+1,x,y+1)});
+c.font='700 20px Figtree, system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';[[212,650],[470,470],[120,300],[630,220],[1290,400],[990,640],[1096,640],[804,616],[600,700]].forEach(([x,y],i)=>{c.fillStyle='#fbf0d6';c.beginPath();c.arc(x,y,18,0,7);c.fill();c.fillStyle='#7a3fc0';c.beginPath();c.arc(x,y,15.5,0,7);c.fill();c.fillStyle='#fff';c.fillText(i+1,x,y+1)});
 }
 </script>
 </body>

@@ -58,9 +58,9 @@ function events(e) {
 }
 /* ---------- knock-offs ---------- */
 /* most things drop, bounce a little and stay where they land: [how bouncy, how far they end up turned] */
-const WHOLE = { paper: [.25, 6.28], candle: [.2, 1.57], lantern: [.15, 1.57], clock: [.3, 1.57], lunch: [.2, 0], globe: [0, 1], vase: [0, 1], teapot: [0, 1] };
+const WHOLE = { paper: [.25, 6.28], candle: [.2, 1.57], lantern: [.15, 1.57], clock: [.3, 1.57], lunch: [.2, 0], ball: [.3, 6.28], pot: [0, 1], globe: [0, 1], vase: [0, 1], teapot: [0, 1] };
 /* and these break, into pieces of these colours */
-const BREAK = { globe: ['#cfe8ea', '#ffffff', '#a8744a'], vase: ['#54b8a8', '#8ce0d2', '#f0a0b4'], teapot: ['#ffd98c', '#efb544', '#fffdf0'] }; let lies = [];
+const BREAK = { globe: ['#cfe8ea', '#ffffff', '#a8744a'], vase: ['#54b8a8', '#8ce0d2', '#f0a0b4'], teapot: ['#ffd98c', '#efb544', '#fffdf0'], pot: ['#b9704a', '#7c452c', '#5f9a68'] }; let lies = [];
 function knock(i) { const t = L.knocks[i], here = q => live(q, s), g = tumble({ ...L, plats: L.plats.filter(here), walls: L.walls.filter(here) }, t, Math.sign(t.x - s.x) || s.face); drops.push({ k: t.kind, x: t.x, y: t.y + (t.hung ? SPR[t.kind][3] - 6 : 0), top: t.y + (t.hung ? SPR[t.kind][3] - 6 : 0), d: g.d, edge: g.edge, to: g.to, floor: g.floor, vy: -70, r: 0, t: 0 }); if (s.on >= 0) batT = 14; beep(520, 340, .07, 'square', .03); show(true); }
 function fallen() {
   for (const q of drops) {

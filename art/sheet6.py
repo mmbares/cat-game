@@ -34,7 +34,15 @@ def lunch():
     """A tin lunch box that a workman once forgot, with a rounded lid."""
     h=em(110,92,7,6)&~em(110,92,5,4)&(Y<92); f(grow(h),K); f(h,'#33454c'); b=P_([(94,98),(98,93),(122,93),(126,98),(126,114),(94,114)]); part(b,'#4f8fb0','#a4d2e2','#2f5f7c',3,4); f(b&(Y<95),'#a4d2e2'); f(b&(Y>=112),'#2f5f7c'); f(b&(Y==101),'#2f5f7c')
     for x in (100,117): q=rm(x,99,x+4,104); f(ring(q),K); f(q,'#ffd35c')
-for n,fn in (('paper',paper),('candle',candle),('lantern',lantern),('lunch',lunch)): draw(n,fn)
+def ball():
+    """A tennis ball that somebody's throw left on a window top."""
+    b=em(110,108,7,7); part(b,'#c8e05a','#eef7a0','#8fa638'); [f(em(x,108,5,7)&~em(x,108,3.8,7)&b,'#fffdf0') for x in (101,119)]
+def pot():
+    """A clay flower pot with a red geranium."""
+    for x,y in ((102,93),(110,88),(118,94),(108,97),(115,99)): part(em(x,y,5,4),'#5f9a68','#8fc48f','#3f6f4a')
+    for x,y in ((103,89),(111,84),(117,90)): part(em(x,y,3,2.6),'#c8485a','#e98aa6','#8c2f40',1,1)
+    part(P_([(101,103),(119,103),(116,116),(104,116)]),'#b9704a','#dc9a70','#7c452c',3,4); part(rm(99,100,121,105),'#c87f56','#e8a97e','#8c5236')
+for n,fn in (('ball',ball),('pot',pot),('paper',paper),('candle',candle),('lantern',lantern),('lunch',lunch)): draw(n,fn)
 W=720; big=Image.new('RGBA',(W,900)); x=y=r=0; pos={}
 for n,i in G:
     w,h=i.size

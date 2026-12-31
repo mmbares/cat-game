@@ -2,6 +2,7 @@
    window from the first moment, but the shop is locked. So the cat goes up the front over the awnings, through the china storeroom at the top, down
    the fire escape at the back, in at the repair room, and over the wall between the two rooms through the space above the drop ceiling.
    New here: striped cloth bounces, and wobbly shelves full of china fall a moment after the cat steps on them. Both are met first where a miss costs nothing.
+   Next door stand two old brick buildings, and every sill, window top and corner stone on them holds the cat up to the third floor: it zigzags up between the two to the storeroom.
    A side trip: the middle window is shut, but it rattles. Bump it and it swings open on a dark parlor with two things to knock off.
    Heights are written as pixels above the street. The floors are at 0, 290 and 520. 23 is about a foot: a door is 150 tall.
    A wall is solid from its left face to the right edge of its cut front, which is drawn 30 further right than the middle of the wall. */
@@ -24,15 +25,24 @@ const SOLID = [
   [690, 776, ONE, 40, 'parlor sofa', 'the owner sits here in the evening', 'sofa'], 
   [600, 646, TWO, 40, 'packing crate', 'china is packed in it', 'crate'], [800, 876, TWO, 122, 'tall packing case', 'a grandfather clock came in it', 'crate'], [1056, 1100, TWO, 40, 'packing crate', 'china is packed in it', 'crate']
 ];
+/* the two buildings next door. Their mouldings are platforms: the long ledge over the shops, every sill, every window top and every corner stone.
+   The second building sits half a step higher than the first, so the way up zigzags between them. Windows line up within each building */
+const BACK = { cornice: 220, edge: [-600, 62, 370], old: { cx: [-510, -400, -210, -110, 0], sills: [250, 404, 558] }, next: { cx: [130, 240], sills: [303, 457, 611] }, corners: [-600, -300], tall: 106, high: 620 };
+const mouldings = () => [
+  P(BACK.edge[0], BACK.edge[2], BACK.cornice, 'long ledge over the shops'),
+  ...[BACK.old, BACK.next].flatMap(b => b.cx.flatMap(x => b.sills.flatMap(h => [P(x - 38, x + 38, h, 'sill of a window next door'), P(x - 46, x + 46, h + BACK.tall, 'top of a window next door')]))),
+  ...BACK.corners.flatMap(x => Array.from({ length: 20 }, (_, i) => P(x, x + (i % 2 ? 30 : 22), BACK.cornice + 23 + 22 * i, 'corner stone')))
+].filter(p => p.y > up(BACK.high));   // nothing higher holds the cat: from there it would get onto the roofs
 const hole1 = [888, 932], hole2 = [702, 750], duct = [758, 850];
 const LEVEL = {
   name: 'The box in the window',
-  left: -200, w: 1580, h: 930, x0: -50, x1: 1490, top: up(690),
+  left: -640, w: 1580, h: 930, x0: -600, x1: 1490, top: up(690),
   plats: [
-    P(-8, 370, 0, 'pavement', 'floor'), P(424, 770, 0, 'showroom floor', 'floor'), P(824, 1130, 0, 'repair room floor', 'floor'), P(1184, 1460, 0, 'back yard ground', 'floor'), P(424, 1130, ONE, 'parlor floor', 'floor'), P(424, 1130, TWO, 'storeroom floor', 'floor'),
+    P(-608, 370, 0, 'pavement', 'floor'), P(424, 770, 0, 'showroom floor', 'floor'), P(824, 1130, 0, 'repair room floor', 'floor'), P(1184, 1460, 0, 'back yard ground', 'floor'), P(424, 1130, ONE, 'parlor floor', 'floor'), P(424, 1130, TWO, 'storeroom floor', 'floor'),
     ...SOLID.map(([x0, x1, h, tall, use, , look]) => P(x0, x1, h + tall, use, look)),
+    ...mouldings(),
     // up the front
-    P(56, 126, 46, 'street bench', 'bench'), P(150, 190, 96, 'newspaper stand', 'stand'), awning(240, 370, 146, 238, 'shop awning'), P(330, 370, ONE + 6, 'flower box', 'flowerbox'), P(370, 424, ONE + SILL, 'parlor window sill', 'sill'), P(240, 276, 344, 'street lamp', 'lamp'), awning(290, 370, 390, 462, 'window awning'), P(370, 424, TWO + SILL, 'storeroom window sill', 'sill'),
+    P(56, 126, 46, 'street bench', 'bench'), P(150, 190, 96, 'newspaper stand', 'stand'), awning(240, 370, 146, 238, 'shop awning'), P(330, 370, ONE + 6, 'flower box', 'flowerbox'), P(370, 424, ONE + SILL, 'parlor window sill', 'sill'), P(370, 424, TWO + SILL, 'storeroom window sill', 'sill'),
     // the secret parlor
     P(544, 604, ONE + 46, 'parlor table', 'table'), P(800, 828, ONE + 40, 'piano stool', 'table'), P(850, 940, ONE + 84, 'upright piano', 'piano'), P(1042, 1104, ONE + 140, 'parlor bookcase', 'books', { holds: 'books' }), wobbly(964, 1020, 112, ONE),
     // the china storeroom
@@ -45,7 +55,7 @@ const LEVEL = {
     P(586, 636, 86, 'dresser for sale', 'drawers'), wobbly(530, 580, 124, 0), P(514, 522, 118, 'back of the display window')
   ],
   walls: [
-    W(-60, 700, -8, 0, 'broad old spruce', 'it has stood on the little square for a hundred years', 10, 10), W(1460, 756, 1514, 0, 'wall of the house behind'), W(-60, 0, 1514, -24, 'ground'), W(370, 754, 1184, 730 - EARS, 'shop roof'),
+    W(-660, 700, -608, 0, 'broad old spruce', 'it closes the end of the street', 10, 10), W(1460, 756, 1514, 0, 'wall of the house behind'), W(-660, 0, 1514, -24, 'ground'), W(370, 754, 1184, 730 - EARS, 'shop roof'),
     // front wall, from the top: over the storeroom window, between the windows, under the parlor window, the glass, and under it
     W(370, 754, 424, TWO + HEAD - EARS, 'outside wall'), W(370, TWO + SILL, 424, ONE + HEAD - EARS, 'outside wall'), W(370, ONE + SILL, 424, 130, 'outside wall'), W(370, 130, 424, 26, 'glass of the display window', 'people look in at what is for sale', 0, 24, { look: 'none' }), W(370, 26, 424, 0, 'outside wall'),
     W(1130, 754, 1184, TWO + HEAD - EARS, 'outside wall'), W(1130, TWO + SILL, 1184, 130 - EARS, 'outside wall'), W(1130, 44, 1184, 0, 'outside wall'),
@@ -73,19 +83,20 @@ const LEVEL = {
   /* from: that many of the pushes have happened before the cat can get there */
   knocks: [
     { kind: 'paper', x: 170, h: 96, in: 0 }, { kind: 'globe', x: 582, h: ONE + 46, in: 1 }, { kind: 'candle', x: 1086, h: ONE + 140, in: 1 }, { kind: 'vase', x: 838, h: TWO + 122, in: 2 }, { kind: 'lantern', x: 1428, h: 140, in: 3 },
-    { kind: 'clock', x: 1074, h: 50, in: 4 }, { kind: 'lunch', x: 1000, h: TILES, in: 5, from: 2 }, { kind: 'teapot', x: 612, h: 86, in: 6 }
+    { kind: 'clock', x: 1074, h: 50, in: 4 }, { kind: 'lunch', x: 1000, h: TILES, in: 5, from: 2 }, { kind: 'teapot', x: 612, h: 86, in: 6 }, { kind: 'ball', x: -110, h: 356, in: 0 }, { kind: 'pot', x: -400, h: 510, in: 0 }
   ].map(({ h, ...k }) => ({ ...k, y: up(h) })),
   places: ['Street', 'Secret parlor', 'China storeroom', 'Back yard', 'Repair room', 'Above the ceiling', 'Showroom'],
   placeAt: (x, y) => { const h = FLOOR - y; return x < 397 ? 0 : x > 1157 ? 3 : h > TWO - 40 ? 2 : h > ONE - 30 ? 1 : h >= TILES - 4 ? 5 : x < 797 ? 6 : 4; },
   /* where R takes you. door: a place indoors, not an open window */
-  spots: [{ x: 216, y: up(0), face: 1 }, { x: 350, y: up(ONE + 6), face: 1, door: true }, { x: 397, y: up(TWO + SILL), face: 1 }, { x: 916, y: up(TWO), face: 1, door: true }, { x: 1157, y: up(TWO + SILL), face: 1 }, { x: 1204, y: up(280), face: 1, door: true }, { x: 1157, y: up(44), face: -1 }, { x: 868, y: up(TILES), face: -1, door: true }, { x: 720, y: up(0), face: -1, door: true }],
+  spots: [{ x: 216, y: up(0), face: 1 }, { x: 350, y: up(ONE + 6), face: 1, door: true }, { x: 397, y: up(TWO + SILL), face: 1 }, { x: 916, y: up(TWO), face: 1, door: true }, { x: 1157, y: up(TWO + SILL), face: 1 }, { x: 1204, y: up(280), face: 1, door: true }, { x: 1157, y: up(44), face: -1 }, { x: 868, y: up(TILES), face: -1, door: true }, { x: 720, y: up(0), face: -1, door: true }, { x: 20, y: up(220), face: 1 }],
   /* moved: what is already down when somebody starts there */
-  starts: [{ name: 'Street', spot: 0 }, { name: 'China storeroom', spot: 2 }, { name: 'Repair room window', spot: 6 }],
+  starts: [{ name: 'Street', spot: 0 }, { name: 'Long ledge', spot: 9 }, { name: 'China storeroom', spot: 2 }, { name: 'Repair room window', spot: 6 }],
   pigeons: [[1330, 280, -1], [1236, 510, 1]], cuckoo: { x: 676, h: 118, room: 6 }, reacts: ['the pigeons on the fire escape fly off when the cat comes near', 'the cuckoo pops out of its clock when the cat drops into the showroom'],
   goal: [444, up(56), 494, up(30)], keep: { spot: 0, x: 216, y: up(0) },
+  back: BACK,
   /* ---- only for the plain-shapes picture ---- */
   /* short names. A fourth value of 1 means the name is drawn with an outline, for dark or busy places. A fifth is the thing it names, so that the name goes once that has moved. A sixth is a thing that has to move before the name shows */
-  tags: [['bench', 90, 16, 1], ['newspapers', 166, 60, 1], ['lamp', 252, 358, 1], ['awning, bounces', 300, 254, 1], ['awning, bounces', 300, 472, 1], ['loose window', 330, ONE + 128, 1, 0], ['spruce', -100, 150, 1],
+  tags: [['bench', 90, 16, 1], ['newspapers', 166, 60, 1], ['awning, bounces', 300, 254, 1], ['loose window', 330, ONE + 128, 1, 0], ['spruce', -600, 150, 1], ['every ledge next door holds the cat', -190, 196, 1],
     ['chair', 492, TWO + 60, 1], ['wobbly shelf', 566, TWO + 122, 1], ['wobbly shelf', 694, TWO + 140, 1], ['wobbly shelf', 994, TWO + 124, 1], ['packing case', 838, TWO + 56], ['stairs', 940, TWO + 158, 1],
     ['table', 574, ONE + 14, 1, undefined, 0], ['sofa', 732, ONE + 14, 0, undefined, 0], ['piano', 896, ONE + 40, 0, undefined, 0], ['wobbly shelf', 990, ONE + 152, 1, undefined, 0], ['bookcase', 1074, ONE + 66, 0, undefined, 0], ['stairs', 650, ONE + 158, 1, undefined, 0],
     ['fire escape', 1300, 400, 1], ['crates', 1420, 60], ['work bench', 1078, 16, 1], ['drawers', 1000, 44], ['parts cupboard', 944, 90, 1], ['stairs', 864, 158, 1], ['loose tile', 910, 166, 1, 1], ['trunk', 666, 12], ['dresser', 612, 34], ['wobbly shelf', 556, 164, 1]]

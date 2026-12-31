@@ -153,10 +153,7 @@ def sc_living(fl): music()
 def sc_dining(fl):
     y=up(160); picture(1156,y,16,20,portrait(1156,y,'#d8c79a','#e8e2d0','#4f6f8f'),(GOLD[0],GOLD[3],GOLD[4])); picture(1190,y,16,20,portrait(1190,y,'#d8c79a','#6a4532','#9a5a5f'),(GOLD[0],GOLD[3],GOLD[4]))
 def sc_kitchen(fl):
-    # pans on a rail over the table, and a clock
-    y=up(168); box3(1640,y,1716,y+4,'#8d9aa0','#eef4f1','#59656c'); [f(em(x,y+2,2.4),'#59656c') for x in (1642,1714)]
-    for x,r_,c,l,d in ((1654,9,'#c98a55','#f3c290','#8a5635'),(1677,11,'#59656c','#94a5aa','#33454c'),(1701,8,'#c98a55','#f3c290','#8a5635')): R(x-1,y+3,x+2,y+8,K); m=rm(x-1,y+7,x+2,y+25); stamp(m,d); e=em(x+.5,y+24+r_,r_); f(grow(e),K); f(e,c); f(em(x+.5,y+24+r_,r_-2.5),d); f(em(x+.5,y+24+r_,r_-3.5),c); f(em(x-2,y+22+r_,r_*.35),l)
-    x,y=1744,up(172); e=em(x,y,13); S.drop(e,3,4,.36); f(grow(e),K); f(e,'#5f8f74'); f(em(x-1,y-1,12),'#9cc7a4'); f(em(x,y,10.4),'#fbf6e4'); [f(em(x+8.4*math.sin(q),y-8.4*math.cos(q),.9),'#5a5876') for q in np.arange(12)*math.pi/6]; f(ln(x,y,x+5,y-2),K); f(ln(x,y,x-1,y-7),K)
+    x,y=1510,up(172); e=em(x,y,13); S.drop(e,3,4,.36); f(grow(e),K); f(e,'#5f8f74'); f(em(x-1,y-1,12),'#9cc7a4'); f(em(x,y,10.4),'#fbf6e4'); [f(em(x+8.4*math.sin(q),y-8.4*math.cos(q),.9),'#5a5876') for q in np.arange(12)*math.pi/6]; f(ln(x,y,x+5,y-2),K); f(ln(x,y,x-1,y-7),K)
 def sc_hall(fl):
     door(1844,F0-10,WALD)
     # the children as they grew, going up the wall along the stairs
@@ -288,9 +285,13 @@ def downspout(x):
     m=poly((x-4,y1-8),(x+5,y1-8),(x-3,y1+3),(x-13,y1+1)); stamp(m,'#5d7f8f'); f(m&~np.roll(m,1,1),'#a5c6cf'); q=rm(x-7,y0-4,x+12,y0+5); stamp(q,'#7f9fab'); R(x-7,y0-4,x+12,y0-3,'#cfe2e4')
 # ------------------------------------------------------------------ furniture, room by room, right to left
 def shades(c,l,d,dd): return dict(m=c,l=l,d=d,dk=(dd,d,hx(dd)*.7))
-def kitchen(fl):
-    on_floor(1746,1772,fl,24); C=shades('#d08163','#f3b597','#a05b45','#8c4c3a'); legs(1746,1772,fl-30,fl,C,24,2); slab(1746,1772,fl-30,5,24,('#f0b28f','#ffd9bf','#d08163','#8c4c3a'))
-    on_floor(1650,1722,fl,24); legs(1650,1722,fl-50,fl,shades('#e6e2d2','#fffdf0','#aeaa98','#8f8c7e'),24,7); slab(1650,1722,fl-50,6,24,OAKT,seed=6); grain(1656,fl-51,1722,fl-47,8,('#c4926a','#f6d3a0'),4)
+MINT=('#8fc0b0','#c9e8dc','#639486','#e2f6ee','#4d7a6e'); HANDLE=('#dfe7e4','#ffffff','#7d8d90'); LID=('#59656c','#8d9aa0','#3f4b54','#262d36')
+def fridge(fl):
+    """The fridge, freezer on top, with a child's drawing and two magnets on its door."""
+    x0,x1,y=1708,1766,fl-136; on_floor(x0,x1,fl); C=MINT[:3]; bx(x0,y,x1,fl,MINT); fr(x0+3,y+4,x1-3,y+40,C); fr(x0+3,y+44,x1-3,fl-5,C); fr(x0+7,y+16,x0+11,y+34,HANDLE); fr(x0+7,y+50,x0+11,y+78,HANDLE)
+    fr(x0+24,y+56,x0+44,y+80,('#fffdf0','#ffffff','#cfc9b4')); a,b=half(30); X0,Y0=x0+a,y+b; f(em(X0+34,Y0+68,5),'#e8b23f'); R(X0+27,Y0+75,X0+42,Y0+78,'#6f9f5a'); f(em(X0+34,Y0+57,2),'#c9463c'); f(em(X0+48,Y0+20,2.2),'#4f82a8'); f(em(X0+42,Y0+26,2.2),'#e8b23f')
+def pedal_bin(fl):
+    x0,x1,y=1656,1676,fl-36; d=18; a,b=half(d); on_floor(x0,x1,fl,d); bx(x0+1,y+8,x1-1,fl,STEEL,d); R(x0+a+4,y+b+12,x0+a+6,fl+b-6,'#eef4f1'); fr(x0+5,fl-4,x1-5,fl+1,('#4b5560','#7d8a94','#262d36'),d+6); slab(x0-1,x1+1,y,8,d+2,LID)
 def counter(fl):
     x0,x1,y=1504,1610,fl-66; on_floor(x0,x1,fl); C=GREEN; bx(x0,y+6,x1,fl,C); a,b=half(30); R(x0+a+2,fl+b-6,x1+a-2,fl+b,C[4])
     # the dishwasher, then two cupboard doors under the sink
@@ -302,10 +303,10 @@ def counter(fl):
     R(X0,y-20,X0+3,y-4,'#c4cfcc'); R(X0,y-20,X0+1,y-4,'#ffffff'); R(X0,y-20,X0+13,y-17,'#eef4f1'); R(X0+10,y-17,X0+13,y-12,'#a9b9bd')
 def brackets_(x0,x1,y,c=WALN):
     for x in (x0+16,x1-6): m=poly((x,y+7),(x+7,y+7),(x+1,y+22),(x-4,y+20)); stamp(m,c[0]); f(m&(X<x),c[1])
-def spices(fl): brackets_(1512,1580,fl-116); slab(1512,1580,fl-116,5,22,WALNT,seed=4)
+def spices(fl): brackets_(1546,1614,fl-116); slab(1546,1614,fl-116,5,22,WALNT,seed=4)
 def jars(fl):
     for i,c in enumerate(('#d9893f','#8dba5c','#b8433c','#e8c65a','#7a5138','#6f8f5a')):
-        x=1506+i*7; h=12 if i%3 else 14; y=fl-120; m=rm(x,y-h,x+6,y); f(ring(m)&(Y<y),K); f(m,c); R(x,y-h,x+1,y,'#fdf3dc'); R(x,y-h,x+6,y-h+3,'#e8dfc8'); R(x+1,y-6,x+5,y-3,'#fdf3dc')
+        x=1540+i*7; h=12 if i%3 else 14; y=fl-120; m=rm(x,y-h,x+6,y); f(ring(m)&(Y<y),K); f(m,c); R(x,y-h,x+1,y,'#fdf3dc'); R(x,y-h,x+6,y-h+3,'#e8dfc8'); R(x+1,y-6,x+5,y-3,'#fdf3dc')
 def chair(x0,x1,y,fl,back,c,seat):
     """A dining chair seen from its side. back: which end the chair's back is on."""
     on_floor(x0,x1,fl,24); xb=x0+2 if back<0 else x1-4; lt=(c['m'],c['l'],c['d'])
@@ -484,7 +485,7 @@ def main():
     front((X>=GATE+34)&(X<END+31)&(Y>up(LAND+N_*STEP+50))&(Y<F0+10)&(X>FOOT+26))
     # kitchen
     r=room(MID-24,HALL,0,CEIL,paper_kitchen,lambda M:checks(M,F0),sc_kitchen,'#a9b3b0','#a3adab',None,doorhole(HALL,F0)); archway(HALL,F0,r); fl=F0
-    set_back(lambda:kitchen(fl),r,24); set_back(lambda:counter(fl),r); set_back(lambda:spices(fl),r,22,3,6); PR.soft(lambda:jars(fl),'#a9b3b0',.90,.94,2,1,.3)
+    set_back(lambda:fridge(fl),r); set_back(lambda:pedal_bin(fl),r,18); set_back(lambda:counter(fl),r); set_back(lambda:spices(fl),r,22,3,6); PR.soft(lambda:jars(fl),'#a9b3b0',.90,.94,2,1,.3)
     # dining room
     r=room(DINE-24,MID,0,CEIL,paper_dining,lambda M:boards(M,F0,7),sc_dining,'#93a69a',wood,lambda M:rug(1268,F0,132,((1,'#e6d6ac'),(.93,'#6f4f6f'),(.74,'#e6d6ac'),(.69,'#8f6f8f'),(.40,'#e6d6ac'),(.35,'#6f4f6f')),M),doorhole(MID,F0)); archway(MID,F0,r)
     crisp(pendant,r,4,5,.3); [S.mix(em(1288,up(176),a_,a_*.6)&r,'#fff0b8',.07) for a_ in (34,52,74)]

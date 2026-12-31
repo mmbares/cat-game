@@ -20,8 +20,8 @@ const LEVEL = {
   left: -170, w: 2286, h: 710, x0: -130, x1: 1980, top: up(TOP),          // nothing lets the cat get higher than top, so the roof needs no floor
   plats: [
     P(-150, 290, -20, 'side yard grass', 'floor'), P(OUT + 28, GATE + 8, 0, 'ground floor', 'floor'), P(OUT + 28, MID + 20, U, 'bedroom and kid’s room floor', 'floor'),
-    // kitchen
-    P(1746, 1772, 30, 'kitchen stool', 'legs'), P(1650, 1722, 50, 'kitchen table', 'legs'), P(1504, 1610, 66, 'kitchen counter', 'counter', 'a sink'), P(1512, 1580, 116, 'spice shelf', 'shelf', 'jars of spices'),
+    // kitchen. The fridge is too tall to jump onto from anywhere but the spice shelf, so the cookie jar on it is a side trip: pedal bin, counter, shelf, and one long leap back over the bin
+    P(1708, 1766, 136, 'fridge', 'fridge'), P(1656, 1676, 36, 'pedal bin', 'bin'), P(1504, 1610, 66, 'kitchen counter', 'counter', 'a sink'), P(1546, 1614, 116, 'spice shelf', 'shelf', 'jars of spices'),
     // dining room
     P(1368, 1394, 34, 'dining chair', 'chairR'), P(1208, 1346, 50, 'dining table', 'legs'), P(1160, 1186, 34, 'dining chair', 'chairL'), P(1064, 1130, 72, 'sideboard', 'doors'), P(960, 1022, 108, 'china cabinet', 'china', 'plates'), P(GATE2, GATE2 + 8, 78, 'top of the dining room gate'),
     // living room
@@ -62,7 +62,7 @@ const LEVEL = {
   /* leaves blow past outdoors, over the garden and the roof */
   weather: { kind: 'leaves', out: [[-170, 0, 320, 654], [320, 0, 2286, 172], [2250, 172, 2286, 640]] },
   knocks: [
-    { kind: 'clock', x: 1686, h: 50, in: 1 }, { kind: 'mug', x: 1526, h: 66, in: 1 }, { kind: 'pot', x: 1566, h: 116, in: 1 },
+    { kind: 'cookies', x: 1748, h: 136, in: 1 }, { kind: 'mug', x: 1526, h: 66, in: 1 }, { kind: 'pot', x: 1572, h: 116, in: 1 },
     { kind: 'pot', x: 1278, h: 50, in: 2 }, { kind: 'photo', x: 1097, h: 72, in: 2 },
     { kind: 'globe', x: 829, h: 42, in: 3 }, { kind: 'metronome', x: 471, h: 42, in: 3 }, { kind: 'vase', x: 412, h: 126, in: 3 },
     { kind: 'pot', x: 240, h: 34, in: 4 }, { kind: 'piggy', x: 378, h: U + 42, in: 5 },

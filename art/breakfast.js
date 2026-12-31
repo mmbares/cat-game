@@ -1,5 +1,11 @@
 // Run from the project root with Node and ImageMagick. The atlas holds three
 // consecutive cutaways. Register their painted edges to Level 1 in world pixels.
+// This is the first painting of the level, in one piece. Since then every object has a picture of its own in art/objects/level1,
+// and art/assemble.js makes the level. Running this again would put the first painting back over every later fix.
+if(!process.argv.includes('--first-painting')){
+ console.error('Use "node art/assemble.js level1". This script brings back the first painting: add --first-painting if you really want that.');
+ process.exit(1);
+}
 const {execFileSync:convert}=require('child_process');
 function img(args,input){return convert('convert',args.split(' '),{input,maxBuffer:16000000})}
 const src=img('art/breakfast.png -depth 8 rgb:-'), out=img('art/breakfast-frame.png -depth 8 rgb:-');

@@ -13,7 +13,7 @@ Run `node art/breakfast-props.js` from the repository root after rebuilding the 
 ## Backgrounds
 
 
-Breakfast time requires Node and ImageMagick (convert). The painted atlas supplies the surface textures. The daylight settings in level1/level.js place all four windows, the direct light in art/breakfast-windows.js and the airborne dust in level1/game.js. The three horizontal strips join at the arch and the stove. Edit the registration points in breakfast.js when changing the painting. The base cutaway comes from breakfast-frame.png. breakfast-exterior.js paints the dawn sky, roof, chimney, birds, masonry reveals and paving before the contrast pass. The script also builds the sofa overlay and a per-channel light map that records the contrast adjustment. The existing sheet.png supplies the moving sprites. The legacy home1.py and sheet1.py are only needed to reconstruct the old painting.
+Breakfast time is made of separate objects. See [Separate objects](#separate-objects) below. Its first painting, in one piece, came from `breakfast.js` with `breakfast-exterior.js`, `breakfast-floor.js` and `breakfast-windows.js`. They are kept as the source of the objects, but they no longer make the level. The daylight settings in level1/level.js still drive the airborne dust in level1/game.js. The existing sheet.png supplies the moving sprites. The legacy home1.py and sheet1.py are only needed to reconstruct the old painting.
 
 For Out the window, run `node art/window.js` from the repository root with ImageMagick installed. The three overlapping views of `art/window.png` are registered to the laundry, yard and greenhouse in world coordinates. The script cuts four walk-through openings into the side walls, lights the scene, updates `check/light/level2.png` and copies each foreground post from the finished background through the masks in the existing Level 2 sheet. It copies shared cat and box sprites from the Level 1 sheet and finishes the ambient laundry from `art/window-props.png`. The nine distinct knock-off paintings in `art/window-knocks.png` are registered by `art/window-knocks.js` to their original sprite cells and resting anchors. The greenhouse pot is a leafy basil seedling, distinct from the kitchen flower pot; both greenhouse collectible instances use the same sprite. To regenerate the original sprite masks from scratch, run the legacy home2.py and sheet2.py commands below first.
 
@@ -51,10 +51,26 @@ cats.py draws the playable cats: Wonton, Charlie and Biscuit. After a change to 
 How the cat goes with the furniture, in every level:
 
 - Tables, chairs, stools, benches, shelves, counters and cupboards are not solid. The cat walks in front of them, and jumps up in front of them to land on top. `lanes` in `level.js` says where, and how many pixels lower the cat is drawn there, so its paws are below the feet of the furniture.
-- Things the cat sits in (couch, armchair, bed) have their near arms and posts in `near.png`, which goes over the cat while it sits there. For Breakfast time, `node art/breakfast.js` generates the updated sofa overlay. Use `python art/near.py page` for the rooftop mask; the legacy no-argument command regenerates both, including the old Level 1 overlay. Do not use it on the current Level 1. `mood.py page` now refreshes only the rooftop mask.
+- Things the cat sits in (couch, armchair, bed) have their near arms and posts in `near.png`, which goes over the cat while it sits there. For Breakfast time, `node art/assemble.js level1` cuts the sofa overlay out of the finished picture. Use `python art/near.py page` for the rooftop mask; the legacy no-argument command regenerates both, including the old Level 1 overlay. Do not use it on the current Level 1. `mood.py page` now refreshes only the rooftop mask.
 - Inside a wall the cat is hidden: it shows through the opening, not over the wall. The opened duct of a vent starts behind the frame of the vent and has no left end.
 - Beside a low opening (`LEVEL.gaps`) a cat that sits still is drawn clear of the opening, so the wall never cuts its face (near.js). check/browser.py sits it at both ends of every gap to test this.
 - The tree that closes off a yard is the broad old spruce in art/spruce.py, on every level.
+
+## Separate objects
+
+Breakfast time (`level1`) is the first level built this way. `art/objects/level1` holds:
+
+- `room.png`: the house with nothing in it. The wall, panelling and floor behind every object are painted in.
+- One see-through picture for each object, such as `fridge.png`, with its own soft shadow.
+- `layout.json`: the objects from the back to the front, with the place of each one's top left corner in picture pixels.
+
+To fix an object, change only its picture, then run `node art/assemble.js level1`. It needs Node and ImageMagick, takes about a second and writes `level1/home.png`, `level1/near.png` and `check/light/level1.png`. `python3 art/mood.py level1` does the same.
+
+- The object pictures are a little flatter than the game, because the final contrast goes over the whole level afterwards. Take colors for a repaint from the other pictures in the folder, not from `home.png`.
+- Sunlight is painted onto the objects and the room (Matt's choice). An object that moves or gets a new picture needs its sunlight painted to match its place.
+- Where one object stands behind another, the hidden part is only roughly filled in. Paint it properly before moving either of them apart.
+- Moving an object here does not move its platform or wall in `level1/level.js`. Change both, and only with an approved layout.
+- What the cat knocks off, the toaster and the ending box are sprites in `sheet.png`, not objects here.
 
 ## Finished scene entry points (current main)
 

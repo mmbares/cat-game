@@ -1,6 +1,6 @@
 # Art review protocol
 
-This gate is required for every visual change. It verifies objective evidence in the actual candidate checkout; no script can decide whether art is beautiful or whether the owner approves. A blocked check or unresolved visual defect is not ready for acceptance.
+This gate is required for every visual change, except a [small art fix](small-art-fixes.md) that meets every line of that page's test. It verifies objective evidence in the actual candidate checkout; no script can decide whether art is beautiful or whether the owner approves. A blocked check or unresolved visual defect is not ready for acceptance.
 
 ## Scope and stage gates
 

@@ -1,6 +1,6 @@
 # Drawing code
 
-Before editing artwork, follow the mandatory [painting guide](PAINTING-GUIDE.md), [reference register](../docs/art-reference-register.md) and [visual review checklist](../docs/art-review-checklist.md). The commands below describe the integrated playable painting pipeline; do not use unfinished candidates as production layers.
+Before editing artwork, follow the mandatory [painting guide](PAINTING-GUIDE.md), [reference register](../docs/art-reference-register.md) and [visual review checklist](../docs/art-review-checklist.md), or the shorter [small art fixes](../docs/small-art-fixes.md) when the change qualifies. The commands below describe the integrated playable painting pipeline; do not use unfinished candidates as production layers.
 
 ## Playable cats
 

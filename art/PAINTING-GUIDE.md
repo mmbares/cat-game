@@ -30,7 +30,7 @@ For painting refinements, prefer the user's chosen model and appropriate effort 
 
 ## Mandatory art refinement workflow
 
-Every visual change follows these phases. Choose the appropriate scope in the [art review protocol](../docs/art-review-checklist.md). Record preflight and lock scope before editing; validate and iterate before handoff. A successful gameplay check is not art approval.
+A [small art fix](../docs/small-art-fixes.md) follows its own short steps instead. Every other visual change follows these phases. Choose the appropriate scope in the [art review protocol](../docs/art-review-checklist.md). Record preflight and lock scope before editing; validate and iterate before handoff. A successful gameplay check is not art approval.
 
 1. **Lock the reference and scope before editing.** Start from the latest user-approved revision for the affected area, not simply the latest generated file. Record repository ref, source asset, affected world-coordinate rectangle(s), intended fix, unchanged neighboring elements, cat/collectible anchor and collision invariants. Use the reference register in [art references](../docs/art-reference-register.md). A candidate reference may guide work but is not an approved style master. If the baseline is disputed, ask before repainting.
 2. **Choose the smallest appropriate scope.** Retouch a broken line or small artifact in the existing painting; redraw an entire object when its construction is wrong, using the surrounding scene as visual context; repaint a connected region only when geometry or lighting cannot blend locally. Do not replace successful unrelated work. Never treat an isolated generated sprite, icon or flat vector fill as finished merely because it is recognizable.

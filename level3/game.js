@@ -72,7 +72,7 @@ function drawChimes(X, Y) {
   for (let i = 0; i < 5; i++) { const n = [17, 23, 28, 21, 15][i], q = a - 11 + i * 5, d = Math.sin(T / 4 + i * 1.7) * amp; r(q + 1 + d * .3, b + 14, 1, 4, K); r(q - 1 + d, b + 18, 5, n + 2, K); r(q + d, b + 19, 3, n, '#c4d0d2'); r(q + d, b + 19, 1, n, '#ffffff'); r(q + 2 + d, b + 19, 1, n, '#7d9096'); }
 }
 /* ---------- knock-offs ---------- */
-const CRUMBS = { mug: ['#4f82a8', '#8fbdd4', '#fbf0d6'], vase: ['#54bdb0', '#a9e6d8', '#f6a8b6'], globe: ['#a9d6de', '#fffdf0', '#d9695a'], clock: ['#d9695a', '#fffdf0', '#e8b95c'], teapot: ['#f0bc4e', '#ffdc86', '#fbf0d6'], pot: ['#c4694c', '#5e9350', '#7a4f35'], photo: ['#a5714c', '#cfe8ea', '#fffdf0'], piggy: ['#f6a8b6', '#e8b95c', '#ffdc86'] };
+const CRUMBS = { mug: ['#4f82a8', '#8fbdd4', '#fbf0d6'], vase: ['#54bdb0', '#a9e6d8', '#f6a8b6'], globe: ['#a9d6de', '#fffdf0', '#d9695a'], clock: ['#d9695a', '#fffdf0', '#e8b95c'], teapot: ['#f0bc4e', '#ffdc86', '#fbf0d6'], pot: ['#c4694c', '#5e9350', '#7a4f35'], photo: ['#a5714c', '#cfe8ea', '#fffdf0'], piggy: ['#f6a8b6', '#e8b95c', '#ffdc86'], cookies: ['#e0b354', '#b8433c', '#8a5635'] };
 /* these do not break. They drop, bounce a little and stay where they land: [how bouncy, how far it ends up turned]. The metronome ends up on its side */
 const WHOLE = { metronome: [.2, 1.57] }; let lies = [];
 function knock(i) { const t = L.knocks[i], g = tumble(L, t, Math.sign(t.x - s.x) || s.face); drops.push({ k: t.kind, x: t.x, y: t.y + (t.hung ? SPR[t.kind][3] - 6 : 0), top: t.y + (t.hung ? SPR[t.kind][3] - 6 : 0), d: g.d, edge: g.edge, to: g.to, floor: g.floor, vy: -70, r: 0, t: 0 }); if (s.on >= 0) batT = 14; beep(520, 340, .07, 'square', .03); show(true); }

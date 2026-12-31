@@ -214,7 +214,7 @@ def deliver(name,png,T):
         cv2.imwrite(f'{d}/sheet.png',sh,[cv2.IMWRITE_PNG_COMPRESSION,9])
 def main(names):
     if 'level1' in names:
-        subprocess.run(['node','art/breakfast.js'],cwd=GAME,check=True)
+        subprocess.run(['node','art/assemble.js','level1'],cwd=GAME,check=True)
         names=[n for n in names if n!='level1']
         if not names: return
     if "level2" in names:

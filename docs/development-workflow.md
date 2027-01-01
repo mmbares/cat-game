@@ -2,7 +2,7 @@
 
 ## While you work
 
-- Read the code the task touches, not every level. Each level folder has its own copy of `engine.js`, `near.js` and the touch block in `game.js`. Change every copy that has the same version ([list](../README.md#folders)).
+- Read the code the task touches, not every level. Every level folder has copies of the code they share: `engine.js`, `near.js`, `weather.js` and the controls in `game.js`. Change that code in [shared](../shared/README.md), never in a level, then run `node shared/sync.js --write`.
 - Add a test for a bug that can be reproduced. Keep saves, keyboard, controller and touch working.
 - Run only the check that answers your question, such as `node check/check.js level3 --quick`. Don't run the full set before pushing, and don't repeat a check when nothing changed.
 

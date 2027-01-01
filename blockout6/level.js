@@ -44,7 +44,7 @@ const LEVEL = {
     // the china storeroom
     P(476, 504, TWO + 40, 'old chair', 'chair'), wobbly(536, 596, 82, TWO), wobbly(660, 726, 100, TWO), wobbly(964, 1024, 84, TWO), P(1130, 1184, TWO + SILL, 'back window sill', 'sill'),
     // down the back
-    P(1184, 1262, 510, 'top landing of the fire escape', 'landing'), P(1184, 1350, 280, 'lower landing of the fire escape', 'landing'), P(1130, 1184, 44, 'repair room window sill', 'sill'), P(1030, 1120, 50, 'work bench', 'table'), P(978, 1022, 100, 'chest of tool drawers', 'drawers'), P(916, 972, 150, 'parts cupboard', 'cupboard', { holds: 'clock parts' }),
+    P(1184, 1262, 510, 'top landing of the fire escape', 'landing'), P(1350, 1460, 395, 'opposite upper fire escape landing', 'landing'), P(1184, 1308, 280, 'lower landing of the fire escape', 'landing'), P(1350, 1460, 190, 'opposite lower fire escape landing', 'landing'), P(1130, 1184, 44, 'repair room window sill', 'sill'), P(1030, 1120, 50, 'work bench', 'table'), P(978, 1022, 100, 'chest of tool drawers', 'drawers'), P(916, 972, 150, 'parts cupboard', 'cupboard', { holds: 'clock parts' }),
     // on top of the drop ceiling
     P(hole2[1], hole1[0], TILES, 'top of the drop ceiling'), P(hole1[1], 1130, TILES, 'top of the drop ceiling'), P(...hole2, TILES, 'second loose ceiling tile', 'none', { until: 2, wait: 12 }), P(...hole1, TILES, 'loose ceiling tile', 'none', { before: 1 }),
     // the showroom
@@ -69,7 +69,7 @@ const LEVEL = {
     { x: 910, y: up(TILES - 24), use: 'loose ceiling tile', look: 'tile', span: hole1, turn: -1, floor: up(0), to: 858, body: [...hole1, 24], under: 12, rate: 1, lands: [30, 858, up(0)] },
     { x: 726, y: up(TILES - 4), use: 'second loose ceiling tile', look: 'tile', span: hole2, turn: 1, wait: 12, floor: up(0), to: 722, body: [708, 744, 10], soft: true, rate: 1, lands: [42, 722, up(0)] }
   ],
-  climbs: [{ x: 1266, y0: up(510), y1: up(282), top: up(510) }],
+  climbs: [{ x: 1256, y0: up(510), y1: up(282), top: up(510) }, { x: 1400, y0: up(395), y1: up(192), top: up(395) }],
   gaps: [{ x0: duct[0], x1: duct[1], y0: up(TILES + 14), y1: up(TILES), hidden: true }],
   /* what is covered until the cat gets to it, as [left, top, right, bottom] of its front: the parlor until its window is open, the space over the drop ceiling whenever the cat is not in it */
   parlor: { lid: [424, up(TWO - 24) + 10, 1160, up(ONE) + 10], opens: 0 }, space: { lid: [424, up(ONE - 24) + 10, 1160, up(TILES - 6) + 10], room: [hole2[0], up(ONE - 24), 1130, up(TILES)] },
@@ -87,7 +87,7 @@ const LEVEL = {
   spots: [{ x: 216, y: up(0), face: 1 }, { x: 240, y: up(300), face: 1 }, { x: 397, y: up(TWO + SILL), face: 1 }, { x: 916, y: up(TWO), face: 1, door: true }, { x: 1157, y: up(TWO + SILL), face: 1 }, { x: 1204, y: up(280), face: 1, door: true }, { x: 1157, y: up(44), face: -1 }, { x: 868, y: up(TILES), face: -1, door: true }, { x: 720, y: up(0), face: -1, door: true }],
   /* moved: what is already down when somebody starts there */
   starts: [{ name: 'Street', spot: 0 }, { name: 'China storeroom', spot: 2 }, { name: 'Repair room window', spot: 6 }],
-  pigeons: [[1330, 280, -1], [1236, 510, 1]], cuckoo: { x: 676, h: 118, room: 6 }, reacts: ['the pigeons on the fire escape fly off when the cat comes near', 'the cuckoo pops out of its clock when the cat drops into the showroom'],
+  pigeons: [[1290, 280, -1], [1236, 510, 1]], cuckoo: { x: 676, h: 118, room: 6 }, reacts: ['the pigeons on the fire escape fly off when the cat comes near', 'the cuckoo pops out of its clock when the cat drops into the showroom'],
   goal: [444, up(56), 494, up(30)], keep: { spot: 0, x: 216, y: up(0) },
   back: BACK,
   /* ---- only for the plain-shapes picture ---- */

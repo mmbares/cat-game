@@ -87,7 +87,17 @@ const BLOCKS = (() => {
     { const y = F, c = -464; pane(c - 14, y - 60, c + 14, y + 4, '#5a4038'); for (let t = 0, h = 26; t < 10; t++, h += 62) { const w = h < 330 ? 84 - t * 2 : 84 * (700 - h) / 400; for (let q = 0; q < 96 && h + q < 700; q++) { const r = Math.max(2, Math.round(w * (1 - q / 170) + Math.sin(q * .8 + t) * 3)); rect(c - r, y - h - q, c + r, y - h - q + 1, q < 3 ? '#1e403f' : t % 2 ? '#2f5c56' : '#356660'); } } }
     for (const k of ['awning', 'flowerbox', 'lamp']) for (const p of L.plats.filter(p => p.look === k)) if (k !== 'awning') LOOK[k](p, F); for (const p of L.plats.filter(p => p.look === 'awning')) LOOK.awning(p); put(0, -10, 330);
     /* the yard: the fire escape on its wall, its ladder, and the crates */
-    for (const p of L.plats.filter(p => p.look === 'landing').sort((a, b) => b.y - a.y)) LOOK.landing(p); { const c = L.climbs[0]; for (let y = c.y0 - 26; y < c.y1 + 10; y += 15) line(c.x - 12, y - 4, c.x + 12, y + 4, STEEL, 2); for (const z of [-13, 13]) pane(c.x + z - 2, c.y0 - 34 + z / 3, c.x + z + 2, c.y1 + 4 + z / 3, STEEL); } put(0, 1184, 1460);
+    for (const p of L.plats.filter(p => p.look === 'landing').sort((a, b) => b.y - a.y)) {
+      const right = p.x1 === 1460, wallX = right ? 1460 : 1184, d = right ? -1 : 1;
+      // Closed service windows indicate access to the landings; open shop windows keep their existing geometry.
+      side(wallX, p.y - 118, p.y, CREAM, -27, 22);
+      side(wallX, p.y - 112, p.y - 4, '#465a69', -22, 17);
+      line(wallX-22,p.y-60-7,wallX+17,p.y-60+6,CREAM,2);
+      for (const dz of [-18,18]) { line(wallX+dz,p.y+34+dz/3, wallX+d*53+dz,p.y+5+dz/3,STEEL,3); }
+      LOOK.landing(p);
+    }
+    for (const c of L.climbs.filter(c => c.look !== 'pipe')) { for (let y = c.y0 - 26; y < c.y1 + 10; y += 15) line(c.x - 12, y - 4, c.x + 12, y + 4, STEEL, 2); for (const z of [-13, 13]) pane(c.x + z - 2, c.y0 - 34 + z / 3, c.x + z + 2, c.y1 + 4 + z / 3, STEEL); }
+    put(0, 1184, 1460);
     for (const p of L.plats.filter(p => p.look === 'sill')) LOOK.sill(p, 0);
     /* what goes over the cat: the near halves of the walls it can walk up to, and the cut edges */
     const front = layer(L), near = (x, h1, h0) => { const y0 = up(h1), y1 = up(h0); g.save(); g.beginPath(); g.moveTo(x - ox, y0); g.lineTo(x + 31 - ox, y0 + 10); g.lineTo(x + 31 - ox, y1 + 10); g.lineTo(x - ox, y1); g.clip(); g.drawImage(flat, 0, 0); g.restore(); };

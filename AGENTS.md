@@ -15,6 +15,8 @@ These are the repository-wide instructions for Claude and ChatGPT. Matt owns des
 | Task | Required reading beyond this file |
 |---|---|
 | Level design / gameplay | [Level design](docs/level-design.md), [environmental art direction](docs/environment-art-direction.md), [development](docs/development-workflow.md), relevant level rules and current approved game plan |
+| New layout, new move or movement retune | The level design row above, and the [design checks](docs/design-checks.md) |
+| Playtest (planning one or using its results) | [Playtesting](docs/playtesting.md), and [level design](docs/level-design.md) if the layout may change |
 | Painting / visual defect | [Art workflow](art/PAINTING-GUIDE.md), [reference register](docs/art-reference-register.md), [environmental art direction](docs/environment-art-direction.md) when planning or revising environments, [art review protocol](docs/art-review-checklist.md), relevant painter commands in [art README](art/README.md) |
 | Small art fix (one object or area, nothing else changes) | [Small art fixes](docs/small-art-fixes.md) instead of the art review protocol, and the matching command in [art README](art/README.md) |
 | Technical defect / feature | [Development workflow](docs/development-workflow.md), relevant code and [test guide](check/README.md) |

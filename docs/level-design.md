@@ -37,15 +37,19 @@ Move plus one jump button. No enemies; knock-offs are the only collectibles; eac
 Matt approves each step before the next one begins. Nothing playable is built before step 3.
 
 1. **Themes.** Propose a few structural themes, meaning the shape of the journey, such as starting in the basement, climbing to an upper bedroom from outside, or starting in a house and climbing outside. Give each a simple sketch. Matt picks one.
-2. **Layouts.** Draw four different layouts of that theme as pictures. Matt picks one.
+2. **Layouts.** Draw four different layouts of that theme as pictures, with each section labeled by its job (see the [design checks](design-checks.md)). Matt picks one.
 3. **Plain shapes.** Build it as described below. Matt plays it and approves the layout.
 4. **Painting.** Only after that approval.
 
 Every level has its own signature: a place, a mood (time of day, light and weather) and one memorable feature that no other level uses. The game plan lists them. Avoid another cutaway house on the right with a yard on the left under a plain blue sky.
 
+## Design checks
+
+For a new layout, a new move or a retune, work through the [design checks](design-checks.md). They turn ideas from game design books and talks into steps with something to show for each. Skip them for art fixes and small corrections.
+
 ## Deliver a blockout
 
 1. Read the current issue, game plan, approved layout, level definition, demo and corresponding rules. Furnish a believable place before finding the route. For a new level, first complete steps 1 and 2 above.
-2. Start with the applicable plain-shape template documented in the [level check guide](../check/README.md). Define the level's rules and one introduced mechanic; make barriers visible and routes recoverable.
-3. Test reachability, saved run, difficulty, and browser behavior. Inspect actual gameplay and document LOOK advisories. Obtain layout approval before painting.
+2. Start with the applicable plain-shape template documented in the [level check guide](../check/README.md). Define the level's rules and one introduced mechanic; make barriers visible and routes recoverable. Keep the route labels up to date.
+3. Test reachability, saved run, difficulty, and browser behavior. Inspect actual gameplay and document LOOK advisories. Offer Matt a [playtest](playtesting.md) while changes are still cheap. Obtain layout approval before painting.
 4. Hand off the exact approved commit, level folder, geometry/collision/anchor invariants, title, mechanic, source paths, demo/test output and open defects. Keep blockout and painter work on their own branches and coordinate any geometry change.

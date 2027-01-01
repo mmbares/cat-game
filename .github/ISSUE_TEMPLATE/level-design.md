@@ -15,6 +15,10 @@ Approved place/mood, environmental reference IDs and lessons (see `docs/environm
 ## Layout and route
 Believable location, platforms, knock-offs, reactions, indoor/outdoor flow and intended path:
 
+Design checks that apply, with what each asks you to write (see `docs/design-checks.md`):
+
+Playtest question and result, or "not run" (see `docs/playtesting.md`; no personal details):
+
 ## Scope and constraints
 Approved geometry / design decisions to preserve; alternatives requiring approval:
 

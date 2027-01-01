@@ -26,7 +26,7 @@ Safe public screenshot or private review location; affected region and nearby fe
 - Dependencies, conflicts or blockers:
 - Exact commands, results and safe evidence locator:
 - Remaining work / next action:
-- Approval status (scope / commit+push+PR / merge, including Pages and pinned artifact):
+- Approval status (scope / merge, including Pages and pinned artifact):
 
 ## Acceptance criteria
 - [ ] Requested scope completed and unrelated behavior preserved.

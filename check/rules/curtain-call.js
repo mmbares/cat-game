@@ -9,12 +9,12 @@ module.exports = {
     ['metronome', got(6), 8], ['cat hideaway', on(up(38), 350, 380), 4], ['cat tower', s => s.climb === 0, 4], ['its perch', on(up(108), 350, 384), 4], ['vase', got(7), 8], ['open top half of the window', on(up(104), 296, 330), 12], ['outer edge of it', on(up(104), 270, 284), 8],
     ['back of the bench', on(up(64), 200, 250), 6], ['plant on the bench', got(8), 6], ['bench', on(up(34), 178, 215), 4], ['planter', on(up(16), 100, 134), 6], ['downspout', s => s.climb === 1, 4], ['up it', s => s.climb === 1 && s.y < up(150), 4], ['porch roof', on(up(U), 40, 70), 10],
     ['across the porch roof', on(up(U), 210, 250), 6], ['bedroom window', on(up(U + 48), 296, 330), 12], ['piggy bank', got(9), 8], ['bed', on(up(U + 45), 470, 500), 6], ['headboard', on(up(U + 88), 534, 546), 6],
-    ['blanket ladder', s => s.climb === 2, 4], ['up it', s => s.climb === 2 && s.y < up(U + 146), 6], ['ivy', s => s.climb === 3, 4], ['up that', s => s.climb === 3 && s.y < up(U + 146), 6], ['wardrobe', on(up(U + 132), 750, 800), 8],
-    ['window above the door', on(up(U + 158), 880, 905), 12], ['second alarm clock', got(10), 8], ['bunk bed ladder', s => s.climb === 4, 4], ['up it', s => s.climb === 4 && s.y < up(U + 60), 4], ['top bunk', on(up(U + 112), 1140, 1178), 8], ['second snow globe', got(11), 8], ['box', s => s.won, 0]],
+    ['fig', s => s.climb === 2, 4], ['up it', s => s.climb === 2 && s.y < up(U + 140), 6], ['wardrobe', on(up(U + 132), 750, 800), 8],
+    ['window above the door', on(up(U + 158), 880, 905), 12], ['second alarm clock', got(10), 8], ['bunk bed ladder', s => s.climb === 3, 4], ['up it', s => s.climb === 3 && s.y < up(U + 60), 4], ['top bunk', on(up(U + 112), 1140, 1178), 8], ['second snow globe', got(11), 8], ['box', s => s.won, 0]],
   /* things that need room around them in real life: what, from what, and how many pixels at least. 23 pixels are about a foot */
   apart: [
     ['kitchen counter', 'pedal bin', 38], ['pedal bin', 'fridge', 20], ['kitchen counter', 'wall between the dining room and the kitchen', 20], ['fridge', 'wall between the kitchen and the hall', 20], ['dining chair', 'wall between the dining room and the kitchen', 30], ['dining chair', 'sideboard', 28], ['sideboard', 'china cabinet', 38], ['china cabinet', 'dining room gate', 28],
-    ['end table', 'wall between the living room and the dining room', 20], ['footboard', 'low chest of drawers', 16], ['headboard', 'top of the wardrobe', 69], ['top of the wardrobe', 'wall between the bedroom and the kid’s room', 60], ['porch bench', 'planter', 38],
+    ['end table', 'wall between the living room and the dining room', 20], ['footboard', 'low chest of drawers', 16], ['headboard', 'flower pot', 69], ['flower pot', 'top of the wardrobe', 46], ['top of the wardrobe', 'wall between the bedroom and the kid’s room', 60], ['porch bench', 'planter', 38],
     ['toy chest', 'top bunk', 46], ['top of the closet', 'wall between the kid’s room and the upstairs hall', 36]
   ],
   /* ways through that must always work: from a spot, to a floor (its height, and the part of it) */
@@ -28,11 +28,11 @@ module.exports = {
   ],
   /* jumps off something the cat climbs that have to work from most heights, held for a short or a long time, with up held or not: which climb, which way, where it has to get, and the least share that must work */
   easy: [
-    ['out of the window from the upper post of the cat tower', 5, -1, s => s.x < 300, .7], ['from the blanket ladder to the ivy', 2, 1, s => s.climb === 3, .3], ['from the ivy to the wardrobe', 3, 1, s => s.on >= 0 && s.y === up(U + 132), .7]
+    ['out of the window from the upper post of the cat tower', 4, -1, s => s.x < 300, .7], ['from the fig to the wardrobe', 2, 1, s => s.on >= 0 && s.y === up(U + 132), .7]
   ],
   /* The cat can't come up through anything from below, except these. They stand against the wall, and the cat jumps up in front of them and lands on top */
   behind: ['fridge', 'pedal bin', 'kitchen counter', 'spice shelf', 'dining chair', 'dining table', 'sideboard', 'china cabinet', 'end table', 'side table', 'sofa back', 'bookcase', 'cat hideaway', 'cat tower perch', 'bed on the cat tower', 'porch bench', 'back of the porch bench', 'planter',
-    'low chest of drawers', 'planter on the wall', 'top of the wardrobe', 'toy chest', 'picture book shelf', 'top of the closet'],
+    'low chest of drawers', 'flower pot', 'top of the wardrobe', 'toy chest', 'picture book shelf', 'top of the closet'],
   /* shortcuts that must stay closed: from a spot, to a floor, while staying inside a box (x0, y0, x1, y1) */
   never: [
     ['kitchen floor, bin or counter straight up to the fridge', [1690, up(0)], [up(136), 1708, 1766], [1500, up(110), 1840, up(-10)]],
@@ -45,6 +45,6 @@ module.exports = {
   picture: 'house.png',
   stripes: { red: ['#d9695a', '#f8a58c'], cream: ['#fbf0d6', '#fffdf0'] },   // the cloth that bounces from level 6 on, so no curtain or blanket here may have these stripes
   boxy: ['box', 'box0'],
-  /* places in the picture that slope the other way without being an edge that leans: the round door of the cat hideaway, rows of books, the bowls in the china cabinet, the needles of the spruce, the soil */
-  slopes: [[352, 612, 382, 640], [385, 510, 445, 640], [965, 535, 1022, 580], [-170, 70, -10, 670], [-170, 665, 2286, 710]]
+  /* places in the picture that slope the other way without being an edge that leans: the round door of the cat hideaway, rows of books, the bowls in the china cabinet, the needles of the spruce, the leaves of the fig, the soil */
+  slopes: [[352, 612, 382, 640], [385, 510, 445, 640], [965, 535, 1022, 580], [-170, 70, -10, 670], [606, 200, 690, 362], [-170, 665, 2286, 710]]
 };

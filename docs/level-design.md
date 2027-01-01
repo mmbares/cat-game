@@ -13,7 +13,7 @@ The [approved game plan](https://claude.ai/artifact/1EveYW9Wvnd6idGLd6JCCH) supp
 - Every house with more than one floor shows stairs people could use, but the cat never plays through a stairwell. Keep stairs behind a shut door or out of reach. Never draw stairs or a doorway with no space behind it for where it leads.
 - Make the side of a building deep enough to suggest more rooms or stairwells behind the visible ones.
 - Windows on the same floor line up. Use plain wall above doors, unless the cat's route needs an opening there. No skylights between rooms.
-- Curtains hang only at windows to the outside, never in a doorway or on an inside wall. Indoors, climb other things: a blanket ladder, a plant trellis, a bunk bed ladder or pipes.
+- Curtains hang only at windows to the outside, never in a doorway or on an inside wall. Indoors, climb other things: a cat tower, a tall potted plant, a bunk bed ladder or pipes.
 - Where a yard ends, close it with the broad old spruce (`art/spruce.py`), which the cat can't move through. Thin, jagged evergreens are banned from every level.
 - Nothing in the little free library alley in Over the rooftops overlaps anything else. Keep it that way.
 

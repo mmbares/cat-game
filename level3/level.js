@@ -2,9 +2,9 @@
    so there is a gate at the bottom of the stairs and another at the top, both too tall to jump, and the bedroom door is shut. The way up is around the
    outside: kitchen, dining room, over a second gate, living room, up the cat tower and out over the open top of a window, the porch, up the downspout, across the porch roof
    and in at the bedroom window. The bedroom door is shut, but the small window above it is open, so the cat goes from the wardrobe into the kid's room next door. The box is on the closet there. It should feel like sneaking through someone else's house.
-   New here: climbing, on a different thing each time: the cat tower at the living room window, the downspout, a blanket ladder and an ivy trellis in the bedroom, and the ladder of the bunk bed.
+   New here: climbing, on a different thing each time: the cat tower at the living room window, the downspout, a tall fig in a pot in the bedroom, and the ladder of the bunk bed.
    The cat tower has to be climbed: its perch is as high as the window ledge, 70 above the roof of the hideaway, and the cat jumps 63. The climb ends on the perch, and from there the cat walks out over the ledge.
-   There is no curtain at this window, because the inside of a wall that faces away from us can't be seen, so a curtain there looks as if it hung on the back wall. The ladder and the ivy both end below the ceiling with nothing to stand on, so there the cat has to leap from one to the other.
+   There is no curtain at this window, because the inside of a wall that faces away from us can't be seen, so a curtain there looks as if it hung on the back wall. The fig ends below the ceiling with nothing to stand on, so from there the cat has to leap to the wardrobe.
    The house goes on behind the rooms we see: a wide doorway leads to a music room, and the side of the house is deep enough for it. Heights are pixels above the ground floor; the upstairs floor is at U.
    The rooms were furnished first and the route found afterwards. 23 is about a foot: a door is 154 tall, a gate 78 (the extra tall kind), a step 15.
    Every window in the side wall is the same size and sits at the same height above its floor: SILL, RAIL (the middle bar) and HEAD. A closed one, one with the top half pulled down and one with
@@ -31,7 +31,7 @@ const LEVEL = {
     P(66, OUT, -2, 'porch deck', 'deck'), P(178, 262, 34, 'porch bench', 'gbench'), P(166, 250, 64, 'back of the porch bench'), P(100, 134, 16, 'planter', 'planter'), P(40, OUT, U, 'porch roof', 'proof'),
     // bedroom
     P(OUT, OUT + 48, U + SILL, 'bedroom window sill'), P(356, 396, U + 42, 'low chest of drawers', 'drawers'), P(424, 434, U + 58, 'footboard', 'footboard'), P(434, 536, U + 45, 'bed', 'bed'), P(536, 546, U + 88, 'headboard', 'headboard'),
-    P(646, 682, U + 94, 'planter on the wall', 'wallbox', 'ivy'), P(720, 808, U + 132, 'top of the wardrobe', 'wardrobe'), P(DINE - 14, DINE + 62, U + OVER, 'open window above the bedroom door'),
+    P(634, 662, U + 30, 'flower pot', 'planter', 'a tall fig'), P(720, 808, U + 132, 'top of the wardrobe', 'wardrobe'), P(DINE - 14, DINE + 62, U + OVER, 'open window above the bedroom door'),
     // kid's room
     P(952, 998, U + 34, 'toy chest', 'doors'), P(1048, 1178, U + 112, 'top bunk', 'bunk'), P(1208, 1268, U + 138, 'picture book shelf', 'shelf', 'picture books'), P(1302, 1390, U + 132, 'top of the closet', 'doors')
   ],
@@ -56,7 +56,7 @@ const LEVEL = {
   climbs: [
     { x: 363, y0: up(108), y1: up(40), top: up(108), wall: -1, look: 'pipe' },
     { x: 36, y0: up(U), y1: up(-18), top: up(U), wall: 1, look: 'pipe' },
-    { x: 584, y0: up(U + 160), y1: up(U + 2), look: 'ladder' }, { x: 664, y0: up(U + 164), y1: up(U + 95), look: 'ivy' },
+    { x: 648, y0: up(U + 152), y1: up(U + 32), look: 'ivy' },
     { x: 1076, y0: up(U + 112), y1: up(U + 2), top: up(U + 112) }, { x: 377, y0: up(150), y1: up(110), top: up(150), wall: -1, look: 'pipe' }
   ],
   /* leaves blow past outdoors, over the garden and the roof */

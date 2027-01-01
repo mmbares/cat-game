@@ -45,7 +45,7 @@ Give Matt this, in the task or the pull request:
 - Three pictures: before, after, and after in the game with the cat near it. Pictures of the game's own art may go in a public pull request. Private photos and reference pictures may not.
 - The results of steps 5 and 6, and what step 8 found.
 
-Matt decides whether it looks right. Passing checks don't decide that. The usual approvals for committing and merging in [AGENTS.md](../AGENTS.md) still apply.
+Matt decides whether it looks right. Passing checks don't decide that. The fix goes into a pull request by default, and merging still needs Matt's OK ([AGENTS.md](../AGENTS.md)).
 
 ## When to stop and switch
 

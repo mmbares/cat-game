@@ -25,7 +25,7 @@ def thumb(d,pic,at):
 def sheet(d,c):
     """The level's sheet.png with this cat in place of the ginger one."""
     im=Image.open(f'{d}/sheet.png').convert('RGBA'); S=sprites(d)
-    box_strip=Image.open(f"play/cats/{c}-breakfast.png").convert("RGBA") if d in ("level1","level2","level3") else None
+    box_strip=Image.open(f"play/cats/{c}-breakfast.png").convert("RGBA") if d in ("level1","level2","level3","level5") else None
     for p in WHERE:
         if p not in S: continue
         x,y,w,h=S[p]; q=pose(c,p); assert q.size==(w,h),f'{d}: {p} is not the size catsheet.py draws'; im.paste(q,(x,y))

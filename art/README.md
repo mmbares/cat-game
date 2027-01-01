@@ -40,7 +40,7 @@ In Curtain call, furniture that the cat jumps up in front of stands back against
 
 sheet4.py makes the moving things for Behind the walls. It needs only Pillow: `python3 art/sheet4.py`. It writes to `blockout4`, so copy `sheet.png` and `sprites.js` from there to `level4`. sheet5.py makes the sheet for The hollow house: `CANVAS=640x360 python3 art/sheet5.py`. sheet6.py does the same for The box in the window. sheet7.py makes the sheet for The rainy gap. It writes to `blockout7`, so copy `sheet.png` and `sprites.js` from there to `level7`.
 
-sheet3.py makes the moving things for Curtain call, both the plain shapes and the painted level. It needs only Pillow: `python3 art/sheet3.py`.
+sheet3.py makes the moving things for Curtain call, both the plain shapes and the painted level. It needs only Pillow: `python3 art/sheet3.py`. It writes to `blockout3`, so copy `sheet.png` and `sprites.js` from there to `level3`.
 
 spruce.py paints the broad old spruce, the tree for wherever a yard has to be closed off. It replaced the row of narrow evergreens, which must not come back. trees.py paints trees to choose from. Run `TREE=none` with the home2.py line first, then `CANVAS=440x560 LEFT=-1980 python3 art/trees.py 1234` for the four branch layouts, or `ABCD` for the four kinds of tree.
 

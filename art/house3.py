@@ -1,4 +1,6 @@
 """Level 3, Curtain call, painted. Run:  CANVAS=2456x710 LEFT=170 python3 art/house3.py
+This is the first painting, in one piece, by plain daylight. The level is now put together from separate objects: node art/assemble.js level3
+A change here no longer reaches the level, and running this by hand overwrites its pictures.
 Same tools, light and viewing direction as the other levels: depth runs up and to the LEFT, 3 across for every 1 up.
 The cat walks halfway back. A room's back wall ends 10 above its floor line and the floor is cut away 10 below it.
 Things that stand side by side are painted from right to left, because the right end of each one is nearer to us than the left end of the next.

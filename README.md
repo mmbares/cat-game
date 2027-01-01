@@ -50,13 +50,14 @@ A new level appears in the build once it has a line in `LEVELS` in `play/build.p
 | `testroom` | Test room for three new moves: knock it into place, squeeze and wall kick |
 | `blockout`, `blockout2` | Levels 1 and 2 in plain shapes. Copy `blockout2` to start a level that goes outside, or `blockout` for one that stays in one house |
 | `blockout3` | Level 3, Curtain call, in plain shapes. The stairs are gated off and the way up is outside. Copy it to start a house with two floors, things to climb or a side that shows how deep it is. Its picture has a front layer that goes over the cat |
+| `shared` | The code every level has a copy of: the two engines, the controls, the weather and what keeps the cat behind walls. See its [README](shared/README.md) |
 | `play` | Packs every level into one file, and swaps in the cat you pick. The list of cats, and how many knock-offs each one needs, is in `play/build.py` |
 | `check` | The level check and the browser test. See its [README](check/README.md) |
 | `art` | The code that draws everything. See its [README](art/README.md) |
 
-Each folder has its own copy of `near.js`, all of them the same. It keeps the cat from being drawn through walls and furniture. When a level is drawn, give each wall in `level.js` an `edge`: how far its front is drawn past its right side.
+Each folder has its own copy of `near.js`. It keeps the cat from being drawn through walls and furniture. When a level is drawn, give each wall in `level.js` an `edge`: how far its front is drawn past its right side.
 
-Each folder has its own copy of `engine.js`. There are two versions. `testroom`, `level4`, `level5`, `level7`, `blockout4`, `blockout5`, `level6`, `blockout6` and `blockout7` have the newer one with the three new moves. All the other folders share the older one, so copy a change to every folder that has the same version. `node check/paws.js` checks that every copy catches an edge in the same way.
+Each folder also has its own copy of `engine.js`, in one of two versions, and of the code for the controls in `game.js`. All of these, and `near.js`, come from [shared](shared/README.md). Change them there, then run `node shared/sync.js --write` to copy the change to every level. GitHub fails a pull request when a copy is different. `node check/paws.js` checks that every copy catches an edge in the same way.
 
 `level4` and `blockout4` also share `sheet.png` and `sprites.js`, so copy those too. `level5` and `blockout5` have a sheet of their own, with the builders' things (art/sheet5.py), and so do `level6` and `blockout6`, with the antiques (art/sheet6.py). `level7` and `blockout7` share the one from `blockout4` with an iron and a bowl added (art/sheet7.py), and have the same `weather.js` as `level3` and `level4`.
 

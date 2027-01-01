@@ -13,14 +13,12 @@ Arrow keys or WASD move, Space jumps, and R goes back to the last safe spot. A c
 
 The packed game supports touch controls in portrait and landscape; keyboard and controller support are unchanged.
 GitHub Pages can publish the same game automatically after validation on `main` once the owner enables it.
-See [mobile deployment and shared workflow](docs/mobile-deployment.md) for setup, offline play, testing and release rules.
+See [phones and GitHub Pages](docs/mobile-deployment.md) for setup, offline play, testing and release rules.
 The Claude artifact instructions below remain in force.
 
-## Shared development workflow
+## Working on it
 
-Both Claude and ChatGPT start with [AGENTS.md](AGENTS.md) from current main; [CLAUDE.md](CLAUDE.md) imports it in Claude Code. Follow its task-routing table and [development workflow](docs/development-workflow.md). Use a focused issue/task branch and pull request. Keep the approved [game plan](https://claude.ai/artifact/1EveYW9Wvnd6idGLd6JCCH) as the design authority.
-
-For painting and visual fixes, follow the [painting guide](art/PAINTING-GUIDE.md), [reference register](docs/art-reference-register.md), [environmental art direction](docs/environment-art-direction.md) and [art review gate](docs/art-review-checklist.md). To fix one small thing in a finished picture, use [small art fixes](docs/small-art-fixes.md) instead of the gate. A passing gameplay check is not visual approval. Keep private reference photos and review evidence out of this public repository. The [owner-supplied urban inspiration collection](docs/art-inspiration/urban/README.md) is a specific documentation-only exception, not production artwork.
+Claude and ChatGPT start with [AGENTS.md](AGENTS.md); [CLAUDE.md](CLAUDE.md) imports it in Claude Code. There are three guides for the work itself: [level design](docs/level-design.md), [painting](art/PAINTING-GUIDE.md) and [development, checks and release](docs/development-workflow.md). Every change gets a pull request, GitHub checks it, and Matt decides what merges.
 
 ## Latest build
 
@@ -29,7 +27,7 @@ For painting and visual fixes, follow the [painting guide](art/PAINTING-GUIDE.md
 Update it every time a finished change to the game reaches `main`, always at that same link. Matt's OK to merge covers this too:
 
 1. Get the newest `main`, with nothing uncommitted. Never publish from another branch, or one change can wipe out another. Finished work goes into `main` first, and unfinished work stays out.
-2. Run the checks below, then `python3 play/build.py`.
+2. Wait until the checks on `main` are green. They don't need to run again here. Then run `python3 play/build.py`, or download `Cat-game` from that run.
 3. Publish `out/Cat game.html` as `index.html` of the existing artifact, slug `a78ba507-92b0-4487-85d1-28ddc722d39f`. Look up its live version first and pass that as the base version. Leave out the title to keep it, and use the build number as the label. Never make a second artifact.
 
 A new level appears in the build once it has a line in `LEVELS` in `play/build.py`.
@@ -67,9 +65,9 @@ In `testroom`, `blockout3` and `blockout4`, `flat.png` is only the picture for t
 
 ## Build and check
 
-Levels 1 and 2 use the registered art source and updated playable sprites documented in [art/README.md](art/README.md) and the [integration handoff](docs/level1-2-art-integration.md). The inactive Level 2 contextual candidates are preserved separately as WIP and are not packed.
+Levels 1 and 2 use the registered art source and updated playable sprites documented in [art/README.md](art/README.md) and the [integration handoff](docs/reference/level1-2-art-integration.md). The inactive Level 2 contextual candidates are preserved separately as WIP and are not packed.
 
-Run these from the top folder. The check needs Node. The rest needs Python 3.
+GitHub runs the checks on every pull request ([what runs when](docs/development-workflow.md#what-github-runs)). To run one yourself, start from the top folder. The check needs Node. The rest needs Python 3.
 
     pip install -r requirements.txt
     python3 play/build.py             # makes out/Cat game.html, which is not kept in the repo

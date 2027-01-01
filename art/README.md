@@ -1,6 +1,20 @@
 # Drawing code
 
-Before editing artwork, follow the mandatory [painting guide](PAINTING-GUIDE.md), [reference register](../docs/art-reference-register.md) and [visual review checklist](../docs/art-review-checklist.md), or the shorter [small art fixes](../docs/small-art-fixes.md) when the change qualifies. The commands below describe the integrated playable painting pipeline; do not use unfinished candidates as production layers.
+For looking up commands. What to do is in the [painting guide](PAINTING-GUIDE.md).
+
+## Finished scene commands
+
+| Folder | Scene generation command |
+|---|---|
+| level1 | `python art/mood.py level1` |
+| level2 | `python art/mood.py level2` |
+| level3 | `python art/mood.py level3` |
+| level4 | `python art/mood.py level4` |
+| level5 | `node art/assemble.js level5` |
+| level7 | `CANVAS=1860x1010 LEFT=60 python art/house7.py` |
+| page | `python art/mood.py page` |
+
+Use the corresponding sprite commands above if sprites change; check which files they write. The mood script can rebuild shared/foreground art as a side effect; look at which files changed, and put back what has nothing to do with your change. Do not run a daylight painter after the final lighting stage.
 
 ## Playable cats
 
@@ -10,33 +24,9 @@ Run `CANVAS=640x360 python3 art/catsheet.py` from the repository root. After dra
 
 Run `node art/breakfast-props.js` from the repository root after rebuilding the Level 1 sprite sheet. The script reads the sprite rectangles in `level1/sprites.js` and replaces only the eight knock-off designs. Both mugs use one design. After rebuilding the coats and knock-offs, run `node art/breakfast-finish.js`. It applies the cardboard texture using the empty box from box.py as a mask, draws the toaster and bread, and prepares the three occupied box frames per cat. Run `python3 play/build.py` to pack the game.
 
-## Backgrounds
+## Sprites, helpers and the cat
 
-
-Breakfast time is made of separate objects. See [Separate objects](#separate-objects) below. Its first painting, in one piece, came from `breakfast.js` with `breakfast-exterior.js`, `breakfast-floor.js` and `breakfast-windows.js`. They are kept as the source of the objects, but they no longer make the level. The daylight settings in level1/level.js still drive the airborne dust in level1/game.js. The existing sheet.png supplies the moving sprites. The legacy home1.py and sheet1.py are only needed to reconstruct the old painting.
-
-Out the window is made of separate objects too. See [Separate objects](#separate-objects). Its first painting, in one piece, came from `node art/window.js --first-painting`, which is kept as the source of the objects and of the moving sprites. Do not run it for a fix, because it would undo later fixes to the objects. This is what it does: the three overlapping views of `art/window.png` are registered to the laundry, yard and greenhouse in world coordinates. The script cuts four walk-through openings into the side walls, lights the scene, updates `check/light/level2.png` and copies each foreground post from the finished background through the masks in the existing Level 2 sheet. It copies shared cat and box sprites from the Level 1 sheet and finishes the ambient laundry from `art/window-props.png`. The nine distinct knock-off paintings in `art/window-knocks.png` are registered by `art/window-knocks.js` to their original sprite cells and resting anchors. The greenhouse pot is a leafy basil seedling, distinct from the kitchen flower pot; both greenhouse collectible instances use the same sprite. To regenerate the original sprite masks from scratch, run the legacy home2.py and sheet2.py commands below first.
-
-The details pass in `art/window-details.js` keeps laundry-room ticking distinct from the floral paper in Breakfast time. The greenhouse uses a plain aluminium gable, regular rectangular glazing from `art/window-glass.png`, a hinged vent, suspension chains and a brick plinth. The five tree perches retain the original painted silhouettes with fine bark accents. The laundry appliances use the same front width, and the roof panes show the hedge behind the glazing.
-The fence pass in `art/window-fence.js` registers all dog-ear boards to a continuous world-space grid, preserving the clothesline, furniture, foliage and perspective return; grain and dappled light vary independently of board dimensions.
-
-These are raw construction/source commands, not final scene entry points. Use the finished scene table below for a revision. Python painters require numpy, opencv-python, matplotlib and Pillow; registered Node painters require ImageMagick.
-
-    mkdir -p out
-    CANVAS=720x400 python3 art/rooms.py
-    CANVAS=2208x1024 LEFT=96 python3 art/town.py
-    CANVAS=640x360 python3 art/sheet.py
-    CANVAS=1696x480 LEFT=36 python3 art/home1.py  # legacy only; not current playable art
-    CANVAS=2588x560 LEFT=36 python3 art/home2.py
-    CANVAS=640x360 python3 art/sheet2.py
-    CANVAS=2456x710 LEFT=170 python3 art/house3.py
-    CANVAS=1580x830 LEFT=340 python3 art/house4.py
-    node art/assemble.js level5
-    CANVAS=1860x1010 LEFT=60 python3 art/house7.py
-
-The first three make Over the rooftops source art. The legacy home1.py and home2.py commands are for reconstruction only; do not use their raw outputs as the current finished Levels 1/2. house3.py is the first painting of Curtain call, house4.py is the first painting of Behind the walls, house5.py is the first painting of The hollow house and house7.py makes The rainy gap: house.png behind the cat, and front.png (walls) and near.png (furniture) over it. Whatever is nearer than the cat goes over it. In a room, paint things from right to left: a thing stands in front of the left side of its right-hand neighbour.
-
-Curtain call and Behind the walls are now made of separate objects. See [Separate objects](#separate-objects). Their first paintings, in one piece, came from house3.py and house4.py with the light of mood.py. Those scripts are kept as the source of the objects, but a change there no longer reaches the level. `python3 art/mood.py level3 --first-painting` (or `level4`) brings the first painting back and undoes every later fix to the objects, so do not use it for a fix. The hollow house is made of separate objects too. Its first painting is `CANVAS=1630x890 LEFT=230 python3 art/house5.py --first-painting`, with the same warning.
+How the first paintings were made, before the levels were cut into objects, is in [first paintings](../docs/reference/first-paintings.md). Those commands undo later fixes, so never use them for one.
 
 In Curtain call, furniture that the cat jumps up in front of stands back against the wall (set_back in house3.py). Furniture that the cat sits in is solid, with its near half over the cat.
 
@@ -76,20 +66,6 @@ To fix an object, change only its picture, then run `node art/assemble.js level1
 - Moving an object here does not move its platform or wall in the level's `level.js`. Change both, and only with an approved layout.
 - What the cat knocks off, the toaster, the washing on the line and the ending box are sprites in `sheet.png`, not objects here.
 
-## Finished scene entry points (current main)
-
-| Folder | Scene generation command |
-|---|---|
-| level1 | `python art/mood.py level1` |
-| level2 | `python art/mood.py level2` |
-| level3 | `python art/mood.py level3` |
-| level4 | `python art/mood.py level4` |
-| level5 | `node art/assemble.js level5` |
-| level7 | `CANVAS=1860x1010 LEFT=60 python art/house7.py` |
-| page | `python art/mood.py page` |
-
-Use the corresponding sprite commands above if sprites change; verify generated paths against the approved scope. The mood script can rebuild shared/foreground art as a side effect; inspect the actual changed paths and restore only unauthorized generated output from the verified baseline (never discard another agent's work). The art review must hash the actual background, applicable lighting map, masks, sprites and packed build. Do not run a daylight painter after the final lighting stage.
-
 ## Light and weather
 
 Every finished level has a mood of its own, on purpose: Breakfast time is early morning, Out the window bright noon, Curtain call a windy afternoon, Behind the walls a stormy night, and Over the rooftops sunset. The Python source painters generally create daylight art; the integrated Node painters include their own final lighting. mood.py selects the right pipeline:
@@ -104,9 +80,3 @@ Every finished level has a mood of its own, on purpose: Breakfast time is early 
 - The hollow house is not in this list: its golden hour is already in its object pictures, because the low sun shines in through the windows. Run `node art/assemble.js level5` for it, not mood.py.
 - Neither is The rainy gap: house7.py paints it by daylight and puts its own rainy evening on it, with lamps, lit windows and wet ground. It also writes `check/light/level7.png`.
 - Rain, lightning and blowing leaves are drawn by the game: `weather.js` in `level3` and `level4` (the same file) and `weather` in their `level.js`. With reduced motion they hang still and there is no lightning.
-
-### Level 2 draft finishing pass
-
-The working Level 2 draft uses `art/window-finish.js` for the raised sash, open reveals, enamel posts, rope, grill, hose and grass before the lighting and foreground masks. `art/window-laundry.js` paints the six butterfly frames and peg cell on the existing sheet. The board sampler from `art/window-fence.js` is shared with the openings. Distant brickwork is registered separately from the foreground grill. Run `node art/window.js` from the repository root.
-
-The next contextual repaint is an incomplete checkpoint. Its three inactive source-painting candidates and exact baseline crop registration notes are in [wip/level2-context/README.md](wip/level2-context/README.md). They are not used by the player or current painter. The current guide and visual acceptance gate still govern the next pass; The owner authorized integration of only the existing playable draft as-is, subject to technical validation. The three contextual candidates remain inactive, not visually approved or release-ready. See [integration handoff](../docs/level1-2-art-integration.md).

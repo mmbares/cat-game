@@ -24,23 +24,8 @@ Playtest question and result, or "not run" (see `docs/playtesting.md`; no person
 ## Scope and constraints
 Approved geometry / design decisions to preserve; alternatives requiring approval:
 
-## Preflight / handoff (update when work changes)
-- Status / intended owner (Claude / ChatGPT / either):
-- Current main / instructions commit:
-- Approved baseline(s) and decision locator:
-- Working branch / latest commit:
-- Relevant level(s), source paths and expected changed paths:
-- Scope and non-goals:
-- Accepted decisions / rejected approaches:
-- Dependencies, conflicts or blockers:
-- Exact commands, results and safe evidence locator:
-- Remaining work / next action:
-- Approval status (scope / merge, including Pages and pinned artifact):
+## Decisions and next step
+What Matt approved and where, related pull requests, and what is still open:
 
-## Acceptance criteria
-- [ ] Requested scope completed and unrelated behavior preserved.
-- [ ] Relevant checks run, with results and limitations recorded.
-- [ ] Review and owner approval status documented.
-
-- [ ] Plain-shape blockout approved before painting.
-- [ ] Route, level checker and browser check results attached to the handoff.
+## Done when
+- [ ] Matt approved the plain shapes before any painting.

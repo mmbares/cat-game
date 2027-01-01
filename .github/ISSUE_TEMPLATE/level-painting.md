@@ -15,24 +15,5 @@ Verified style reference / exact region, intended changes, immutable geometry, s
 ## Review evidence
 Private evidence location (no personal photos or private images in public GitHub):
 
-## Preflight / handoff (update when work changes)
-- Status / intended owner (Claude / ChatGPT / either):
-- Current main / instructions commit:
-- Approved baseline(s) and decision locator:
-- Working branch / latest commit:
-- Relevant level(s), source paths and expected changed paths:
-- Scope and non-goals:
-- Accepted decisions / rejected approaches:
-- Dependencies, conflicts or blockers:
-- Exact commands, results and safe evidence locator:
-- Remaining work / next action:
-- Approval status (scope / merge, including Pages and pinned artifact):
-
-## Acceptance criteria
-- [ ] Requested scope completed and unrelated behavior preserved.
-- [ ] Relevant checks run, with results and limitations recorded.
-- [ ] Review and owner approval status documented.
-
-- [ ] Painting guide and visual review checklist completed.
-- [ ] Scope, reproducibility, assembled gameplay and lighting/occlusion reviewed.
-- [ ] Level check, browser test and complete build validated.
+## Decisions and next step
+What Matt approved and where, related pull requests, and what is still open:

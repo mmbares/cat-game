@@ -1,38 +1,37 @@
-# Development, validation and handoff
+# Development, checks and release
 
-This is the task-specific companion to [AGENTS.md](../AGENTS.md). Do not duplicate standing rules in issue descriptions. Keep GitHub the durable handoff; only use verified private evidence.
+## While you work
 
-## Preflight and task status
+- Read the code the task touches, not every level. Each level folder has its own copy of `engine.js`, `near.js` and the touch block in `game.js`. Change every copy that has the same version ([list](../README.md#folders)).
+- Add a test for a bug that can be reproduced. Keep saves, keyboard, controller and touch working.
+- Run only the check that answers your question, such as `node check/check.js level3 --quick`. Don't run the full set before pushing, and don't repeat a check when nothing changed.
 
-Record the issue (or direct request), current main/instruction SHA, working branch and HEAD, exact approved baseline, scope/non-goals, expected changed paths, dependencies, owner, and separate approval status. Check open related issues/PRs and branch diffs; escalate conflicts instead of overwriting. If the repository, game plan, reference or tool is unavailable, identify what can safely continue and what is blocked. A review-only task does not require a working branch or a new issue.
+## What GitHub runs
 
-Use this progression: **preflight → approved scope → implement → validate → review → owner acceptance → approved integration**. If blocked or failing, return to the relevant stage; do not advance automatically. For multi-session work, update the issue or PR handoff with current commit/branch, accepted decisions, rejected approaches, command/result evidence, remaining work and next action. A handoff must stand alone without chat history.
+A pull request checks what it changed, side by side, and ends with one report. [check/ci.py](../check/ci.py) holds the rules, and `python check/ci.py plan --base origin/main` shows them for your change.
 
-## Development tasks
-
-Read affected level definitions, `game.js`, `engine.js`, rules and build logic as relevant. There are intentional old/new engine versions and duplicated shared files; see [README](../README.md) for version groups. Check all copies when fixing shared behavior, including touch, replay, weather and occlusion. Do not introduce unrelated mechanics or refactor more than the approved scope. Add a regression test when fixing a reproducible defect; preserve saves and existing controls.
-
-## Validation matrix
-
-From the repository root, install requirements and the browsers if needed:
-```sh
-python -m pip install -r requirements.txt
-python -m playwright install chromium webkit
-```
-CI uses Python 3.12 and Node 22; on a fresh Linux CI-like host use `--with-deps` if permitted. Do not claim installed browsers if absent.
-
-| Change | Required validation |
+| Changed | Runs |
 |---|---|
-| Level geometry / artwork / movement | `node check/check.js <folder>`, `python check/browser.py <folder>`, `python play/build.py`; inspect actual standalone and packed game. For art use [art review protocol](art-review-checklist.md), or [small art fixes](small-art-fixes.md) if the fix qualifies. |
-| Shared engine/input/occlusion | Same checks across all affected version-group levels; `python check/published.py`, `node check/touch.js` when input affected |
-| Packaging/menu/progress | `python play/build.py`, `python check/menu.py`; add regression tests |
-| PWA/mobile | `python play/build.py`, `python play/pages.py`, `python check/mobile.py`, relevant touch/menu checks |
-| Checker logic | `node check/check.js --self-test` plus affected checks |
-| Art review tooling | `python check/test_art_workflow.py` |
-| Documentation only | Verify paths/links, template syntax and compatibility; run PR CI |
+| Anything | Touch block, edge catching and the tests of these tools |
+| One level's folder, rules or light | That level: full level check and browser test. The folder also brings in the packed game |
+| `engine.js`, `near.js`, the level check, the browser test, `play/build.py`, the workflow, or a file it doesn't know | Every level and the packed game |
+| `play/` | The packed game: build, menu with every cat, phones, offline play |
+| Level 6, or a later level in plain shapes | That level, until the finished one replaces it |
+| Finished art | The [art check](../check/art.py), again whenever the description is edited |
+| Only documents | The quick checks |
+| `main`, before publishing | Everything |
 
-Use full checks for final review; `--quick` is preliminary only. Record commands, exit status, actual output, and disposition of each LOOK advisory. A green CI run validates code, not visual quality or user acceptance. CI is required before approved integration; the existing CI validates every level in `play/build.py`, not every unfinished blockout.
+A planned check without a result counts as failed.
 
-## Release and approvals
+**Read the report, not the logs.** `FAIL`: fix it, run that one check here until it passes, then push once. If it also fails on `main`, say so; it still isn't a pass. Don't rerun an unchanged failure without a reason to expect something else. `LOOK`: it works, but say in the pull request whether it is fine.
 
-Changes Matt asks for go into a PR by default, without a separate approval to commit, push or open it; keep each PR to its request. Do not merge or deploy a review PR. Once the owner approves integration, merging to main automatically makes the Pages build eligible for deployment after green CI; if deployment must remain separate, stop and ask the owner to configure that gate. For the pinned Claude artifact, follow [README](../README.md) and [mobile deployment](mobile-deployment.md) from a clean main revision, passing the live artifact version; no duplicate artifact. Matt's OK to merge covers this update too, so do it once CI on main is green, without asking again. A merge that changes nothing in the packed game, such as documentation, needs no update. If access is missing, report the pending publication and provide the validated build location.
+Left for you: look at the change in the game (`check/look.py` for art, or play it), and judge what a script can't. After changing `check.js`, also break a level on purpose and see that it is caught. Its own `--self-test` is out of date with Over the rooftops and crashes on `main`, so it isn't in the GitHub run.
+
+To run things yourself: `pip install -r requirements.txt`, `python -m playwright install chromium`, then the commands in [check/README.md](../check/README.md).
+
+## Release
+
+1. Every change gets a pull request. It merges only after review, when Matt says so. Matt's OK to merge is also the OK to publish, because a merge into `main` updates the [web version](https://mmbares.github.io/cat-game/) once all checks pass there.
+2. When the checks on `main` are green, update the pinned Claude artifact as the [README](../README.md#latest-build) says, without asking again. Skip it if nothing in the game changed. If you can't, say that it is still to do.
+
+Never publish from a branch or make a second artifact. Setup, phones and offline play: [mobile guide](mobile-deployment.md).

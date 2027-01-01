@@ -68,5 +68,5 @@ For a new layout, a new move or a retune, work through the [design checks](desig
 
 1. Read the current issue, game plan, approved layout, level definition, demo and corresponding rules. Furnish a believable place before finding the route. For a new level, first complete steps 1 and 2 above.
 2. Start with the applicable plain-shape template documented in the [level check guide](../check/README.md). Define the level's rules and one introduced mechanic; make barriers visible and routes recoverable. Keep the route labels up to date.
-3. Test reachability, saved run, difficulty, and browser behavior. Inspect actual gameplay and document LOOK advisories. Offer Matt a [playtest](playtesting.md) while changes are still cheap. Obtain layout approval before painting.
+3. Run `node check/check.js <folder>` while you build; GitHub repeats it with the browser test. Play it, and say what you make of each LOOK in the report. Offer Matt a [playtest](playtesting.md) while changes are still cheap. Obtain layout approval before painting.
 4. Hand off the exact approved commit, level folder, geometry/collision/anchor invariants, title, mechanic, source paths, demo/test output and open defects. Keep blockout and painter work on their own branches and coordinate any geometry change.

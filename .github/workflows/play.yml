@@ -1,9 +1,10 @@
+# Checks every pull request and publishes main. check/ci.py decides what runs, so its rules can be tested and read in one place.
+# A pull request checks what it changed. A shared file, a file nobody knows, and main itself check everything.
 name: Validate and publish Cat Game
 on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -11,12 +12,16 @@ permissions:
 
 concurrency:
   group: cat-game-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  validate:
+  plan:
+    name: Plan and quick checks
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 10
+    outputs:
+      levels: ${{ steps.plan.outputs.levels }}
+      game: ${{ steps.plan.outputs.game }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -28,28 +33,129 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
-      - run: python -m pip install -r requirements.txt
-      - run: python check/test_art_workflow.py
-      - run: python -m playwright install --with-deps chromium webkit
-      - run: node check/touch.js
-      - run: python check/published.py
+      # On a pull request HEAD is the merge into the newest main, so HEAD^1 is that main
+      - id: plan
+        run: python check/ci.py plan --out out/results/plan ${{ github.event_name == 'pull_request' && '--base HEAD^1' || '' }}
+      - run: python -m pip install -q Pillow
+      - run: python check/ci.py run quick -- bash -c "node check/touch.js && node check/paws.js && python check/test_tools.py"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-plan
+          path: out/results
+
+  level:
+    name: ${{ matrix.level }}
+    needs: plan
+    if: needs.plan.outputs.levels != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        level: ${{ fromJSON(needs.plan.outputs.levels) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Level check
+        run: python check/ci.py run "level ${{ matrix.level }}" -- node ${{ matrix.level == 'testroom' && 'check/test-room.js' || format('check/check.js {0}', matrix.level) }}
+      - name: Install the browser
+        if: ${{ !cancelled() && matrix.level != 'testroom' }}
+        run: python -m pip install -q playwright && python -m playwright install chromium
+      - name: Browser test
+        if: ${{ !cancelled() && matrix.level != 'testroom' }}
+        run: python check/ci.py run "browser ${{ matrix.level }}" -- python check/browser.py ${{ matrix.level }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-${{ matrix.level }}
+          path: out/results
+
+  game:
+    name: Packed game and menu
+    needs: plan
+    if: needs.plan.outputs.game == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q Pillow playwright && python -m playwright install chromium
       - run: python play/build.py
       - run: python play/pages.py
-      - run: python check/menu.py
-      - run: python check/mobile.py
       - uses: actions/upload-artifact@v4
         with:
           name: Cat-game
           path: out/Cat game.html
           if-no-files-found: error
+      - run: python check/ci.py run menu -- python check/menu.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-menu
+          path: out/results
       - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           path: out/pages
 
+  phones:
+    name: Phones and offline play
+    needs: plan
+    if: needs.plan.outputs.game == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -q Pillow playwright && python -m playwright install --with-deps chromium webkit
+      - run: python play/build.py
+      - run: python play/pages.py
+      - run: python check/ci.py run phones -- python check/mobile.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: results-phones
+          path: out/results
+
+  report:
+    name: Report
+    needs: [plan, level, game, phones]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: results-*
+          path: out/results
+          merge-multiple: true
+      - run: python3 check/ci.py report --plan out/results/plan
+
   deploy:
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: validate
+    # everything runs on main, and the report fails if any result is missing
+    if: ${{ !cancelled() && needs.report.result == 'success' && needs.game.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    needs: [report, game]
     runs-on: ubuntu-latest
     permissions:
       pages: write

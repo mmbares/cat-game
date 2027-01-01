@@ -1,6 +1,20 @@
 # Drawing code
 
-Before editing artwork, follow the mandatory [painting guide](PAINTING-GUIDE.md), [reference register](../docs/art-reference-register.md) and [visual review checklist](../docs/art-review-checklist.md), or the shorter [small art fixes](../docs/small-art-fixes.md) when the change qualifies. The commands below describe the integrated playable painting pipeline; do not use unfinished candidates as production layers.
+For looking up commands. What to do is in the [painting guide](PAINTING-GUIDE.md).
+
+## Finished scene commands
+
+| Folder | Scene generation command |
+|---|---|
+| level1 | `python art/mood.py level1` |
+| level2 | `python art/mood.py level2` |
+| level3 | `python art/mood.py level3` |
+| level4 | `python art/mood.py level4` |
+| level5 | `node art/assemble.js level5` |
+| level7 | `CANVAS=1860x1010 LEFT=60 python art/house7.py` |
+| page | `python art/mood.py page` |
+
+Use the corresponding sprite commands above if sprites change; check which files they write. The mood script can rebuild shared/foreground art as a side effect; look at which files changed, and put back what has nothing to do with your change. Do not run a daylight painter after the final lighting stage.
 
 ## Playable cats
 
@@ -76,20 +90,6 @@ To fix an object, change only its picture, then run `node art/assemble.js level1
 - Moving an object here does not move its platform or wall in the level's `level.js`. Change both, and only with an approved layout.
 - What the cat knocks off, the toaster, the washing on the line and the ending box are sprites in `sheet.png`, not objects here.
 
-## Finished scene entry points (current main)
-
-| Folder | Scene generation command |
-|---|---|
-| level1 | `python art/mood.py level1` |
-| level2 | `python art/mood.py level2` |
-| level3 | `python art/mood.py level3` |
-| level4 | `python art/mood.py level4` |
-| level5 | `node art/assemble.js level5` |
-| level7 | `CANVAS=1860x1010 LEFT=60 python art/house7.py` |
-| page | `python art/mood.py page` |
-
-Use the corresponding sprite commands above if sprites change; verify generated paths against the approved scope. The mood script can rebuild shared/foreground art as a side effect; inspect the actual changed paths and restore only unauthorized generated output from the verified baseline (never discard another agent's work). The art review must hash the actual background, applicable lighting map, masks, sprites and packed build. Do not run a daylight painter after the final lighting stage.
-
 ## Light and weather
 
 Every finished level has a mood of its own, on purpose: Breakfast time is early morning, Out the window bright noon, Curtain call a windy afternoon, Behind the walls a stormy night, and Over the rooftops sunset. The Python source painters generally create daylight art; the integrated Node painters include their own final lighting. mood.py selects the right pipeline:
@@ -109,4 +109,4 @@ Every finished level has a mood of its own, on purpose: Breakfast time is early 
 
 The working Level 2 draft uses `art/window-finish.js` for the raised sash, open reveals, enamel posts, rope, grill, hose and grass before the lighting and foreground masks. `art/window-laundry.js` paints the six butterfly frames and peg cell on the existing sheet. The board sampler from `art/window-fence.js` is shared with the openings. Distant brickwork is registered separately from the foreground grill. Run `node art/window.js` from the repository root.
 
-The next contextual repaint is an incomplete checkpoint. Its three inactive source-painting candidates and exact baseline crop registration notes are in [wip/level2-context/README.md](wip/level2-context/README.md). They are not used by the player or current painter. The current guide and visual acceptance gate still govern the next pass; The owner authorized integration of only the existing playable draft as-is, subject to technical validation. The three contextual candidates remain inactive, not visually approved or release-ready. See [integration handoff](../docs/level1-2-art-integration.md).
+The next contextual repaint is an incomplete checkpoint. Its three inactive source-painting candidates and exact baseline crop registration notes are in [wip/level2-context/README.md](wip/level2-context/README.md). They are not used by the player or current painter. The owner authorized integration of only the existing playable draft as-is, subject to technical validation. The three contextual candidates remain inactive, not visually approved or release-ready. See [integration handoff](../docs/reference/level1-2-art-integration.md).

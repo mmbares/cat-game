@@ -100,17 +100,17 @@ function follow() { const [x, y] = target(); cam.x += (x - cam.x) * .06; cam.y +
 const spr = (n, x, y) => { const r = SPR[n]; v.drawImage(pics.sheet, r[0], r[1], r[2], r[3], R(x), R(y), r[2], r[3]); };
 function span() { const p = L.plats[s.on]; if (!p) return null; const q = L.plats.filter(q => live(q, s) && !q.rope && q.y === p.y && s.x + 8 > q.x0 && s.x - 8 < q.x1); return p.rope || !q.length ? null : [Math.min(...q.map(a => a.x0)), Math.max(...q.map(a => a.x1))]; }
 const clings = () => s.on < 0 && !s.flat && s.climb < 0 && s.wlate === MOVE.kickLate && s.vy > 20 && key.x === s.wside;
-/* a vent's hood hides the cat as it comes out, so it stays flat in the picture until it is clear of it */
-const inHood = () => L.ways.some((w, i) => { const [, , x, y] = w.parts[0]; return w.hood && open[i] > 0 && s.x > x && s.x < x + 32 && Math.abs(s.y - y) < 24; });
-function name() { if (s.flat || inHood()) return 'flat' + (Math.abs(s.vx) > 15 ? Math.floor(stride / 9) % 4 : 0); if (clings()) return 'climb0'; if (s.climb >= 0) return 'climb' + (Math.abs(s.vy) > 10 ? Math.floor(s.y / 12) & 1 : 0); if (s.on < 0) return s.vy < -60 ? 'jump' : 'fall'; if (batT) return 'bat'; if (Math.abs(s.vx) > 24) return 'run' + Math.floor(stride / 11) % 6; const w = span(); if (key.y < 0) return 'look'; if (w && w[1] - w[0] < 20 || L.plats[s.on].rope) return 'perch' + [0, 1, 0, 2][Math.floor(T / 14) % 4]; return still < 6 ? 'perch0' : still > 40 && T % 210 < 8 ? 'blink' : 'sit' + (Math.floor(T / 34) & 1); }
+/* the opening of a vent is low, so a cat that comes out on the right side stays flat in the picture until all of it is out */
+const inMouth = () => L.ways.some((w, i) => { const [, , x, y] = w.parts[0]; return w.through && open[i] > 0 && s.x > x && s.x < x + 32 && Math.abs(s.y - y) < 24; });
+function name() { if (s.flat || inMouth()) return 'flat' + (Math.abs(s.vx) > 15 ? Math.floor(stride / 9) % 4 : 0); if (clings()) return 'climb0'; if (s.climb >= 0) return 'climb' + (Math.abs(s.vy) > 10 ? Math.floor(s.y / 12) & 1 : 0); if (s.on < 0) return s.vy < -60 ? 'jump' : 'fall'; if (batT) return 'bat'; if (Math.abs(s.vx) > 24) return 'run' + Math.floor(stride / 11) % 6; const w = span(); if (key.y < 0) return 'look'; if (w && w[1] - w[0] < 20 || L.plats[s.on].rope) return 'perch' + [0, 1, 0, 2][Math.floor(T / 14) % 4]; return still < 6 ? 'perch0' : still > 40 && T % 210 < 8 ? 'blink' : 'sit' + (Math.floor(T / 34) & 1); }
 let off = 0;
 /* how far each way inside a wall has opened up. It shows itself as the cat squeezes in, and closes once all of the cat is out again */
 const open = L.ways.map(() => 0), within = (w, m) => w.parts.some(([x0, y0, x1, y1]) => s.x + m > x0 && s.x - m < x1 && s.y > y0 && s.y <= y1 + 1);
 function reveal() { L.ways.forEach((w, i) => { const inIt = within(w, 0) || open[i] > 0 && within(w, 26); open[i] = clamp(open[i] + (inIt ? .1 : -.06), 0, 1); }); }
 /* the cat is drawn over the front of the house only while it is in a way that has opened up. In the cat door the wall hides it */
 const wayOf = m => L.ways.find((w, i) => open[i] > 0 && within(w, m)), tucked = () => !!wayOf(34);
-/* half out of a way: the part of the cat that is still in there shows only inside it */
-function halfOut(X, Y) { const w = !wayOf(0) && wayOf(34); if (!w) return; const a = Math.min(...w.parts.map(p => p[0])), b = Math.max(...w.parts.map(p => p[2])); v.beginPath(); if (s.x < a) v.rect(0, 0, X(a), VH); else v.rect(X(b), 0, VW, VH); for (const [x0, y0, x1, y1] of w.parts) v.rect(X(x0), Y(y0), x1 - x0, y1 + 3 - y0); v.clip(); }
+/* half out of a way: the part of the cat that is still in there shows only inside it. Between the studs no tail or paw sticks out through the wall either */
+function halfOut(X, Y) { const at = wayOf(0), w = at || wayOf(34); if (!w) return; if (at) { if (at.chase) { v.beginPath(); for (const [x0, y0, x1, y1] of at.parts.slice(1)) v.rect(X(x0), Y(y0), x1 - x0, y1 + 3 - y0); const [x0, y0, x1, y1] = WAYS.sides(at); v.rect(X(x0), Y(y0), x1 - x0, y1 - y0); v.clip(); } return; } const a = Math.min(...w.parts.map(p => p[0])), b = Math.max(...w.parts.map(p => p[2])); v.beginPath(); if (s.x < a) v.rect(0, 0, X(a), VH); else v.rect(X(b), 0, VW, VH); for (const [x0, y0, x1, y1] of w.parts) v.rect(X(x0), Y(y0), x1 - x0, y1 + 3 - y0); v.clip(); }
 /* ---------- the laptop: walking on its keys types something ---------- */
 let typed = '', from = 0; function keys() { const [a, b, y] = L.laptop; if (s.on < 0 || s.y !== y || s.x < a || s.x > b || Math.abs(s.x - from) < 5) return; from = s.x; typed = (typed + 'hjkgfyuvbnm;'[(s.x * 7 + typed.length * 5) % 12]).slice(-15); beep(1500, 1100, .02, 'square', .02); }
 /* five letters to a line, too small to read */
@@ -132,7 +132,7 @@ function draw() {
   if (!wonT && !deep) { cat(); NEAR.cover(L, s, (x, y, w, h) => { const a = Math.max(0, X(x)), b = Math.max(0, Y(y)), c = Math.min(VW, X(x) + w), d = Math.min(VH, Y(y) + h); if (c > a && d > b) v.drawImage(behind, a, b, c - a, d - b, a, b, c - a, d - b); }); }
   for (const q of drops) thing(q.k, X(q.x), Y(q.y), q.r, true);
   v.drawImage(pics.front, cx - L.left, cy, VW, VH, 0, 0, VW, VH);          // the near halves of walls and the cut edges of the house go over the cat
-  L.ways.forEach((w, i) => { if (open[i] > 0) { v.save(); v.translate(-cx, -cy); WAYS.draw(v, w, open[i]); v.restore(); } }); if (!wonT && deep) cat();
+  L.ways.forEach((w, i) => { if (open[i] > 0) { v.save(); v.translate(-cx, -cy); WAYS.draw(v, w, open[i]); v.restore(); } }); if (!wonT && deep) cat(); L.ways.forEach((w, i) => { if (open[i] > 0) { v.save(); v.translate(-cx, -cy); WAYS.frame(v, w, open[i]); v.restore(); } });
   v.drawImage(pics.near, cx - L.left, cy, VW, VH, 0, 0, VW, VH);           // the near side of the furniture goes over the cat in any case, also while it crawls
   for (const b of bits) { const r = Math.max(1, R(b.r * (1 - b.t / b.n * .7))); v.fillStyle = b.c; v.fillRect(R(X(b.x) - r / 2), R(Y(b.y) - r / 2), r, r); }
   WEATHER.near(v, L, X, Y, T, calm, VW, VH, cx, cy);

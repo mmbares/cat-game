@@ -1,10 +1,10 @@
 // Puts a painted level together from separate objects. Run from the project root:
-//   node art/assemble.js level1      (or level2 or level3)
+//   node art/assemble.js level1      (or level2, level3 or level4)
 // In art/objects/<level>, room.png is the place with nothing in it. Every other picture there is one object with its own soft shadow, on a see-through ground.
-// layout.json lists them from the back to the front, with the place of the top left corner in picture pixels (world x + 36, or + 170 in level3).
+// layout.json lists them from the back to the front, with the place of the top left corner in picture pixels (world x + 36, + 170 in level3 or + 340 in level4).
 // To fix an object, change only its picture. To move it, change its x and y. Then run this again.
 // The pictures are stored before the final light, which finish puts over the whole level, so an object never needs its own.
-// Level 3 has no such step: its pictures already have the colors of the game.
+// Levels 3 and 4 have no such step: their pictures already have the colors of the game.
 const fs = require('fs'), { execFileSync } = require('child_process');
 const convert = (args, input) => execFileSync('convert', args, { input, maxBuffer: 64e6 });
 const size = file => { const b = fs.readFileSync(file); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
@@ -32,6 +32,16 @@ const save = (kind, file, data, type, W, H) => {
   if (fs.existsSync(file) && size(file).join(',') === [W, H].join(',') &&
       convert([file, '-depth', '8', `${kind}:-`]).equals(data)) return;
   convert(['-size', `${W}x${H}`, '-depth', '8', `${kind}:-`, '-define', 'png:exclude-chunks=date,time', `${type}:${file}`], data);
+};
+
+// Level 3 and 4: the finished picture is house.png. What goes over the cat (front.png: walls, near.png: furniture) is cut out of it, in the shapes those files have.
+const house = level => ({ out, W, H }) => {
+  save('rgb', `${level}/house.png`, out, 'PNG24', W, H);
+  for (const file of [`${level}/front.png`, `${level}/near.png`]) {
+    const over = convert([file, '-depth', '8', 'rgba:-']);
+    for (let k = 0; k < W * H; k++) if (over[4 * k + 3]) out.copy(over, 4 * k, 3 * k, 3 * k + 3);
+    save('rgba', file, over, 'PNG32', W, H);
+  }
 };
 
 const finish = {
@@ -81,15 +91,8 @@ const finish = {
     }
     save('rgb', 'level2/yard.png', out, 'PNG24', W, H); save('rgb', 'check/light/level2.png', gain, 'PNG24', W, H); save('rgba', 'level2/sheet.png', sheet, 'PNG32', SW, SH);
   },
-  level3({ out, W, H }) {
-    save('rgb', 'level3/house.png', out, 'PNG24', W, H);
-    // What goes over the cat (front.png: walls, gates and posts, near.png: sofa and bed) is cut out of the finished picture, in the shapes those files have.
-    for (const file of ['level3/front.png', 'level3/near.png']) {
-      const over = convert([file, '-depth', '8', 'rgba:-']);
-      for (let k = 0; k < W * H; k++) if (over[4 * k + 3]) out.copy(over, 4 * k, 3 * k, 3 * k + 3);
-      save('rgba', file, over, 'PNG32', W, H);
-    }
-  }
+  level3: house('level3'),
+  level4: house('level4')
 };
 
 const level = process.argv[2];

@@ -21,7 +21,7 @@ Repainting a room, a whole group of furniture, a building or a level is not a sm
        mkdir -p review-private
        git show HEAD:level3/house.png > review-private/before.png
 
-3. **Fix the cause in the drawing code**, never by hand on the finished PNG. In Breakfast time, Out the window and Curtain call, fix the object's own picture in `art/objects/level1`, `level2` or `level3` instead ([how](../art/README.md#separate-objects)). If an earlier correction caused the fault, remove that correction instead of painting over it. Keep to the [painting guide](../art/PAINTING-GUIDE.md): same depth direction, materials and light as the things around it, with no red and cream stripes unless it bounces.
+3. **Fix the cause in the drawing code**, never by hand on the finished PNG. In Breakfast time, Out the window, Curtain call and Behind the walls, fix the object's own picture in `art/objects/level1`, `level2`, `level3` or `level4` instead ([how](../art/README.md#separate-objects)). If an earlier correction caused the fault, remove that correction instead of painting over it. Keep to the [painting guide](../art/PAINTING-GUIDE.md): same depth direction, materials and light as the things around it, with no red and cream stripes unless it bounces.
 4. **Redraw with the level's finished-scene command** in the [art README](../art/README.md#finished-scene-entry-points-current-main). A raw daylight painter would undo the level's mood. Put back any file the command changed that has nothing to do with the fix, but only if the change is yours.
 5. **Check that nothing else moved.** Compare each layer that changed with its old copy:
 

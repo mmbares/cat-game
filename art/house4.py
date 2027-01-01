@@ -1,4 +1,6 @@
 """Level 4, Behind the walls, painted. Run:  CANVAS=1580x830 LEFT=340 python3 art/house4.py
+This is the first painting, in one piece, by plain daylight. The level is now put together from separate objects: node art/assemble.js level4
+A change here no longer reaches the level, and running this by hand overwrites its pictures. house5.py and house7.py still use the tools in this file.
 Same tools, light and viewing direction as the other levels: depth runs up and to the LEFT, 3 across for every 1 up.
 The cat walks halfway back. A room's back wall ends 10 above its floor line and the floor is cut away 10 below it.
 Makes level4/house.png, which goes behind the cat, and level4/front.png with the near halves of walls and the sawn edges, which go over it.

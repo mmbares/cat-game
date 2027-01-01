@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Behind the walls</title>
-<meta name="claude:search" content="Level 4 of a cat platformer, playable in plain shapes before any art is painted. The cat goes up through a tall house by a cat door, a pipe chase, the gap under a bathtub, wall vents and a play tunnel, to a cardboard box on a cupboard. Arrow keys and one jump button, a controller or touch, with a demo run and a map of the whole level.">
+<title>The brick loft</title>
+<meta name="claude:search" content="Level 4 of a cat platformer, playable in plain shapes before any art is painted. The cat goes through a loft condo in an old brick warehouse by four air vents and a tall curtain, to a cardboard box in a closet. Arrow keys and one jump button, a controller or touch, with a demo run and a map of the whole level.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Pixelify+Sans:wght@600&display=swap">
 <style>
@@ -45,8 +45,8 @@ canvas{display:block;width:100%;aspect-ratio:16/9;background:var(--deep);touch-a
 #where{font-weight:700;flex:1 1 150px}
 </style>
 <header class="wrap">
-<h1>Behind the walls</h1>
-<p>Level 4, in plain shapes. The box is at the top of the house. Walk into a low gap and the cat squeezes through.</p>
+<h1>The brick loft</h1>
+<p>Level 4, in plain shapes. The box is in the upstairs closet. Walk into an air vent and the cat squeezes through.</p>
 </header>
 <main>
 <div class="wrap">
@@ -92,13 +92,13 @@ h2{font-size:26px}
 </style>
 <div class="wrap keys" id="keys">
 <span><b>Move</b> <kbd>Arrows</kbd> or <kbd>WASD</kbd></span>
-<span><b>Climb</b> <kbd>Up</kbd> and <kbd>Down</kbd> at a pipe</span>
+<span><b>Climb</b> <kbd>Up</kbd> and <kbd>Down</kbd> at the curtain</span>
 <span><b>Jump</b> <kbd>Space</kbd></span>
-<span><b>Back to the last window or door</b> <kbd>R</kbd></span>
+<span><b>Back to the last safe spot</b> <kbd>R</kbd></span>
 <span><b>Controller</b> stick or D-pad, <kbd>A</kbd> jumps, <kbd>Y</kbd> goes back</span>
 </div>
 <div class="wrap tools">
-<button id="play">Play from the start</button><button id="watch">Watch a run</button><button id="back">Back to the last window or door</button><button id="slow" aria-pressed="false">Slower, 70%</button><button id="names" aria-pressed="true">Names</button><button id="sound" aria-pressed="false">Sound</button><button id="full">Full screen</button>
+<button id="play">Play from the start</button><button id="watch">Watch a run</button><button id="back">Back to the last safe spot</button><button id="slow" aria-pressed="false">Slower, 70%</button><button id="names" aria-pressed="true">Names</button><button id="sound" aria-pressed="false">Sound</button><button id="full">Full screen</button>
 </div>
 <style>
 #parts{grid-template-columns:repeat(3,minmax(0,240px));padding-bottom:28px}
@@ -107,25 +107,23 @@ h2{font-size:26px}
 .plan h2{padding-bottom:6px}
 .plan p{max-width:62ch;padding-bottom:14px}
 .pan{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:4px}
-#map{width:100%;min-width:900px;aspect-ratio:1500/830;background:#4f8c9c}
+#map{width:100%;min-width:900px;aspect-ratio:1770/870;background:#4f8c9c}
 .plan ol{list-style:none;margin:0;padding:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px 30px}
 .plan li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}
 .plan li i{font:700 15px/28px Figtree,system-ui,sans-serif;width:28px;height:28px;border-radius:50%;background:#7a3fc0;color:#fff;text-align:center}
 .plan b{display:block}
 </style>
-<div class="wrap"><div id="parts"><button aria-pressed="false">Start in the storage room</button><button aria-pressed="false">Start in the bathroom</button><button aria-pressed="false">Start at the kids' room window</button></div></div>
+<div class="wrap"><div id="parts"><button aria-pressed="false">Start in the study</button><button aria-pressed="false">Start in the living room</button><button aria-pressed="false">Start in the bedroom loft</button></div></div>
 <section class="plan"><div class="wrap"><h2>The whole level</h2>
-<p>The dotted line is the demo run, which knocks off all ten things. The ways inside the walls are drawn open here. In the game they stay hidden until the cat is in them.</p>
-<div class="pan" tabindex="0" role="group" aria-label="Map of the level, scrolls sideways on a phone"><canvas id="map" width="1500" height="830" role="img" aria-label="Side view of a tall house cut open, with the demo run drawn as a dotted line and eight numbered parts"></canvas></div>
+<p>The dotted line is the demo run, which knocks off all nine things. The vents are drawn open here. In the game their insides stay hidden until the cat is in them.</p>
+<div class="pan" tabindex="0" role="group" aria-label="Map of the level, scrolls sideways on a phone"><canvas id="map" width="1770" height="870" role="img" aria-label="Side view of a loft condo cut open, with the demo run drawn as a dotted line and six numbered parts"></canvas></div>
 <ol>
-<li><i>1</i><span><b>Introduce</b>A cat door at floor level. Keep walking and the cat flattens itself.</span></li>
-<li><i>2</i><span><b>Practice</b>A gap by the pipes, up on the water heater. Inside, a pipe leads up to the bathroom.</span></li>
-<li><i>3</i><span><b>In plain sight</b>Under the bathtub. The glass screen shuts off the way over it.</span></li>
-<li><i>4</i><span><b>Twist</b>A vent high in the wall, reached with a jump from the vanity.</span></li>
-<li><i>5</i><span><b>Fresh air</b>Out of the study window, up the drainpipe, and in again one floor higher.</span></li>
-<li><i>6</i><span><b>Breathe</b>A play tunnel on the way to the toy chest.</span></li>
-<li><i>7</i><span><b>Peak</b>Up the furniture to the top bunk, and through the last vent.</span></li>
-<li><i>8</i><span><b>Payoff</b>Stool, table, sewing box, cupboard, and into the box.</span></li>
+<li><i>1</i><span><b>Introduce</b>A vent at floor level. Keep walking and the cat flattens itself.</span></li>
+<li><i>2</i><span><b>Develop</b>A vent near the ceiling. Climb the bathroom furniture to reach it.</span></li>
+<li><i>3</i><span><b>Breathe</b>The tall living room: up the curtain, and across to the bedroom loft.</span></li>
+<li><i>4</i><span><b>Twist</b>The next vent passes right over the box in the closet, so the cat has to go past it.</span></li>
+<li><i>5</i><span><b>Conclude</b>Down from the bunk bed, back underneath it, and through the last vent.</span></li>
+<li><i>6</i><span><b>Payoff</b>Into the box.</span></li>
 </ol></div></section>
 </main>
 <script src="engine.js"></script>
@@ -140,7 +138,7 @@ h2{font-size:26px}
 const m=document.getElementById('map'),c=m.getContext('2d'),T=0;c.imageSmoothingEnabled=false;c.translate(-LEVEL.left,-T);c.drawImage(__game.flat,LEVEL.left,0);c.drawImage(__game.front,LEVEL.left,0);for(const w of LEVEL.ways)BLOCKS.way(c,w,1);
 c.fillStyle='#ffe6a3';c.strokeStyle='#16222c';c.lineWidth=2;c.beginPath();c.rect(LEVEL.goal[0]-2,LEVEL.goal[1]-2,54,28);c.fill();c.stroke();
 const p=LEVEL.spots[0],s=spawn(LEVEL,p.x,p.y,1);let n=0;for(const t of DEMO.split(' ')){const q=t.charCodeAt(0)-48,k={x:Math.floor(q%9/3)-1,y:q%9%3-1,jump:q>=9};for(let i=0;i<+t.slice(1);i++){const x=s.x,y=s.y;step(LEVEL,s,k);if((x!==s.x||y!==s.y)&&n++%4===0){c.fillStyle='#16222c';c.fillRect(s.x-3,s.y-13,6,6);c.fillStyle='#fdc274';c.fillRect(s.x-2,s.y-12,4,4)}}}
-c.font='700 20px Figtree, system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';[[585,700],[1150,610],[940,520],[625,470],[60,400],[376,300],[750,190],[1010,215]].forEach(([x,y],i)=>{c.fillStyle='#fbf0d6';c.beginPath();c.arc(x,y,18,0,7);c.fill();c.fillStyle='#7a3fc0';c.beginPath();c.arc(x,y,15.5,0,7);c.fill();c.fillStyle='#fff';c.fillText(i+1,x,y+1)});
+c.font='700 20px Figtree, system-ui, sans-serif';c.textAlign='center';c.textBaseline='middle';[[535,600],[921,455],[1290,470],[700,245],[545,470],[775,395]].forEach(([x,y],i)=>{c.fillStyle='#fbf0d6';c.beginPath();c.arc(x,y,18,0,7);c.fill();c.fillStyle='#7a3fc0';c.beginPath();c.arc(x,y,15.5,0,7);c.fill();c.fillStyle='#fff';c.fillText(i+1,x,y+1)});
 }
 </script>
 </body>

@@ -31,6 +31,33 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python check/test_art_workflow.py
       - run: python -m playwright install --with-deps chromium webkit
+      - name: Identify affected playable levels
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python check/ci-affected-levels.py --base "$BASE_SHA" --output /tmp/affected-levels.json
+      - name: Check affected levels and browser behavior
+        if: github.event_name == 'pull_request'
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          from pathlib import Path
+          levels = json.loads(Path('/tmp/affected-levels.json').read_text())['levels']
+          for level in levels:
+              print(f'Validating {level}', flush=True)
+              subprocess.run(['node', 'check/check.js', level] if level != 'page' else ['node', 'check/check.js'], check=True)
+              subprocess.run(['python', 'check/browser.py', level], check=True)
+          PY
+      - name: Record affected-level selection
+        if: always() && github.event_name == 'pull_request'
+        run: |
+          if test -f /tmp/affected-levels.json; then
+            cat /tmp/affected-levels.json
+            echo '### Affected-level validation' >> "$GITHUB_STEP_SUMMARY"
+            echo 'See validation step for checker and browser results.' >> "$GITHUB_STEP_SUMMARY"
+            cat /tmp/affected-levels.json >> "$GITHUB_STEP_SUMMARY"
+          fi
       - run: node check/touch.js
       - run: python check/published.py
       - run: python play/build.py

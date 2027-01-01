@@ -240,7 +240,7 @@ def main():
     event = os.environ.get('GITHUB_EVENT_PATH'); text = o.pr_text.read_text() if o.pr_text else ((json.loads(Path(event).read_text()).get('pull_request') or {}).get('body') or '') if event else ''
     c = Check(o.base, 'HEAD', text); todo = to_rebuild(c.paths)
     if o.needs:
-        out = f"art={json.dumps(bool(todo or any(is_art(p) for p in c.paths)))}\npaint={json.dumps(bool({'level7', 'page'} & set(todo)))}\n"; print(out)
+        out = f"art={json.dumps(bool(todo or any(is_art(p) for p in c.paths)))}\npaint={json.dumps(bool({'level7', 'page'} & set(todo)))}\nshow={json.dumps(any(shipped(p) and not p.startswith('check/light/') for p in c.paths))}\n"; print(out)
         if os.environ.get('GITHUB_OUTPUT'): open(os.environ['GITHUB_OUTPUT'], 'a').write(out)
         return 0
     good = c.run(); cell = lambda t: str(t).replace('|', '/').replace('\n', ' ').replace('<', '&lt;')

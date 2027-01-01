@@ -1,6 +1,6 @@
 # Urban environment: visual inspiration gallery
 
-These are the five original illustrations supplied by Matt and explicitly requested for inclusion in this repository on December 30, 2026. Read [environmental art direction](../../environment-art-direction.md) for the shared design principles and application to approved levels, and the [reference register](../../art-reference-register.md) for the distinction between inspiration and approved project-owned style baselines.
+These are the five original illustrations supplied by Matt and explicitly requested for inclusion in this repository on December 30, 2026. Read [environmental art direction](../../environment-art-direction.md) for the shared design principles and application to approved levels. They are inspiration, not approved examples of the game's style.
 
 The owner described these images as publicly available. Several visibly bear a Dreamstime watermark; original source URLs, artists and licenses were not supplied or independently verified. This collection does not assert ownership, license or a right to incorporate any image into the shipped game. The images are unchanged, including all watermarks, and are included solely as documentation for visual inspiration. Do not trace, tile, sample or embed them in finished art, runtime assets, releases, the packed game or Pages. Do not publish additional research images or personal photos without separate approval.
 

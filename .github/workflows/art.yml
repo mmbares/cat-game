@@ -1,0 +1,70 @@
+# The art check: scope, rebuild, layout and the lines in the description. It runs again when the description is edited, without repeating the level checks.
+name: Art check
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: art-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  art:
+    name: Art check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      show: ${{ steps.needs.outputs.show }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - id: needs
+        run: python check/art.py --base HEAD^1 --needs
+      - if: steps.needs.outputs.art == 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick && python -m pip install -q Pillow
+      - if: steps.needs.outputs.paint == 'true'
+        run: python -m pip install -q numpy opencv-python-headless matplotlib
+      - run: python check/art.py --base HEAD^1
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() && steps.needs.outputs.art == 'true' }}
+        with:
+          name: art-before-and-after
+          path: out/art
+          if-no-files-found: ignore
+
+  # Puts the pictures in a comment, because a download is hard to open on a phone. They live on a branch of their own, art-previews.
+  # Only this job may write, and it runs none of the drawing code.
+  show:
+    name: Before and after
+    needs: art
+    if: ${{ !cancelled() && needs.art.outputs.show == 'true' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: art-previews
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: art-before-and-after
+          path: out/art
+      - run: bash check/show-art.sh out/art

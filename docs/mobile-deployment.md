@@ -31,22 +31,19 @@ supported; the hosted build adds a web manifest and service worker separately.
    iOS can clear website storage; offline availability and local saves are not
    guaranteed indefinitely. The web app and Claude artifact do not share saves.
 
-## Shared workflow for Claude and ChatGPT
+## Working on the mobile version
 
-- Work on distinct branches. Do not commit or publish ChatGPT work before owner
-  approval; do not publish drafts or builds from a development branch. Do not
-  change repository visibility or Pages settings on the owner's behalf.
-- GitHub Actions runs the full level checks and browser tests for the levels
-  listed in `play/build.py`, the test room tests, menu tests and mobile PWA tests.
-  PRs validate but never deploy. Main deploys only after all checks pass.
-  The workflow uploads the original single HTML file as a downloadable Actions
-  artifact for each successful build (subject to GitHub's retention settings).
+- Branches, pull requests, checks and release are in [development](development-workflow.md).
+  Every change gets a pull request, and nothing merges until it is reviewed and Matt
+  says so. Pull requests validate but never deploy. Main deploys only after all
+  checks pass. Each run that builds the game keeps the single HTML file as a
+  download (subject to GitHub's retention settings). Do not change repository
+  visibility or Pages settings on the owner's behalf.
 - Build locally:
   ```sh
   python -m pip install -r requirements.txt
   python -m playwright install --with-deps chromium webkit
   node check/touch.js
-  python check/published.py
   python play/build.py
   python play/pages.py
   python check/menu.py
@@ -66,8 +63,8 @@ supported; the hosted build adds a web manifest and service worker separately.
   `play/mobile.css` affects the packed game only. Keep tests for both layouts,
   multitouch, cancel/release, local saves, returning to the menu, replay/play
   switching, demo-only progress isolation, and offline play and replay.
-- Add new finished levels to the existing `LEVELS` list. The published checks
-  read that list rather than silently omitting newly added levels.
+- Add new finished levels to the existing `LEVELS` list. The checks read that
+  list, so a new level is never left out.
 - Do not commit `out/`. The workflow packages output only, not the development
   tree; the hosted bundle contains executable JavaScript and game artwork, which
   anyone can inspect. The worker is scoped to the Pages repository path and

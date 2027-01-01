@@ -1,13 +1,13 @@
 # Level check
 
-Run it after every change to the level, the movement or the picture. It needs only Node, and it changes nothing.
+GitHub runs it on every pull request that changes a level. Run it here while you work on one. It needs only Node, and it changes nothing.
 
     node check/check.js               everything, on Over the rooftops, about a minute
     node check/check.js level1        the same for Breakfast time, about 10 seconds
     node check/check.js level2        the same for Out the window, about a minute
     node check/check.js level3        the same for Curtain call, about a minute
     node check/check.js --quick       skips the searches, about 2 seconds
-    node check/check.js --self-test   breaks the level on purpose in nineteen ways and makes sure each is caught
+    node check/check.js --self-test   breaks the level on purpose in nineteen ways. Out of date, and it crashes at the moment
 
 It ends with PASSED or FAILED. `FAIL` means fix it. `LOOK` means it works, but somebody should decide whether it is good.
 
@@ -36,6 +36,10 @@ What it cannot tell you: whether a thing is recognizable at a glance, whether a 
 
 A new level starts in plain shapes: copy `blockout2` (or `blockout`, for a level that stays inside one house), change `level.js`, and `blocks.js` draws it. Give it a name of its own and its own file in `rules/`, because the check picks the rules by the level's name. `blockout2` is the first layout of Out the window, and the finished level has moved on since, so the check will complain about it as it is. Set `picture` to null in its rules until the art is ready. If the cat goes outside, set `top` in `level.js` to the highest it can ever get: the check then makes sure it never reaches the roofs.
 
-## Art review tools
+## What GitHub runs
 
-Follow the [art review protocol](../docs/art-review-checklist.md) and [record template](../docs/art-review-record.json). Capture actual command logs and Git/asset manifests with `check/art-evidence.py`; run `python check/art-review.py <record.json> --repo .` against the reviewed checkout. `check/art-scope.py` can independently preview explicit mask containment. `python check/test_art_workflow.py` runs synthetic tool regressions. No private evidence is uploaded to CI. A record pass is not a visual judgment or owner approval.
+- `ci.py` picks the checks for a pull request and writes the report. The rules are in [development](../docs/development-workflow.md#what-github-runs).
+- `art.py` checks finished art: the scope, whether the drawing code makes the same picture, the layout, and the lines in the description. Commit first, then it also works here: `python check/art.py --pr-text description.md`.
+- `show-art.sh` puts the before and after pictures in a comment on the pull request.
+- `look.py` makes one picture of a place in the game, before and after, with the cat around it. GitHub doesn't run it. It is for looking.
+- `test_tools.py` tries `ci.py` and `art.py` on made-up changes.

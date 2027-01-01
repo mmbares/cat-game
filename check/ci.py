@@ -55,7 +55,7 @@ def plan(paths, levels, named, folders):
 
 def planned(p):
     """the name of every result the report needs"""
-    return ['quick'] + [f'{k} {f}' for f in p['levels'] for k in (['level'] if f == 'testroom' else ['level', 'browser'])] + (['menu', 'phones'] if p['game'] else [])
+    return ['quick'] + [f'{k} {f}' for f in p['levels'] for k in (['level'] if f == 'testroom' else ['level', 'browser'])] + (['menu', 'phones chromium', 'phones webkit'] if p['game'] else [])
 
 
 def run(name, command):

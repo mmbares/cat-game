@@ -137,7 +137,7 @@ class Check:
             if mine: ok, by = rects(a.size, mine), 'the Art-scope rectangle'
             elif L in drawn and not room and not sheet and drawn[L][1] and drawn[L][1].size == a.size and drawn[L][0]: ok, by = drawn[L][1], 'the changed objects: ' + ', '.join(sorted(drawn[L][0]))
             elif p == 'level2/sheet.png': ok, by = s.posts(a.size), 'the window posts, which are cut out of the picture'
-            else: s.row('FAIL', f'{p} changed, but nothing says what may change', f'add "Art-scope: {p if sheet or not L else L} {" ".join(map(str, m.getbbox()))}" if that is the area you meant, or fix it'); continue
+            else: s.row('FAIL', f'{p} changed, but nothing says what may change', f'{n} pixels did, in {m.getbbox()}. Compare that with the area you chose before painting. If it was all meant, add an Art-scope line for {p if sheet or not L else L}; otherwise fix it'); continue
             out = ImageChops.multiply(m, ImageChops.invert(ok)); k = count(out)
             s.row('FAIL' if k else 'ok', f'{p}: changes stay inside {by}', f'{k} of {n} changed pixels are outside, in {out.getbbox()}' if k else f'{n} pixels changed, in {m.getbbox()}')
         return share, names

@@ -112,11 +112,15 @@ jobs:
           path: out/pages
 
   phones:
-    name: Phones and offline play
+    name: Phones, ${{ matrix.browser }}
     needs: plan
     if: needs.plan.outputs.game == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
     steps:
       - uses: actions/checkout@v6
         with:
@@ -125,20 +129,21 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: python -m pip install -q Pillow playwright && python -m playwright install --with-deps chromium webkit
+      - run: python -m pip install -q Pillow playwright && python -m playwright install --with-deps ${{ matrix.browser }}
       - run: python play/build.py
       - run: python play/pages.py
-      - run: python check/ci.py run phones -- python check/mobile.py
+      - run: python check/ci.py run "phones ${{ matrix.browser }}" -- python check/mobile.py ${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: results-phones
+          name: results-phones-${{ matrix.browser }}
           path: out/results
 
   report:
     name: Report
     needs: [plan, level, game, phones]
-    if: ${{ !cancelled() }}
+    # always, because GitHub lets a skipped check count as passed
+    if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -33,7 +33,7 @@ class Plan(unittest.TestCase):
 
     def test_report(self):
         p = self.plan('level3/house.png'); good = [dict(name=n, command='x', code=0, seconds=1, notes=[]) for n in ci.planned(p)]
-        self.assertEqual(ci.planned(p), ['quick', 'level level3', 'browser level3', 'menu', 'phones']); self.assertTrue(ci.report(p, good)[1])
+        self.assertEqual(ci.planned(p), ['quick', 'level level3', 'browser level3', 'menu', 'phones chromium', 'phones webkit']); self.assertTrue(ci.report(p, good)[1])
         text, ok = ci.report(p, good[:-1]); self.assertFalse(ok); self.assertIn('NO RESULT', text)
         text, ok = ci.report(p, [{**good[0], 'code': 1, 'notes': ['FAIL paws']}, *good[1:]]); self.assertFalse(ok); self.assertIn('FAIL paws', text)
 

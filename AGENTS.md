@@ -28,4 +28,4 @@ Everything else in `docs/` and the other READMEs is for looking things up. Don't
 
 ## Hand over
 
-In the pull request: what was wrong or wanted, what changed, what you looked at, and what is still open. If you stop halfway, add the commit and the next step. Say what you couldn't do. Use the model Matt picked, and don't claim one you can't switch to.
+In the pull request: what was wrong or wanted, what changed, what you looked at, and what is still open. For art, show Matt the before and after pictures in your reply too, big enough to judge on a phone ([how](art/PAINTING-GUIDE.md#small-fix)). If you stop halfway, add the commit and the next step. Say what you couldn't do. Use the model Matt picked, and don't claim one you can't switch to.

@@ -27,6 +27,8 @@ For one object, or one small area, in one level: a stray line, a gap, a wrong ed
 
    In `level1` to `level5` only the changed object may look different. For `room.png`, `level7` and `page`, add `Art-scope: level7 X0 Y0 X1 Y1`, as small as the fix and its shadow. Decide it before painting, and don't widen it to get a pass.
 
+5. **Show Matt the before and after,** in your reply and not only as a link. `python check/art.py` writes them to `out/art`, labeled and sized for a phone. GitHub puts the same pictures in a comment on the pull request.
+
 **You are done reading.** If the second try still looks wrong, or the fix spreads, stop and tell Matt.
 
 ## Redesign or repaint
@@ -59,4 +61,4 @@ Private photos don't go in the pull request. Say that they exist, and show them 
 
 ## What GitHub checks, and what it can't
 
-It checks that nothing changed outside the scope, that the drawing code makes exactly the committed pictures, that the layout stayed the same, that the lines are there, and that the level, browser and build checks pass. It attaches before and after pictures. It can't see whether something looks right, whether a line is true, or whether Matt approved. You look, and Matt decides.
+It checks that nothing changed outside the scope, that the drawing code makes exactly the committed pictures, that the layout stayed the same, that the lines are there, and that the level, browser and build checks pass. It shows before and after pictures in a comment on the pull request. It can't see whether something looks right, whether a line is true, or whether Matt approved. You look, and Matt decides.

@@ -16,6 +16,8 @@ jobs:
     name: Art check
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      art: ${{ steps.needs.outputs.art }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -37,6 +39,32 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() && steps.needs.outputs.art == 'true' }}
         with:
-          name: Art before and after
+          name: art-before-and-after
           path: out/art
           if-no-files-found: ignore
+
+  # Puts the pictures in a comment, because a download is hard to open on a phone. They live on a branch of their own, art-previews.
+  # Only this job may write, and it runs none of the drawing code.
+  show:
+    name: Before and after
+    needs: art
+    if: ${{ !cancelled() && needs.art.outputs.art == 'true' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    concurrency:
+      group: art-previews
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
+        with:
+          name: art-before-and-after
+          path: out/art
+      - run: bash check/show-art.sh out/art

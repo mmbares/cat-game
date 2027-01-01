@@ -21,6 +21,8 @@ A pull request checks what it changed, side by side, and ends with one report. [
 | Only documents | The quick checks |
 | `main`, before publishing | Everything |
 
+For art, a comment on the pull request shows before and after, one above the other, and every push replaces it. The pictures live on the branch `art-previews`, which is only for that and never merges.
+
 A planned check without a result counts as failed.
 
 **Read the report, not the logs.** `FAIL`: fix it, run that one check here until it passes, then push once. If it also fails on `main`, say so; it still isn't a pass. Don't rerun an unchanged failure without a reason to expect something else. `LOOK`: it works, but say in the pull request whether it is fine.

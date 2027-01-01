@@ -40,5 +40,6 @@ A new level starts in plain shapes: copy `blockout2` (or `blockout`, for a level
 
 - `ci.py` picks the checks for a pull request and writes the report. The rules are in [development](../docs/development-workflow.md#what-github-runs).
 - `art.py` checks finished art: the scope, whether the drawing code makes the same picture, the layout, and the lines in the description. Commit first, then it also works here: `python check/art.py --pr-text description.md`.
+- `show-art.sh` puts the before and after pictures in a comment on the pull request.
 - `look.py` makes one picture of a place in the game, before and after, with the cat around it. GitHub doesn't run it. It is for looking.
 - `test_tools.py` tries `ci.py` and `art.py` on made-up changes.

@@ -77,6 +77,8 @@ class Art(unittest.TestCase):
     def test_sprites(s): s.dot('level3/sheet.png'); s.assertTrue(any('nothing says' in b for b in s.fails(REVIEWED))); s.assertEqual(s.fails2(REVIEWED + '\nArt-scope: level3/sheet.png 5 5 8 8\nSprites made with: python art/sheet3.py'), [])
     def test_room(s): s.dot('art/objects/level3/room.png', at=(1, 1)); s.assertTrue(any('room.png' in b for b in s.fails(DONE))); s.assertEqual(s.fails2(DONE + '\nArt-scope: level3 0 0 3 3'), [])
     def test_deleted_and_new(s): (s.dir / 'level3/house.png').unlink(); s.pic('level3/front.png', Image.new('RGBA', (20, 20))); bad = s.fails(REVIEWED); s.assertTrue(any('deleted' in b for b in bad)); s.assertTrue(any('is new' in b for b in bad))
+    def test_pictures(s):
+        s.dot(*s.BOTH); s.commit(); c = art.Check(s.base, 'HEAD', DONE, s.dir); c.run(); made = c.pictures(s.dir / 'out'); s.assertEqual([p.name for p in made], ['level3-house.jpg']); im = Image.open(made[0]); s.assertEqual(im.size[0], 1080); s.assertGreater(im.size[1], im.size[0])
     def test_only_documents(s): s.put('README.md', 'x'); s.assertEqual(s.fails(''), []); s.assertEqual(s.rows, [])
 
 

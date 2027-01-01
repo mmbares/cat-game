@@ -17,6 +17,7 @@ REBUILD = {**{f: (['node', 'art/assemble.js', f], {}) for f in OBJECTS},
            'level7': ([sys.executable, 'art/house7.py'], dict(CANVAS='1860x1010', LEFT='60')), 'page': ([sys.executable, 'art/mood.py', 'page'], {})}
 OWN = {'level7': 'art/house7.py', 'page': 'art/town.py'}          # the drawing code of one level, which a small fix may change
 SMALL = .05          # a small fix changes at most this share of a picture
+PARTS = 12          # a big change is shown whole, and then in at most this many parts
 LOOKED = ['Looked at', 'Same fault elsewhere']
 REVIEW = ['Approved reference', 'Style', 'Perspective', 'Lighting', 'Joins']
 NOT_DONE = re.compile(r'(todo|tbd|blocked|fail|pending|unknown|not (yet|done|checked|inspected)|\?)', re.I)
@@ -213,14 +214,24 @@ class Check:
         return not any(k == 'FAIL' for k, *_ in s.rows)
 
     def pictures(s, d):
-        """before and after, side by side, for everybody to look at. Only the game's own art"""
-        from PIL import Image
-        d.mkdir(parents=True, exist_ok=True)
+        """before above after, labeled and sized for a phone. Only the game's own art. A big change is shown whole first, then in parts"""
+        from PIL import Image, ImageDraw, ImageFont
+        d.mkdir(parents=True, exist_ok=True); font = ImageFont.load_default(34); made = []
+        mains = {level_of(p) for p, *_ in s.pics if re.search(r'/(home|yard|house|town)\.png$', p)}
         for p, a, b, (x0, y0, x1, y1) in s.pics:
-            box = (max(0, x0 - 40), max(0, y0 - 40), min(a.size[0], x1 + 40), min(a.size[1], y1 + 40)); w, h = box[2] - box[0], box[3] - box[1]; k = max(1, min(4, 900 // max(w, h)))
-            im = Image.new('RGB', (2 * w * k + 12, h * k), '#ff00ff')
-            for i, q in enumerate((a, b)): c = q.crop(box).resize((w * k, h * k), Image.NEAREST); im.paste(c, (i * (w * k + 12), 0), c)
-            im.save(d / (p.replace('/', '-')[:-4] + '-before-after.png'))
+            if p.startswith(('check/light/', 'art/objects/')) or (level_of(p) in mains and re.search(r'/(front|near)\.png$', p)): continue          # the same change, seen again
+            x0, x1 = sorted((max(0, min(x0 - 40, (x0 + x1) // 2 - 150)), min(a.size[0], max(x1 + 40, (x0 + x1) // 2 + 150)))); y0, y1 = max(0, min(y0 - 40, (y0 + y1) // 2 - 100)), min(a.size[1], max(y1 + 40, (y0 + y1) // 2 + 100))
+            w, h = x1 - x0, y1 - y0; side = 540          # a piece is at most this wide and high, so before and after fit on one screen
+            while -(-w // side) * -(-h // side) > PARTS: side += 60
+            nx, ny = -(-w // side), -(-h // side); boxes = [(x0, y0, x1, y1)] + [(x0 + w * i // nx, y0 + h * k // ny, x0 + w * (i + 1) // nx, y0 + h * (k + 1) // ny) for k in range(ny) for i in range(nx) if nx * ny > 1]
+            for i, box in enumerate(boxes):
+                part = [q.crop(box) for q in (a, b)]
+                if not count(differ(*part)): continue
+                W, H = part[0].size; k = 1080 / W; size = (1080, max(1, round(H * k))); im = Image.new('RGB', (1080, 2 * (size[1] + 56)), '#222'); pen = ImageDraw.Draw(im)
+                for y, name, q in ((0, 'BEFORE', part[0]), (size[1] + 56, 'AFTER', part[1])):
+                    pen.text((16, y + 8), name, font=font, fill='white'); q = q.resize(size, Image.NEAREST if k >= 2 else Image.LANCZOS); im.paste(q, (0, y + 56), q)
+                made.append(d / (p.replace('/', '-')[:-4] + (f'-part-{i:02}' if i else '') + '.jpg')); im.save(made[-1], quality=88)
+        return made
 
 
 def main():

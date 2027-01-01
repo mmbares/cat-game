@@ -33,6 +33,10 @@ For design work, the [approved game plan](https://claude.ai/artifact/1EveYW9Wvnd
 - Every change Matt asks for becomes a pull request by default: commit it to the task branch, push it and open or update the PR without asking first, and leave nothing only on a local machine. Keep unrelated changes out of it. Merging always needs Matt's explicit OK. Review-only work never authorizes a change, merge or deployment. Merging into main triggers the existing Pages deployment after successful CI; approval to merge must acknowledge that. Matt's OK to merge also covers updating the pinned Claude artifact from clean main afterwards; do not ask again. If you cannot update it, say the update is pending. Never publish from a task branch.
 - Report actual limitations, assumptions, decisions made without direction, and unresolved defects. Never label work finished without applicable checks and owner acceptance.
 
+## Efficient execution
+
+Follow [AI efficiency policy](docs/ai-efficiency-policy.md) for task classification, model/effort routing, context reuse, targeted iteration, final validation, failure triage and scope escalation. This policy never overrides required checks or approval gates. For small retouches use the short art-fix route; shared sprite/renderer work is not a small retouch.
+
 ## Handoff and usage
 
 Use the issue template and PR checklist even when creating issues/PRs through an API. Record approval and evidence explicitly; keep private evidence in an authorized, durable private location, not signed URLs or temporary paths in public GitHub. For interrupted work, record exact ref and next step so another thread can resume. Prefer narrow, task-specific context; use low effort for routine checks, medium for scoped implementation, higher for hard design/regressions. Honor user-selected models and disclose when a preferred model or capability is unavailable; do not claim a model switch you cannot perform.

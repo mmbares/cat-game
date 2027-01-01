@@ -34,17 +34,17 @@ const LEVEL = {
   name: 'The box in the window',
   left: -560, w: 1580, h: 930, x0: -420, x1: 1490, top: up(690),
   plats: [
-    P(-380, 370, 0, 'pavement', 'floor'), P(424, 770, 0, 'showroom floor', 'floor'), P(824, 1130, 0, 'repair room floor', 'floor'), P(1184, 1460, 0, 'back yard ground', 'floor'), P(424, 1130, ONE, 'parlor floor', 'floor'), P(424, 1130, TWO, 'storeroom floor', 'floor'),
+    P(-380, 370, 0, 'pavement', 'floor'), P(424, 770, 0, 'showroom floor', 'floor'), P(824, 1166, 0, 'repair room floor', 'floor'), P(1184, 1460, 0, 'back yard ground', 'floor'), P(388, 1130, ONE, 'parlor floor', 'floor'), P(388, 1166, TWO, 'storeroom floor', 'floor'),
     ...SOLID.map(([x0, x1, h, tall, use, , look]) => P(x0, x1, h + tall, use, look)),
     ...mouldings(),
     // up the front
-    P(56, 126, 46, 'street bench', 'bench'), P(150, 190, 96, 'newspaper stand', 'stand'), awning(240, 370, 146, 238, 'shop awning'), P(370, 424, ONE + SILL, 'parlor window sill', 'sill'), P(370, 424, TWO + SILL, 'storeroom window sill', 'sill'),
+    P(56, 126, 46, 'street bench', 'bench'), P(150, 190, 96, 'newspaper stand', 'stand'), awning(240, 370, 146, 238, 'shop awning'), P(370, 388, ONE + SILL, 'parlor window sill', 'sill'), P(370, 388, TWO + SILL, 'storeroom window sill', 'sill'),
     // the secret parlor
     P(544, 604, ONE + 46, 'parlor table', 'table'), P(800, 828, ONE + 40, 'piano stool', 'table'), P(850, 940, ONE + 84, 'upright piano', 'piano'), P(1042, 1104, ONE + 140, 'parlor bookcase', 'books', { holds: 'books' }), wobbly(964, 1020, 112, ONE),
     // the china storeroom
-    P(476, 504, TWO + 40, 'old chair', 'chair'), wobbly(536, 596, 82, TWO), wobbly(660, 726, 100, TWO), wobbly(964, 1024, 84, TWO), P(1130, 1184, TWO + SILL, 'back window sill', 'sill'),
+    P(476, 504, TWO + 40, 'old chair', 'chair'), wobbly(536, 596, 82, TWO), wobbly(660, 726, 100, TWO), wobbly(964, 1024, 84, TWO), P(1166, 1184, TWO + SILL, 'back window sill', 'sill'),
     // down the back
-    P(1184, 1262, 510, 'top landing of the fire escape', 'landing'), P(1350, 1460, 395, 'opposite upper fire escape landing', 'landing'), P(1184, 1308, 280, 'lower landing of the fire escape', 'landing'), P(1350, 1460, 190, 'opposite lower fire escape landing', 'landing'), P(1130, 1184, 44, 'repair room window sill', 'sill'), P(1030, 1120, 50, 'work bench', 'table'), P(978, 1022, 100, 'chest of tool drawers', 'drawers'), P(916, 972, 150, 'parts cupboard', 'cupboard', { holds: 'clock parts' }),
+    P(1184, 1262, 510, 'top landing of the fire escape', 'landing'), P(1350, 1460, 395, 'opposite upper fire escape landing', 'landing'), P(1184, 1308, 280, 'lower landing of the fire escape', 'landing'), P(1350, 1460, 190, 'opposite lower fire escape landing', 'landing'), P(1166, 1184, 44, 'repair room window sill', 'sill'), P(1030, 1120, 50, 'work bench', 'table'), P(978, 1022, 100, 'chest of tool drawers', 'drawers'), P(916, 972, 150, 'parts cupboard', 'cupboard', { holds: 'clock parts' }),
     // on top of the drop ceiling
     P(hole2[1], hole1[0], TILES, 'top of the drop ceiling'), P(hole1[1], 1130, TILES, 'top of the drop ceiling'), P(...hole2, TILES, 'second loose ceiling tile', 'none', { until: 2, wait: 12 }), P(...hole1, TILES, 'loose ceiling tile', 'none', { before: 1 }),
     // the showroom
@@ -53,8 +53,8 @@ const LEVEL = {
   walls: [
     W(-440, 700, -380, 0, 'broad old spruce', 'it closes the end of the street', 10, 10), W(1460, 756, 1514, 0, 'wall of the house behind'), W(-440, 0, 1514, -24, 'ground'), W(370, 754, 1184, 730 - EARS, 'shop roof'),
     // front wall, from the top: over the storeroom window, between the windows, under the parlor window, the glass, and under it
-    W(370, 754, 424, TWO + HEAD - EARS, 'outside wall'), W(370, TWO + SILL, 424, ONE + HEAD - EARS, 'outside wall'), W(370, ONE + SILL, 424, 130, 'outside wall'), W(370, 130, 424, 26, 'glass of the display window', 'people look in at what is for sale', 0, 24, { look: 'none' }), W(370, 26, 424, 0, 'outside wall'),
-    W(1130, 754, 1184, TWO + HEAD - EARS, 'outside wall'), W(1130, TWO + SILL, 1184, 130 - EARS, 'outside wall'), W(1130, 44, 1184, 0, 'outside wall'),
+    W(370, 754, 424, TWO + HEAD - EARS, 'outside wall'), W(370, TWO + SILL, 388, TWO, 'outside wall', '', 34, 0), W(370, TWO, 424, ONE + HEAD - EARS, 'outside wall'), W(370, ONE + SILL, 388, ONE, 'outside wall', '', 34, 0), W(370, ONE, 424, 130, 'outside wall'), W(370, 130, 424, 26, 'glass of the display window', 'people look in at what is for sale', 0, 24, { look: 'none' }), W(370, 26, 424, 0, 'outside wall'),
+    W(1130, 754, 1184, TWO + HEAD - EARS, 'outside wall'), W(1166, TWO + SILL, 1184, TWO, 'outside wall', '', 1, -20), W(1130, TWO, 1184, 130 - EARS, 'outside wall'), W(1166, 44, 1184, 0, 'outside wall', '', 1, -20),
     W(424, TWO, 1130, TWO - 24 - EARS, 'storeroom floor'), W(424, ONE, 1130, ONE - 24 - 18, 'parlor floor'),
     // the drop ceiling, the wall under it, and what hangs in the space on top of it
     ...[[424, hole2[0]], [hole2[1], hole1[0]], [hole1[1], 1130]].map(([a, b]) => W(a, TILES, b, TILES - 24, 'drop ceiling', '', 0, 0, { look: 'none' })), W(...[hole1[0], TILES, hole1[1], TILES - 24], 'loose ceiling tile', 'the damp has bent its frame', 0, 0, { look: 'none', before: 1 }), W(hole2[0], TILES, hole2[1], TILES - 24, 'second loose ceiling tile', 'the damp has bent its frame', 0, 0, { look: 'none', until: 2, wait: 12 }),
@@ -75,7 +75,7 @@ const LEVEL = {
   parlor: { lid: [424, up(TWO - 24) + 10, 1160, up(ONE) + 10], opens: 0 }, space: { lid: [424, up(ONE - 24) + 10, 1160, up(TILES - 6) + 10], room: [hole2[0], up(ONE - 24), 1130, up(TILES)] },
   ways: [],
   /* where the cat walks in front of the furniture: see lane in near.js */
-  lanes: [[44, 202, up(0), 8], [904, 1126, up(0), 8], [574, 644, up(0), 8], [530, 620, up(ONE), 8], [788, 952, up(ONE), 8], [1030, 1116, up(ONE), 8], [464, 516, up(TWO), 8]],
+  lanes: [[44, 202, up(0), 8], [904, 1126, up(0), 8], [574, 644, up(0), 8], [530, 620, up(ONE), 8], [788, 952, up(ONE), 8], [1030, 1116, up(ONE), 8], [464, 516, up(TWO), 8], [1166, 1184, up(TWO + SILL), 9], [1166, 1184, up(44), 9]],
   /* from: that many of the pushes have happened before the cat can get there */
   knocks: [
     { kind: 'paper', x: 170, h: 96, in: 0 }, { kind: 'globe', x: 582, h: ONE + 46, in: 1 }, { kind: 'candle', x: 1086, h: ONE + 140, in: 1 }, { kind: 'vase', x: 838, h: TWO + 122, in: 2 }, { kind: 'lantern', x: 1428, h: 140, in: 3 },
@@ -84,7 +84,7 @@ const LEVEL = {
   places: ['Street', 'Secret parlor', 'China storeroom', 'Back yard', 'Repair room', 'Above the ceiling', 'Showroom'],
   placeAt: (x, y) => { const h = FLOOR - y; return x < 397 ? 0 : x > 1157 ? 3 : h > TWO - 40 ? 2 : h > ONE - 30 ? 1 : h >= TILES - 4 ? 5 : x < 797 ? 6 : 4; },
   /* where R takes you. door: a place indoors, not an open window */
-  spots: [{ x: 216, y: up(0), face: 1 }, { x: 240, y: up(300), face: 1 }, { x: 397, y: up(TWO + SILL), face: 1 }, { x: 916, y: up(TWO), face: 1, door: true }, { x: 1157, y: up(TWO + SILL), face: 1 }, { x: 1204, y: up(280), face: 1, door: true }, { x: 1157, y: up(44), face: -1 }, { x: 868, y: up(TILES), face: -1, door: true }, { x: 720, y: up(0), face: -1, door: true }],
+  spots: [{ x: 216, y: up(0), face: 1 }, { x: 240, y: up(300), face: 1 }, { x: 379, y: up(TWO + SILL), face: 1 }, { x: 916, y: up(TWO), face: 1, door: true }, { x: 1175, y: up(TWO + SILL), face: 1 }, { x: 1204, y: up(280), face: 1, door: true }, { x: 1175, y: up(44), face: -1 }, { x: 868, y: up(TILES), face: -1, door: true }, { x: 720, y: up(0), face: -1, door: true }],
   /* moved: what is already down when somebody starts there */
   starts: [{ name: 'Street', spot: 0 }, { name: 'China storeroom', spot: 2 }, { name: 'Repair room window', spot: 6 }],
   pigeons: [[1290, 280, -1], [1236, 510, 1]], cuckoo: { x: 676, h: 118, room: 6 }, reacts: ['the pigeons on the fire escape fly off when the cat comes near', 'the cuckoo pops out of its clock when the cat drops into the showroom'],

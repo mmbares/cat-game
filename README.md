@@ -13,14 +13,12 @@ Arrow keys or WASD move, Space jumps, and R goes back to the last safe spot. A c
 
 The packed game supports touch controls in portrait and landscape; keyboard and controller support are unchanged.
 GitHub Pages can publish the same game automatically after validation on `main` once the owner enables it.
-See [mobile deployment and shared workflow](docs/mobile-deployment.md) for setup, offline play, testing and release rules.
+See [phones and GitHub Pages](docs/mobile-deployment.md) for setup, offline play, testing and release rules.
 The Claude artifact instructions below remain in force.
 
-## Shared development workflow
+## Working on it
 
-Both Claude and ChatGPT start with [AGENTS.md](AGENTS.md) from current main; [CLAUDE.md](CLAUDE.md) imports it in Claude Code. Follow its task-routing table and [development workflow](docs/development-workflow.md). Use a focused issue/task branch and pull request. Keep the approved [game plan](https://claude.ai/artifact/1EveYW9Wvnd6idGLd6JCCH) as the design authority.
-
-For painting and visual fixes, follow the [painting guide](art/PAINTING-GUIDE.md), [reference register](docs/art-reference-register.md), [environmental art direction](docs/environment-art-direction.md) and [art review gate](docs/art-review-checklist.md). To fix one small thing in a finished picture, use [small art fixes](docs/small-art-fixes.md) instead of the gate. A passing gameplay check is not visual approval. Keep private reference photos and review evidence out of this public repository. The [owner-supplied urban inspiration collection](docs/art-inspiration/urban/README.md) is a specific documentation-only exception, not production artwork.
+Claude and ChatGPT start with [AGENTS.md](AGENTS.md); [CLAUDE.md](CLAUDE.md) imports it in Claude Code. There are three guides for the work itself: [level design](docs/level-design.md), [painting](art/PAINTING-GUIDE.md) and [development, checks and release](docs/development-workflow.md). Every change gets a pull request, GitHub checks it, and Matt decides what merges.
 
 ## Latest build
 
@@ -29,7 +27,7 @@ For painting and visual fixes, follow the [painting guide](art/PAINTING-GUIDE.md
 Update it every time a finished change to the game reaches `main`, always at that same link. Matt's OK to merge covers this too:
 
 1. Get the newest `main`, with nothing uncommitted. Never publish from another branch, or one change can wipe out another. Finished work goes into `main` first, and unfinished work stays out.
-2. Run the checks below, then `python3 play/build.py`.
+2. Wait until the checks on `main` are green. They don't need to run again here. Then run `python3 play/build.py`, or download `Cat-game` from that run.
 3. Publish `out/Cat game.html` as `index.html` of the existing artifact, slug `a78ba507-92b0-4487-85d1-28ddc722d39f`. Look up its live version first and pass that as the base version. Leave out the title to keep it, and use the build number as the label. Never make a second artifact.
 
 A new level appears in the build once it has a line in `LEVELS` in `play/build.py`.
@@ -52,13 +50,14 @@ A new level appears in the build once it has a line in `LEVELS` in `play/build.p
 | `testroom` | Test room for three new moves: knock it into place, squeeze and wall kick |
 | `blockout`, `blockout2` | Levels 1 and 2 in plain shapes. Copy `blockout2` to start a level that goes outside, or `blockout` for one that stays in one house |
 | `blockout3` | Level 3, Curtain call, in plain shapes. The stairs are gated off and the way up is outside. Copy it to start a house with two floors, things to climb or a side that shows how deep it is. Its picture has a front layer that goes over the cat |
+| `shared` | The code every level has a copy of: the two engines, the controls, the weather and what keeps the cat behind walls. See its [README](shared/README.md) |
 | `play` | Packs every level into one file, and swaps in the cat you pick. The list of cats, and how many knock-offs each one needs, is in `play/build.py` |
 | `check` | The level check and the browser test. See its [README](check/README.md) |
 | `art` | The code that draws everything. See its [README](art/README.md) |
 
-Each folder has its own copy of `near.js`, all of them the same. It keeps the cat from being drawn through walls and furniture. When a level is drawn, give each wall in `level.js` an `edge`: how far its front is drawn past its right side.
+Each folder has its own copy of `near.js`. It keeps the cat from being drawn through walls and furniture. When a level is drawn, give each wall in `level.js` an `edge`: how far its front is drawn past its right side.
 
-Each folder has its own copy of `engine.js`. There are two versions. `testroom`, `level4`, `level5`, `level7`, `blockout4`, `blockout5`, `level6`, `blockout6` and `blockout7` have the newer one with the three new moves. All the other folders share the older one, so copy a change to every folder that has the same version. `node check/paws.js` checks that every copy catches an edge in the same way.
+Each folder also has its own copy of `engine.js`, in one of two versions, and of the code for the controls in `game.js`. All of these, and `near.js`, come from [shared](shared/README.md). Change them there, then run `node shared/sync.js --write` to copy the change to every level. GitHub fails a pull request when a copy is different. `node check/paws.js` checks that every copy catches an edge in the same way.
 
 `level4` and `blockout4` also share `sheet.png` and `sprites.js`, so copy those too. `level5` and `blockout5` have a sheet of their own, with the builders' things (art/sheet5.py), and so do `level6` and `blockout6`, with the antiques (art/sheet6.py). `level7` and `blockout7` share the one from `blockout4` with an iron and a bowl added (art/sheet7.py), and have the same `weather.js` as `level3` and `level4`.
 
@@ -66,9 +65,9 @@ In `testroom`, `blockout3` and `blockout4`, `flat.png` is only the picture for t
 
 ## Build and check
 
-Levels 1 and 2 use the registered art source and updated playable sprites documented in [art/README.md](art/README.md) and the [integration handoff](docs/level1-2-art-integration.md). The inactive Level 2 contextual candidates are preserved separately as WIP and are not packed.
+Levels 1 and 2 use the registered art source and updated playable sprites documented in [art/README.md](art/README.md) and the [integration handoff](docs/reference/level1-2-art-integration.md). The inactive Level 2 contextual candidates are preserved separately as WIP and are not packed.
 
-Run these from the top folder. The check needs Node. The rest needs Python 3.
+GitHub runs the checks on every pull request ([what runs when](docs/development-workflow.md#what-github-runs)). To run one yourself, start from the top folder. The check needs Node. The rest needs Python 3.
 
     pip install -r requirements.txt
     python3 play/build.py             # makes out/Cat game.html, which is not kept in the repo

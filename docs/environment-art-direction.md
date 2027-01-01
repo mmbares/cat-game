@@ -7,7 +7,7 @@ Owner-supplied inspiration set, 2026-12-30. This guide translates the five image
 ## Reference hierarchy
 
 1. The approved game plan and [level design rules](level-design.md) control place, route, mechanics and difficulty. Current approved level data controls geometry and scale.
-2. Breakfast time, Out the window and Over the rooftops are project-owned style anchors; use the exact approved crops and scene-specific light in the [reference register](art-reference-register.md). The [painting guide](../art/PAINTING-GUIDE.md) governs how to achieve that finish.
+2. Breakfast time, Out the window and Over the rooftops are project-owned style anchors; match the approved pictures and the light of the place itself. The [painting guide](../art/PAINTING-GUIDE.md) governs how to achieve that finish.
 3. The five inspiration images inform architecture, composition, palette relationships and atmosphere only. They are not approved production art or visual-acceptance baselines. Research the real construction independently where needed. Draw original assets, layouts and fictional signage rather than tracing or reconstructing a reference.
 
 The five original owner-supplied images are stored in the [visual reference gallery](art-inspiration/urban/README.md), at Matt’s explicit direction on 2026-12-30. They are described by the owner as publicly available; several show Dreamstime watermarks. Original source URLs, creators and redistribution licenses were not independently verified. Public availability is not a license claim. Preserve the images and visible provenance marks unaltered, use them only for visual guidance, and never include them in runtime assets, CI artifacts, Pages, the packed game or released artwork. This exception applies to U01-U05 only; keep other research imagery and private evidence out of public GitHub.
@@ -55,6 +55,6 @@ The five original owner-supplied images are stored in the [visual reference gall
 
 ## Handoff and review
 
-For a new design, record reference IDs and intended lessons in the level-design issue or local task record; include the approved plan, layout refs and mood. Show distinct layout options, get owner approval, block out, run route and browser checks, obtain layout approval before painting. For a paint pass, use the approved project-owned baseline and [art review gate](art-review-checklist.md), including native and assembled gameplay views, all applicable tests, lighting and masks. Inspiration does not substitute for gameplay, revision or style-baseline approval.
+For a new design, record reference IDs and intended lessons in the level-design issue or local task record; include the approved plan, layout refs and mood. Show distinct layout options, get owner approval, block out, obtain layout approval before painting. For a paint pass, use the approved project-owned baseline and [painting guide](../art/PAINTING-GUIDE.md). Inspiration does not substitute for gameplay, revision or style-baseline approval.
 
 When adding more inspiration, give each a stable ID and record original source, rights status, visual lesson, constraints and candidate use; verify whether it can be shared before publishing. Do not change or duplicate gameplay assets just to add inspiration. Keep this guide the common reference for both Claude and ChatGPT.

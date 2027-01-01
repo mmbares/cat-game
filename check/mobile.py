@@ -5,6 +5,7 @@ import http.server
 import os
 from pathlib import Path
 import shutil
+import sys
 import threading
 from playwright.async_api import async_playwright
 
@@ -183,15 +184,19 @@ async def run(browser, label, real_multi=False):
 
 async def main():
     async with async_playwright() as p:
+        only = sys.argv[1] if len(sys.argv) > 1 else ''          # chromium or webkit. Both without a name
+        assert only in ('', 'chromium', 'webkit'), only
         exe = None if os.environ.get('CI') else next((x for x in (shutil.which('google-chrome'),shutil.which('chromium')) if x),None)
-        b = await p.chromium.launch(executable_path=exe,args=['--no-sandbox'])
-        await run(b,'Chromium',True)
-        await b.close()
+        if only != 'webkit':
+            b = await p.chromium.launch(executable_path=exe,args=['--no-sandbox'])
+            await run(b,'Chromium',True)
+            await b.close()
+        if only == 'chromium': return
         if Path(p.webkit.executable_path).exists():
             b = await p.webkit.launch()
             await run(b,'WebKit')
             await b.close()
-        elif os.environ.get('CI'):
+        elif os.environ.get('CI') or only:
             raise RuntimeError('WebKit is required in CI')
         else:
             print('SKIP WebKit: install using python -m playwright install webkit')

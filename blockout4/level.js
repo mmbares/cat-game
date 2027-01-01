@@ -24,7 +24,7 @@ const LEVEL = {
     // study
     P(506, 564, ONE + 110, 'top of the bookcase', 'bookcase', 'books'), P(412, 488, ONE + 75, 'desk', 'desk'), P(368, 396, ONE + 40, 'desk chair', 'chair'), P(352, 404, ONE + 122, 'wall shelf', 'shelf', 'a vase and two books'), P(206, 240, ONE + 40, 'footstool', 'footstool'), P(130, 184, ONE + 75, 'study window sill'),
     // outside
-    P(62, 112, 276, 'flower box', 'flowerbox'), P(-164, -104, GROUND + 118, 'deck of the climbing tower', 'climbtower'), P(-110, -6, GROUND + 160, 'beam of the swing set', 'swing'), P(-72, -42, GROUND + 26, 'swing seat'), P(130, 184, TWO + 70, "kids' room window sill"),
+    P(62, 112, 270, 'flower box', 'flowerbox'), P(-164, -104, GROUND + 118, 'deck of the climbing tower', 'climbtower'), P(-110, -6, GROUND + 160, 'beam of the swing set', 'swing'), P(-72, -42, GROUND + 26, 'swing seat'), P(130, 184, TWO + 70, "kids' room window sill"),
     // kids' room
     P(190, 246, TWO + 72, 'dresser', 'dresser'), P(328, 384, TWO + 34, 'play tunnel'), P(436, 472, TWO + 42, 'toy chest', 'chest'), P(478, 512, TWO + 84, 'cube shelf', 'cubes', 'toys and picture books'), P(524, 698, TWO + 42, 'bottom bunk', 'none'), P(524, 698, TWO + 125, 'top bunk', 'bunk'), P(700, 800, TWO + 125, 'air duct'),
     // sewing room
@@ -59,7 +59,7 @@ const LEVEL = {
     ...[-154, -134, -114].map(x => ({ x, y0: up(GROUND + 118), y1: up(GROUND + 2), top: up(GROUND + 118) }))],
   knocks: [
     { kind: 'jar', x: 432, h: 72, in: 0 }, { kind: 'can', x: 820, h: 34, in: 1 }, { kind: 'soap', x: 962, h: ONE + 48, in: 2 }, { kind: 'mug', x: 726, h: ONE + 75, in: 2 },
-    { kind: 'globe', x: 474, h: ONE + 75, in: 3 }, { kind: 'vase', x: 390, h: ONE + 122, in: 3 }, { kind: 'pot', x: 76, h: 276, in: 4 }, { kind: 'plane', x: -26, h: GROUND + 160, in: 4 }, { kind: 'ball', x: 495, h: TWO + 84, in: 5 }, { kind: 'teapot', x: 965, h: TWO + 75, in: 6 }
+    { kind: 'globe', x: 474, h: ONE + 75, in: 3 }, { kind: 'vase', x: 390, h: ONE + 122, in: 3 }, { kind: 'pot', x: 76, h: 270, in: 4 }, { kind: 'plane', x: -26, h: GROUND + 160, in: 4 }, { kind: 'ball', x: 495, h: TWO + 84, in: 5 }, { kind: 'teapot', x: 965, h: TWO + 75, in: 6 }
   ].map(({ h, ...k }) => ({ ...k, y: up(h) })),
   places: ['Storage room', 'Furnace room', 'Bathroom', 'Study', 'Outside', "Kids' room", 'Sewing room'],
   placeAt: (x, y) => { const h = 770 - y; return x < 130 ? 4 : h > 404 ? x < 750 ? 5 : 6 : h > 200 ? x < 625 ? 3 : 2 : x < 585 ? 0 : 1; },

@@ -7,6 +7,7 @@ import sys
 module = ast.parse(Path('play/build.py').read_text())
 levels = next(ast.literal_eval(n.value) for n in module.body if isinstance(n, ast.Assign)
               and any(isinstance(t, ast.Name) and t.id == 'LEVELS' for t in n.targets))
+subprocess.run(['node', 'check/paws.js'], check=True)
 for folder, *_ in levels:
     print(f'Checking {folder}', flush=True)
     if folder == 'testroom':

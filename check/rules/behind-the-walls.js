@@ -19,13 +19,13 @@ module.exports = {
     ['pipe chase, going up', [900, up(0)], [up(ONE), 990, 1012]], ['pipe chase, going down', [1000, up(ONE)], [up(115), 960, 1010]],
     ['under the tub, to the left', [1002, up(ONE)], [up(ONE), 820, 870]], ['under the tub, to the right', [850, up(ONE)], [up(ONE), 992, 1012]],
     ['wall vent, bathroom to study', [736, up(ONE + 75)], [up(ONE + 110), 506, 564]], ['wall vent, study to bathroom', [535, up(ONE + 110)], [up(ONE), 690, 880]],
-    ['study window, going out', [300, up(ONE)], [up(276), 62, 112]], ['study window, coming back', [-40, up(182)], [up(ONE), 260, 360]], ["kids' room window, going in", [88, up(276)], [up(TWO), 260, 330]], ["kids' room window, going out", [300, up(TWO)], [up(276), 62, 112]],
+    ['study window, going out', [300, up(ONE)], [up(270), 62, 112]], ['study window, coming back', [-40, up(182)], [up(ONE), 260, 360]], ["kids' room window, going in", [88, up(270)], [up(TWO), 260, 330]], ["kids' room window, going out", [300, up(TWO)], [up(270), 62, 112]],
     ['climbing wall, going up', [0, up(182)], [up(300), -164, -104]], ['swing beam, back to the drainpipe', [-90, up(342)], [up(182), 60, 110]],
     ['tunnel, both ways: right', [300, up(TWO)], [up(TWO), 392, 428]], ['tunnel, both ways: left', [410, up(TWO)], [up(TWO), 260, 320]], ["wall vent, kids' room to sewing room", [660, up(553)], [up(TWO), 820, 900]]
   ],
   /* shortcuts that must stay closed: from a spot, to a floor, while staying inside a box (x0, y0, x1, y1) */
   never: [
-    ['from the flower box straight to the swing beam', [66, up(276)], [up(342), -110, -6], [-102, up(420), 80, up(180)]], ['lawn and swing seat straight up to the swing beam', [0, up(182)], [up(342), -110, -6], [-102, up(420), 91, up(180)]], ['swing seat to the tower, past the climbing wall', [-57, up(208)], [up(300), -164, -104], [-107, up(420), 91, up(180)]],
+    ['from the flower box straight to the swing beam', [66, up(270)], [up(342), -110, -6], [-102, up(420), 80, up(180)]], ['lawn and swing seat straight up to the swing beam', [0, up(182)], [up(342), -110, -6], [-102, up(420), 91, up(180)]], ['swing seat to the tower, past the climbing wall', [-57, up(208)], [up(300), -164, -104], [-107, up(420), 91, up(180)]],
     ['from the rim of the bathtub past the glass screen', [940, up(ONE + 48)], [up(ONE + 40), 770, 788], [762, up(404), 1019, up(ONE + 14)]], ['bathroom floor straight up to the vent', [860, up(ONE)], [up(ONE + 115), 575, 675], [806, up(404), 1019, up(ONE - 2)]],
     ['study floor straight up to the vent', [330, up(ONE)], [up(ONE + 110), 506, 564], [184, up(404), 411, up(ONE - 2)]], ["kids' room floor straight up to the top bunk", [300, up(TWO)], [up(TWO + 125), 524, 698], [184, up(618), 434, up(TWO - 2)]],
     ['sewing room floor straight up to the box', [850, up(TWO)], [up(TWO + 130), 1046, 1118], [800, up(618), 904, up(TWO - 2)]]

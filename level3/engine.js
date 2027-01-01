@@ -1,8 +1,8 @@
 /* Movement. Arrows and one button: jump. Climbing, bouncing and knocking things off need no button at all.
    Positions are art pixels (640 across the screen). step() is one sixtieth of a second. */
 const MOVE = { run: 180, accel: 2000, brake: 800, air: 0.65, jump: 230, boost: 60, hold: 12, gravity: 1800, peak: 80, fall: 340, late: 6, early: 7,
-  bounce: 620, bounceHigh: 710, climb: 100, slide: 130, crumble: 32, back: 130, feet: 8, side: 7, tall: 22, nudge: 6 };
-const EV = { jump: 1, land: 2, bounce: 4, grab: 8, spot: 16, knock: 32, won: 128, crumble: 256 };
+  bounce: 620, bounceHigh: 710, climb: 100, slide: 130, crumble: 32, back: 130, feet: 8, side: 7, tall: 22, nudge: 6, paw: 14, paws: 6 };
+const EV = { jump: 1, land: 2, bounce: 4, grab: 8, spot: 16, knock: 32, won: 128, crumble: 256, paws: 8192 };
 const near = (v, to, by) => v < to ? Math.min(v + by, to) : Math.max(v - by, to);
 /* A washing line sags, so its height depends on where the cat is. */
 const topOf = (p, x) => { if (!p.rope) return p.y; const u = Math.max(0, Math.min(1, (x - p.x0) / (p.x1 - p.x0))); return Math.round(p.y + (p.yEnd - p.y) * u + p.sag * (1 - (2 * u - 1) ** 2)); };
@@ -11,7 +11,7 @@ const copy = s => ({ ...s, off: s.off.slice(), fall: s.fall.slice() });
 /* Walls, floors and ceilings: the wall the cat's body would be inside, if any. */
 const inside = (L, x, y) => { const M = MOVE; for (const w of L.walls) if (x + M.side > w.x0 && x - M.side < w.x1 && y > w.y0 && y - M.tall < w.y1) return w; return null; };
 function step(L, s, k) {
-  const M = MOVE, dt = 1 / 60; s.ev = 0; s.hit = -1; if (s.won) return s;
+  const M = MOVE, dt = 1 / 60; s.ev = 0; s.hit = -1; s.pull = 0; if (s.won) return s;
   const hit = k.jump && !s.was; s.was = !!k.jump; s.t++; s.early = hit ? M.early : s.early > 0 ? s.early - 1 : 0; if (s.free > 0) s.free--;
   const F = M.feet, over = (p, x) => x + F > p.x0 && x - F < p.x1;
   L.plats.forEach((p, i) => { if (p.kind !== 'loose') return; if (s.fall[i] > 0) { if (++s.fall[i] > M.crumble) s.fall[i] = -M.back; } else if (s.fall[i] < 0) s.fall[i]++; else if (s.on === i) { s.fall[i] = 1; s.ev |= EV.crumble; } });
@@ -43,6 +43,10 @@ function step(L, s, k) {
       let best = -1, by = 1e9; L.plats.forEach((p, i) => { if (s.fall[i] < 0 || !over(p, s.x)) return; const t = topOf(p, s.x), slack = p.rope ? 6 : 0; if (y0 <= t + slack && s.y >= t && t < by) { best = i; by = t; } });
       if (best >= 0) { s.y = by; s.ry = 0; const p = L.plats[best]; if (p.kind === 'bounce') { s.vy = -(k.jump ? M.bounceHigh : M.bounce); s.early = 0; s.late = 0; s.ev |= EV.bounce; } else { s.vy = 0; s.on = best; s.late = M.late; s.ev |= EV.land; } }
     }
+    /* paws on the edge: falling, steering for a ledge and only just short of it. The picture's front paws are over it by then, so the cat gets up.
+       paw: how far ahead of its middle they reach, paws: how far its feet may be below the edge. pull: how far it was moved along, which game.js spreads over a few frames */
+    if (s.on < 0 && s.vy >= 0 && k.x) { let b = -1, h = M.paws + 1; L.plats.forEach((p, i) => { if (p.rope || p.kind === 'bounce' || s.fall[i] < 0) return; const e = k.x > 0 ? p.x0 : p.x1, far = k.x * (e - s.x), up = s.y - p.y; if (up >= 0 && up < h && far >= -2 && far <= M.paw && !inside(L, s.x, p.y) && !inside(L, e - k.x * (F - 2), p.y)) { b = i; h = up; } });
+      if (b >= 0) { const p = L.plats[b], x = (k.x > 0 ? p.x0 : p.x1) - k.x * (F - 2); if (k.x * (x - s.x) > 0) { s.pull = x - s.x; s.x = x; s.rx = 0; } s.y = p.y; s.ry = 0; s.vy = 0; s.on = b; s.late = M.late; s.ev |= EV.land | EV.paws; } }
     /* the cat grabs a pipe, rope or curtain by itself when it drops beside one, or whenever up is held */
     let i = -1; if (s.on < 0) { if (s.free === 0 && s.vy >= -40 && k.y <= 0 && Math.abs(s.vx) < 90) i = grab(9, s.y); if (i < 0 && k.y < 0 && s.free === 0) i = grab(12, s.y); } else if (k.y < 0 && !k.x) i = grab(14, s.y - 2);
     if (i >= 0) { if (s.on >= 0) s.y -= 2; s.on = -1; s.climb = i; s.vy = 0; s.hold = 0; s.late = 0; s.ev |= EV.grab; }

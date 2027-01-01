@@ -1,10 +1,10 @@
 /* Movement. Arrows and one button: jump. Climbing, bouncing and knocking things off need no button at all.
    Positions are art pixels (640 across the screen). step() is one sixtieth of a second. */
 const MOVE = { run: 180, accel: 2000, brake: 800, air: 0.65, jump: 230, boost: 60, hold: 12, gravity: 1800, peak: 80, fall: 340, late: 6, early: 7,
-  bounce: 620, bounceHigh: 710, climb: 100, slide: 130, crumble: 32, back: 130, feet: 8, side: 7, tall: 22, nudge: 6,
+  bounce: 620, bounceHigh: 710, climb: 100, slide: 130, crumble: 32, back: 130, feet: 8, side: 7, tall: 22, nudge: 6, paw: 14, paws: 6,
   /* trying out: wall kicks and squeezing */ kickOut: 215, kickLock: 14, kickLate: 7, cling: 90, low: 11, crawl: 105,
   /* things that move under the cat lift it by this much a frame, never in one jump */ lift: 5 };
-const EV = { jump: 1, land: 2, bounce: 4, grab: 8, spot: 16, knock: 32, won: 128, crumble: 256, push: 512, wobble: 1024, squeeze: 2048, kick: 4096 };
+const EV = { jump: 1, land: 2, bounce: 4, grab: 8, spot: 16, knock: 32, won: 128, crumble: 256, push: 512, wobble: 1024, squeeze: 2048, kick: 4096, paws: 8192 };
 /* Some things only exist before or after the cat has knocked something: before: 2 means until thing 2 has moved, after: 2 means once it has come to rest, until: 2 means up to that moment. */
 const live = (q, s) => { const m = s && s.moved || []; return (q.after === undefined || m[q.after] >= (q.wait || 20)) && (q.before === undefined || !m[q.before]) && (q.until === undefined || (m[q.until] || 0) < (q.wait || 20)); };
 const near = (v, to, by) => v < to ? Math.min(v + by, to) : Math.max(v - by, to);
@@ -17,7 +17,7 @@ const inside = (L, x, y, s) => { const M = MOVE, tall = s && s.flat ? M.low : M.
 /* Is there a wall right beside the cat, on side d, that it can kick off? Those are wrapped in scratching-post rope. kick: 1 is rope on the right-hand face, -1 on the left, true on both. */
 const rope = (L, s, d) => L.walls.some(w => w.kick && (w.kick === true || w.kick === -d) && live(w, s) && s.x + d * 3 + MOVE.side > w.x0 && s.x + d * 3 - MOVE.side < w.x1 && s.y - 4 > w.y0 && s.y - 14 < w.y1);
 function step(L, s, k) {
-  const M = MOVE, dt = 1 / 60; s.ev = 0; s.hit = -1; s.push = -1; s.bump = 0; if (s.won) return s; const was = s.y;
+  const M = MOVE, dt = 1 / 60; s.ev = 0; s.hit = -1; s.pull = 0; s.push = -1; s.bump = 0; if (s.won) return s; const was = s.y;
   const hit = k.jump && !s.was; s.was = !!k.jump; s.t++; s.early = hit ? M.early : s.early > 0 ? s.early - 1 : 0; if (s.free > 0) s.free--;
   const F = M.feet, over = (p, x) => x + F > p.x0 && x - F < p.x1;
   L.plats.forEach((p, i) => { if (p.kind !== 'loose') return; if (s.fall[i] > 0) { if (++s.fall[i] > M.crumble) s.fall[i] = -M.back; } else if (s.fall[i] < 0) s.fall[i]++; else if (s.on === i) { s.fall[i] = 1; s.ev |= EV.crumble; } });
@@ -58,6 +58,10 @@ function step(L, s, k) {
       let best = -1, by = 1e9; L.plats.forEach((p, i) => { if (s.fall[i] < 0 || !live(p, s) || !over(p, s.x)) return; const t = topOf(p, s.x), slack = p.rope ? 6 : 0; if (y0 <= t + slack && s.y >= t && t < by) { best = i; by = t; } });
       if (best >= 0) { s.y = by; s.ry = 0; const p = L.plats[best]; if (p.kind === 'bounce') { s.vy = -(k.jump ? M.bounceHigh : M.bounce); s.early = 0; s.late = 0; s.ev |= EV.bounce; } else { s.vy = 0; s.on = best; s.late = M.late; s.lock = 0; s.wlate = 0; s.ev |= EV.land; } }
     }
+    /* paws on the edge: falling, steering for a ledge and only just short of it. The picture's front paws are over it by then, so the cat gets up.
+       paw: how far ahead of its middle they reach, paws: how far its feet may be below the edge. pull: how far it was moved along, which game.js spreads over a few frames */
+    if (s.on < 0 && s.vy >= 0 && k.x && !s.flat && !s.lock) { let b = -1, h = M.paws + 1; L.plats.forEach((p, i) => { if (p.rope || p.kind === 'bounce' || s.fall[i] < 0 || !live(p, s)) return; const e = k.x > 0 ? p.x0 : p.x1, far = k.x * (e - s.x), up = s.y - p.y; if (up >= 0 && up < h && far >= -2 && far <= M.paw && !inside(L, s.x, p.y, s) && !inside(L, e - k.x * (F - 2), p.y, s)) { b = i; h = up; } });
+      if (b >= 0) { const p = L.plats[b], x = (k.x > 0 ? p.x0 : p.x1) - k.x * (F - 2); if (k.x * (x - s.x) > 0) { s.pull = x - s.x; s.x = x; s.rx = 0; } s.y = p.y; s.ry = 0; s.vy = 0; s.on = b; s.late = M.late; s.wlate = 0; s.ev |= EV.land | EV.paws; } }
     /* the cat grabs a pipe, rope or curtain by itself when it drops beside one, or whenever up is held */
     let i = -1; if (s.on < 0) { if (s.free === 0 && s.vy >= -40 && k.y <= 0 && Math.abs(s.vx) < 90) i = grab(9, s.y); if (i < 0 && k.y < 0 && s.free === 0) i = grab(12, s.y); } else if (k.y < 0 && !k.x) i = grab(14, s.y - 2);
     if (i >= 0) { if (s.on >= 0) s.y -= 2; s.on = -1; s.climb = i; s.vy = 0; s.hold = 0; s.late = 0; s.ev |= EV.grab; }

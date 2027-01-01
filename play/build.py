@@ -6,7 +6,7 @@ FONTS='<style>'+''.join(f"@font-face{{font-family:'{n}';font-weight:{w};font-dis
 # folder, number, name, what to say, picture, where the thumbnail is cut from (level x, y), cat pose and where it stands
 LEVELS=[('level1','Level 1','Breakfast time','Get to the box on top of the china cupboard.','home.png',(226,246),'sit0',(317,376)),
         ('level2','Level 2','Out the window','Through the yard and into the greenhouse.','yard.png',(1990,286),'sit0',(2136,402)),
-        ('level3','Level 3','Curtain call','The stairs are gated off, so climb: up the curtain, out over the porch and through the bedrooms.','house.png',(20,310),'sit0',(200,400)),
+        ('level3','Level 3','Curtain call','The stairs are gated off, so climb: up the cat tower, out over the porch and through the bedrooms.','house.png',(20,310),'sit0',(200,400)),
         ('level4','Level 4','Behind the walls','Up a tall house, through its vents and low gaps.','house.png',(880,164),'sit0',(1000,304)),
         ('level5','Level 5','The hollow house','No stairs left. Knock ladders and planks into place to climb to the top.','house.png',(516,410),'sit0',(664,559)),
         ('level7','Level 7','The rainy gap','Between two buildings, jump at a wall and press jump again to kick your way up.','house.png',(500,586),'sit0',(607,708)),
@@ -25,7 +25,7 @@ def thumb(d,pic,at):
 def sheet(d,c):
     """The level's sheet.png with this cat in place of the ginger one."""
     im=Image.open(f'{d}/sheet.png').convert('RGBA'); S=sprites(d)
-    box_strip=Image.open(f"play/cats/{c}-breakfast.png").convert("RGBA") if d in ("level1","level2") else None
+    box_strip=Image.open(f"play/cats/{c}-breakfast.png").convert("RGBA") if d in ("level1","level2","level3") else None
     for p in WHERE:
         if p not in S: continue
         x,y,w,h=S[p]; q=pose(c,p); assert q.size==(w,h),f'{d}: {p} is not the size catsheet.py draws'; im.paste(q,(x,y))

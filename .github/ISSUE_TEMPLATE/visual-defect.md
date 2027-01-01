@@ -26,7 +26,7 @@ Safe public screenshot or private review location; affected region and nearby fe
 - Dependencies, conflicts or blockers:
 - Exact commands, results and safe evidence locator:
 - Remaining work / next action:
-- Approval status (scope / commit+push+PR / merge+Pages / pinned artifact):
+- Approval status (scope / merge, including Pages and pinned artifact):
 
 ## Acceptance criteria
 - [ ] Requested scope completed and unrelated behavior preserved.
@@ -34,5 +34,5 @@ Safe public screenshot or private review location; affected region and nearby fe
 - [ ] Review and owner approval status documented.
 
 - [ ] Root cause investigated, including the same defect in other built levels.
-- [ ] Localized scope, protected pixels and visual review gate verified.
+- [ ] Localized scope, protected pixels and visual review gate (or the small art fix steps) verified.
 - [ ] Gameplay geometry unchanged unless expressly approved.

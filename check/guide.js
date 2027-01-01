@@ -11,7 +11,7 @@ module.exports = {
   /* One new move per level, in this order. Breakable shelves come along with bouncing, because they need no new skill. A level may use what it teaches and everything taught before it. */
   ladder: [
     { level: 'Breakfast time', teaches: 'jump', step: 1 }, { level: 'Out the window', teaches: 'windows', step: 1 }, { level: 'Curtain call', teaches: 'climb', step: 2 },
-    { level: 'Behind the walls', teaches: 'squeeze', step: 2 }, { level: 'The hollow house', teaches: 'knock it into place', step: 2 }, { level: 'Market day', teaches: ['bounce', 'breakable shelf'], step: 2 }, { level: 'The rainy gap', teaches: 'wall kick', step: 3 },
+    { level: 'Behind the walls', teaches: 'squeeze', step: 2 }, { level: 'The hollow house', teaches: 'knock it into place', step: 2 }, { level: 'The box in the window', teaches: ['bounce', 'breakable shelf'], step: 2 }, { level: 'The rainy gap', teaches: 'wall kick', step: 3 },
     { level: 'Over the rooftops', teaches: null, step: 3 }
   ],
   see: { below: 140, wide: 160 }     // the screen shows this far below the cat; a longer drop needs a landing at least this wide

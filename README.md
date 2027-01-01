@@ -20,13 +20,13 @@ The Claude artifact instructions below remain in force.
 
 Both Claude and ChatGPT start with [AGENTS.md](AGENTS.md) from current main; [CLAUDE.md](CLAUDE.md) imports it in Claude Code. Follow its task-routing table and [development workflow](docs/development-workflow.md). Use a focused issue/task branch and pull request. Keep the approved [game plan](https://claude.ai/artifact/1EveYW9Wvnd6idGLd6JCCH) as the design authority.
 
-For painting and visual fixes, follow the [painting guide](art/PAINTING-GUIDE.md), [reference register](docs/art-reference-register.md), [environmental art direction](docs/environment-art-direction.md) and [art review gate](docs/art-review-checklist.md). A passing gameplay check is not visual approval. Keep private reference photos and review evidence out of this public repository. The [owner-supplied urban inspiration collection](docs/art-inspiration/urban/README.md) is a specific documentation-only exception, not production artwork.
+For painting and visual fixes, follow the [painting guide](art/PAINTING-GUIDE.md), [reference register](docs/art-reference-register.md), [environmental art direction](docs/environment-art-direction.md) and [art review gate](docs/art-review-checklist.md). To fix one small thing in a finished picture, use [small art fixes](docs/small-art-fixes.md) instead of the gate. A passing gameplay check is not visual approval. Keep private reference photos and review evidence out of this public repository. The [owner-supplied urban inspiration collection](docs/art-inspiration/urban/README.md) is a specific documentation-only exception, not production artwork.
 
 ## Latest build
 
 **[Cat game (latest build)](https://claude.ai/artifact/MgyaEwPxvd5pNWk6AQRpii)** always holds the newest finished game. The front page shows which build it is. Only Matt can open it unless he shares it.
 
-Update it every time a finished change reaches `main`, always at that same link:
+Update it every time a finished change to the game reaches `main`, always at that same link. Matt's OK to merge covers this too:
 
 1. Get the newest `main`, with nothing uncommitted. Never publish from another branch, or one change can wipe out another. Finished work goes into `main` first, and unfinished work stays out.
 2. Run the checks below, then `python3 play/build.py`.
@@ -47,6 +47,7 @@ A new level appears in the build once it has a line in `LEVELS` in `play/build.p
 | `page` | Over the rooftops |
 | `blockout4` | Level 4, Behind the walls, in plain shapes. Copy it to start a tall house, or a level with squeezing. Its picture has a front layer that goes over the cat |
 | `blockout5` | Level 5, The hollow house, in plain shapes: a house being renovated, where ladders, planks, a tool box and a dust sheet are knocked into place. Copy it to start a level where things fall and make a way. What can fall is in `pushes`, and `after`, `until` and `before` say which floors and walls come and go with it |
+| `blockout6` | Level 6, The box in the window, in plain shapes: an antique shop after closing. Copy it to start a level with bouncing cloth (`awning`), shelves that fall (`wobbly`), or places that stay covered until the cat gets there (`lids` in `blocks.js`). A thing in `pushes` with `side` is a side trip: the check makes sure the box can be reached without it |
 | `blockout7` | Level 7, The rainy gap, in plain shapes: three apartment buildings with two narrow gaps between them, on a rainy evening. Copy it to start a level with wall kicks (`kick` on a wall says which face the cat can kick off) or with solid buildings and only a few open rooms |
 | `testroom` | Test room for three new moves: knock it into place, squeeze and wall kick |
 | `blockout`, `blockout2` | Levels 1 and 2 in plain shapes. Copy `blockout2` to start a level that goes outside, or `blockout` for one that stays in one house |
@@ -57,9 +58,9 @@ A new level appears in the build once it has a line in `LEVELS` in `play/build.p
 
 Each folder has its own copy of `near.js`, all of them the same. It keeps the cat from being drawn through walls and furniture. When a level is drawn, give each wall in `level.js` an `edge`: how far its front is drawn past its right side.
 
-Each folder has its own copy of `engine.js`. There are two versions. `testroom`, `level4`, `level5`, `level7`, `blockout4`, `blockout5` and `blockout7` have the newer one with the three new moves. All the other folders share the older one, so copy a change to every folder that has the same version.
+Each folder has its own copy of `engine.js`. There are two versions. `testroom`, `level4`, `level5`, `level7`, `blockout4`, `blockout5`, `level6`, `blockout6` and `blockout7` have the newer one with the three new moves. All the other folders share the older one, so copy a change to every folder that has the same version.
 
-`level4` and `blockout4` also share `sheet.png` and `sprites.js`, so copy those too. `level5` and `blockout5` have a sheet of their own, with the builders' things (art/sheet5.py). `level7` and `blockout7` share the one from `blockout4` with an iron and a bowl added (art/sheet7.py), and have the same `weather.js` as `level3` and `level4`.
+`level4` and `blockout4` also share `sheet.png` and `sprites.js`, so copy those too. `level5` and `blockout5` have a sheet of their own, with the builders' things (art/sheet5.py), and so do `level6` and `blockout6`, with the antiques (art/sheet6.py). `level7` and `blockout7` share the one from `blockout4` with an iron and a bowl added (art/sheet7.py), and have the same `weather.js` as `level3` and `level4`.
 
 In `testroom`, `blockout3` and `blockout4`, `flat.png` is only the picture for the card on the front page. In `testroom` and `level4`, `sheet.png` includes the flattened cat, which the scripts in `art` can't redraw yet.
 
@@ -71,7 +72,7 @@ Run these from the top folder. The check needs Node. The rest needs Python 3.
 
     pip install -r requirements.txt
     python3 play/build.py             # makes out/Cat game.html, which is not kept in the repo
-    node check/check.js level1        # also level2, level3, level4, level5, level7, blockout3, blockout4, blockout5 or blockout7, or no name for Over the rooftops
+    node check/check.js level1        # also level2, level3, level4, level5, level6, level7, blockout3, blockout4, blockout5, blockout6 or blockout7, or no name for Over the rooftops
     node check/test-room.js           # the test room
-    python3 check/browser.py level1   # also level2, level3, level4, level5, level7, blockout3, blockout4, blockout5, blockout7 or page; needs Chrome
+    python3 check/browser.py level1   # also level2, level3, level4, level5, level6, level7, blockout3, blockout4, blockout5, blockout6, blockout7 or page; needs Chrome
     python3 check/menu.py             # the front page and the cats, after a build; needs Chrome

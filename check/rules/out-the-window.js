@@ -3,7 +3,7 @@ const up = h => 480 - h;
 module.exports = {
   /* the run the demo goes through, in order: name, where to be, frames to rest there */
   route: ({ on, got, L }) => [
-    ['laundry basket', on(up(26), 146, 186), 6], ['iron', got(0), 8], ['dryer', on(up(66), 418, 460), 4], ['laundry window', on(up(98), 500, 514), 14], ['soap on the shelf', got(1), 10], ['laundry window again', on(up(98), 500, 514), 8],
+    ['laundry basket', on(up(26), 146, 186), 6], ['iron', got(0), 8], ['dryer', on(up(66), 418, 460), 4], ['laundry window', on(up(98), 504, 514), 14], ['soap on the shelf', got(1), 10], ['laundry window again', on(up(98), 504, 514), 8],
     ['air conditioner', on(up(60), 600, 644), 4], ['sock on the line', got(2), 2], ['planter', on(up(18), 738, 770), 24], ['wet laundry', on(up(6), 826, 860), 2], ['chair', on(up(15), 972, 996), 2], ['pitcher', got(3), 6], ['second chair', on(up(15), 1112, 1138), 4], ['ketchup', got(4), 8], ['grill', on(up(68), 1240, 1274), 6],
     ['watering can', got(5), 8], ['rain barrel', on(up(50), 1460, 1494), 4], ['greenhouse window', on(up(84), 1530, 1540), 16], ['pot on the bench', got(6), 8], ['plant stand', on(up(48), 1760, 1818), 4], ['raised bed', on(up(34), 1876, 1926), 4], ['low window', on(up(38), 1990, 2000), 12],
     ['compost bin', on(up(34), 2060, 2102), 4], ['lowest gap', on(up(78), 2122, 2160), 4], ['middle gap', on(up(114), 2162, 2196), 4], ['ball on the far side', got(8), 14], ['grass', on(up(-20), 2352, 2400), 2], ['gnome', got(9), 10], ['firewood', on(up(6), 2146, 2168), 2], ['compost bin again', on(up(34), 2060, 2102), 4],

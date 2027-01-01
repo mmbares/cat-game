@@ -1,6 +1,6 @@
 # Art review protocol
 
-This gate is required for every visual change. It verifies objective evidence in the actual candidate checkout; no script can decide whether art is beautiful or whether the owner approves. A blocked check or unresolved visual defect is not ready for acceptance.
+This gate is required for every visual change, except a [small art fix](small-art-fixes.md) that meets every line of that page's test. It verifies objective evidence in the actual candidate checkout; no script can decide whether art is beautiful or whether the owner approves. A blocked check or unresolved visual defect is not ready for acceptance.
 
 ## Scope and stage gates
 
@@ -14,7 +14,7 @@ This gate is required for every visual change. It verifies objective evidence in
 2. **Plan:** inspect [painter commands](../art/README.md), original source and layers. Match local geometry, pattern origin, lighting, materials and masks; identify exact edited source and regenerated output. Get approval for scope expansion and geometry exceptions.
 3. **Implement:** follow [painting guide](../art/PAINTING-GUIDE.md); do not paint unlit geometry over finished art or change lighting metadata to hide defects. Capture two complete generation sequences using the same commands/env; compare output hashes. Inspect unrelated changes.
 4. **Validate:** full scene, actual assembled gameplay at normal size including cat/moving objects/masks, native before/after crop and targeted zoom. Assess each criterion below, inspect the same failure mode across relevant built levels, run full level/browser checks and rebuild whole game. Resolve issues before accepting. Capture actual commands/results and LOOK dispositions; quick checks alone are not final.
-5. **Handoff:** validate the record against the exact candidate checkout. Report evidence, unresolved defects and explicit approval. If blocked/failing, keep draft. Recheck after a changed candidate. No unauthorized commits, PR, merge or artifact publication.
+5. **Handoff:** validate the record against the exact candidate checkout. Report evidence, unresolved defects and explicit approval. If blocked/failing, keep draft. Recheck after a changed candidate. Open the PR by default, but no merge or publication to the pinned artifact without Matt's OK.
 
 ## Required judgments (record pass, fail, or blocked with reason and evidence)
 

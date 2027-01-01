@@ -213,14 +213,11 @@ def deliver(name,png,T):
         for p,x,y in json.loads(posts.group(1).replace("'",'"')): a,b,w,h=spr[p]; q=sh[b:b+h,a:a+w]; m=q[...,3]>0; q[m,:3]=new[y:y+h,x-left:x-left+w][m]
         cv2.imwrite(f'{d}/sheet.png',sh,[cv2.IMWRITE_PNG_COMPRESSION,9])
 def main(names):
-    if 'level1' in names:
-        subprocess.run(['node','art/breakfast.js'],cwd=GAME,check=True)
-        names=[n for n in names if n!='level1']
-        if not names: return
-    if "level2" in names:
-        subprocess.run(["node", "art/window.js"], cwd=GAME, check=True)
-        names = [n for n in names if n != "level2"]
-        if not names: return
+    first='--first-painting' in names; names=[n for n in names if n!='--first-painting']; OBJ=('level1','level2')+(() if first else ('level3','level4'))
+    for n in OBJ:          # made of separate objects. level3 or level4 --first-painting: paints that level in one piece again, without any later fix to its objects
+        if n in names: subprocess.run(['node','art/assemble.js',n],cwd=GAME,check=True)
+    names=[n for n in names if n not in OBJ]
+    if not names: return
     me=os.path.abspath(__file__)
     with tempfile.TemporaryDirectory() as T:
         def run(cwd,canvas,left,*a): subprocess.run([sys.executable,*a],cwd=cwd,check=True,stdout=subprocess.DEVNULL,env={**os.environ,'CANVAS':canvas,'LEFT':str(left),'OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1'})
@@ -241,4 +238,4 @@ if __name__=='__main__':
     if a[:1]==['--paint']: paint(a[1],a[2],int(a[3]))
     elif a[:1]==['--relight']: relight(*a[1:])
     else:
-        assert set(a)<=set(LEVELS),f'levels: {list(LEVELS)}'; main(a or list(LEVELS))
+        assert set(a)-{'--first-painting'}<=set(LEVELS) and (a!=['--first-painting']),f'levels: {list(LEVELS)}'; main(a or list(LEVELS))

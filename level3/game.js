@@ -68,13 +68,13 @@ const BENCH = L.plats.map((p, i) => /porch bench/.test(p.use) ? i : -1).filter(i
 function chimes() { const on = BENCH.includes(s.on); if (on && !sat && ring < 40) { ring = 150; rung++; TONES.forEach((f, i) => beep(f, f * .995, .9, 'sine', .05, i * .11 + (i % 2) * .05)); } sat = on || sat && s.on < 0 && s.climb < 0; if (ring > 0) ring--; }
 function drawChimes(X, Y) {
   const [x, h] = L.chimes, a = X(x), b = Y(FLOOR - h), amp = calm ? 0 : ring / 150 * 5, K = '#16222c', r = (x0, y0, w, h, c) => { v.fillStyle = c; v.fillRect(R(x0), R(y0), w, h); };
-  r(a, b, 1, 9, K); r(a - 13, b + 9, 27, 5, K); r(a - 12, b + 10, 25, 3, '#a5714d'); r(a - 12, b + 10, 25, 1, '#edc08e');
-  for (let i = 0; i < 5; i++) { const n = [17, 23, 28, 21, 15][i], q = a - 11 + i * 5, d = Math.sin(T / 4 + i * 1.7) * amp; r(q + 1 + d * .3, b + 14, 1, 4, K); r(q - 1 + d, b + 18, 5, n + 2, K); r(q + d, b + 19, 3, n, '#c4d0d2'); r(q + d, b + 19, 1, n, '#ffffff'); r(q + 2 + d, b + 19, 1, n, '#7d9096'); }
+  r(a, b, 1, 9, K); r(a - 13, b + 9, 27, 5, K); r(a - 12, b + 10, 25, 3, '#874529'); r(a - 12, b + 10, 25, 1, '#ffd186');
+  for (let i = 0; i < 5; i++) { const n = [17, 23, 28, 21, 15][i], q = a - 11 + i * 5, d = Math.sin(T / 4 + i * 1.7) * amp; r(q + 1 + d * .3, b + 14, 1, 4, K); r(q - 1 + d, b + 18, 5, n + 2, K); r(q + d, b + 19, 3, n, '#e6ab54'); r(q + d, b + 19, 1, n, '#fff6c0'); r(q + 2 + d, b + 19, 1, n, '#8d4c34'); }
 }
 /* ---------- knock-offs ---------- */
-const CRUMBS = { mug: ['#4f82a8', '#8fbdd4', '#fbf0d6'], vase: ['#54bdb0', '#a9e6d8', '#f6a8b6'], globe: ['#a9d6de', '#fffdf0', '#d9695a'], clock: ['#d9695a', '#fffdf0', '#e8b95c'], teapot: ['#f0bc4e', '#ffdc86', '#fbf0d6'], pot: ['#c4694c', '#5e9350', '#7a4f35'], photo: ['#a5714c', '#cfe8ea', '#fffdf0'], piggy: ['#f6a8b6', '#e8b95c', '#ffdc86'] };
-/* these do not break. They drop, bounce a little and stay where they land: [how bouncy, how far it ends up turned]. The metronome ends up on its side */
-const WHOLE = { metronome: [.2, 1.57] }; let lies = [];
+const CRUMBS = { cookies: ['#e0b354', '#b8433c', '#8a5635'], mug: ['#4f82a8', '#8fbdd4', '#fbf0d6'], mill: ['#c98f5a', '#f6d3a0', '#3a3430'], fruit: ['#4f82a8', '#8fbf56', '#f09c4b'], photo: ['#a5714c', '#cfe8ea', '#fffdf0'], lamp: ['#f0bc4e', '#3f8f76', '#ffdc86'], vase: ['#54bdb0', '#a9e6d8', '#f6a8b6'], clock: ['#d9695a', '#fffdf0', '#e8b95c'], rings: ['#4a93c4', '#5e9350', '#f09c4b'], piggy: ['#f6a8b6', '#e8b95c', '#ffdc86'] };
+/* these do not break. They drop, bounce a little and stay where they land: [how bouncy, how far it ends up turned]. The radio ends up on its side and the watering can on its foot */
+const WHOLE = { radio: [.15, 1.57], watering: [.3, 6.28] }; let lies = [];
 function knock(i) { const t = L.knocks[i], g = tumble(L, t, Math.sign(t.x - s.x) || s.face); drops.push({ k: t.kind, x: t.x, y: t.y + (t.hung ? SPR[t.kind][3] - 6 : 0), top: t.y + (t.hung ? SPR[t.kind][3] - 6 : 0), d: g.d, edge: g.edge, to: g.to, floor: g.floor, vy: -70, r: 0, t: 0 }); if (s.on >= 0) batT = 14; beep(520, 340, .07, 'square', .03); show(true); }
 function fallen() {
   for (const q of drops) {

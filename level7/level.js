@@ -10,15 +10,18 @@ const FLOOR = 950, up = h => FLOOR - h;
 const A = [100, 508, 626, 3], B = [580, 1086, 626, 3], C = [1158, 1730, 826, 4], ONE = 200, TWO = 400, THREE = 600;
 /* look says what kind of thing it is, and holds what stands on it */
 const P = (x0, x1, h, use, look = 'none', holds = '') => ({ x0, x1, y: up(h), kind: '', use, look, holds }), W = (x0, h1, x1, h0, use, kick = 0, why = '', edge = 1, side = 0) => ({ x0, y0: up(h1), x1, y1: up(h0), use, why, edge, side, ...(kick && { kick }) });
+/* A window sill is 18 deep, about as wide as the cat with its paws together, so the wall under it is no thicker than that where the cat is. Above the ground it stands at the
+   outside of the wall, because that is what the cat kicks off. What is drawn stays as thick as the rest of the wall: FAR for a wall whose front is drawn past it on the right, NIGH for one that is its own front */
+const FAR = ['', 37, 0], NIGH = ['', 1, -20];
 /* the rooms that are open to us: left and right end of the floor, its height, and the height of the sills of the windows on the left and the right */
 const ROOMS = [{ x0: 154, x1: 454, h: 0, r: 42 }, { x0: 634, x1: 1032, h: ONE, l: 242, r: 242 }, { x0: 634, x1: 1032, h: TWO, l: 442, r: 442 }, { x0: 1212, x1: 1570, h: 0, l: 42 }, { x0: 1212, x1: 1610, h: THREE, l: 642 }];
 const LEVEL = {
   name: 'The rainy gap',
   left: -60, w: 1800, h: 1010, x0: 110, x1: 1700, top: up(768),          // nothing lets the cat get higher than top, so the roof on the right needs no floor
   plats: [
-    P(154, 454, 0, 'flower shop floor', 'floor'), P(508, 580, 0, 'ground between the buildings', 'floor'), P(1086, 1158, 0, 'ground between the buildings', 'floor'), P(634, 1032, ONE, 'kitchen floor', 'floor'), P(634, 1032, TWO, 'bedroom floor', 'floor'), P(1212, 1570, 0, 'laundry room floor', 'floor'), P(1212, 1610, THREE, 'living room floor', 'floor'),
+    P(154, 454, 0, 'flower shop floor', 'floor'), P(472, 580, 0, 'ground between the buildings', 'floor'), P(1086, 1158, 0, 'ground between the buildings', 'floor'), P(598, 1068, ONE, 'kitchen floor', 'floor'), P(598, 1068, TWO, 'bedroom floor', 'floor'), P(1176, 1570, 0, 'laundry room floor', 'floor'), P(1176, 1610, THREE, 'living room floor', 'floor'),
     // the windows, and what is in the gaps
-    P(454, 508, 42, 'flower shop window sill'), P(580, 634, 242, 'kitchen window sill'), P(1032, 1086, 242, 'kitchen window sill'), P(1032, 1086, 442, 'bedroom window sill'), P(580, 634, 442, 'bedroom window sill'), P(1158, 1212, 42, 'laundry room window sill'), P(1158, 1212, 642, 'living room window sill'),
+    P(454, 472, 42, 'flower shop window sill'), P(580, 598, 242, 'kitchen window sill'), P(1068, 1086, 242, 'kitchen window sill'), P(1068, 1086, 442, 'bedroom window sill'), P(580, 598, 442, 'bedroom window sill'), P(1158, 1176, 42, 'laundry room window sill'), P(1158, 1176, 642, 'living room window sill'),
     P(508, 580, TWO + 30, 'fire escape'), P(1086, 1158, THREE, 'fire escape'), P(1126, 1158, 122, 'rain cover over the laundry window'),
     // flower shop
     P(236, 304, 44, 'flower table', 'flowers'), P(334, 382, 64, 'tall flower table', 'table'), P(414, 446, 42, 'flower crate', 'crate'),
@@ -37,10 +40,10 @@ const LEVEL = {
      Plain walls, floors and roofs explain themselves. kick: the cat can kick off its right face (1), its left face (-1) or both (true) */
   walls: [
     W(-60, 0, 1800, -40, 'pavement'),
-    W(100, 626, 508, 176, 'flower shop wall', 1), W(100, 176, 154, 0, 'flower shop wall'), W(454, 176, 508, 108, 'flower shop wall', 1), W(454, 42, 508, 0, 'flower shop wall', 1),
-    W(580, 200, 1086, 0, 'middle wall', true), W(580, 242, 634, 200, 'kitchen wall', -1), W(1032, 242, 1086, 200, 'kitchen wall', 1), W(580, 442, 634, 308, 'kitchen wall', -1), W(1032, 442, 1086, 308, 'kitchen wall', 1), W(634, 400, 1032, 376, 'bedroom floor'),
+    W(100, 626, 508, 176, 'flower shop wall', 1), W(100, 176, 154, 0, 'flower shop wall'), W(454, 176, 508, 108, 'flower shop wall', 1), W(454, 42, 472, 0, 'flower shop wall', 1, ...FAR),
+    W(580, 200, 1086, 0, 'middle wall', true), W(580, 242, 598, 200, 'kitchen wall', -1, ...FAR), W(1068, 242, 1086, 200, 'kitchen wall', 1, ...NIGH), W(580, 442, 598, 400, 'bedroom wall', -1, ...FAR), W(580, 400, 634, 308, 'kitchen wall', -1), W(1068, 442, 1086, 400, 'bedroom wall', 1, ...NIGH), W(1032, 400, 1086, 308, 'kitchen wall', 1), W(634, 400, 1032, 376, 'bedroom floor'),
     W(580, 576, 634, 508, 'bedroom wall', -1), W(1032, 576, 1086, 508, 'bedroom wall', 1), W(580, 626, 1086, 576, 'middle roof', true),
-    W(1158, 42, 1212, 0, 'laundry room wall', -1), W(1158, 642, 1212, 108, 'right wall', -1), W(1212, 600, 1730, 176, 'right wall'), W(1570, 176, 1730, 0, 'laundry room wall'), W(1158, 776, 1212, 708, 'living room wall', -1), W(1610, 776, 1730, 600, 'living room wall'), W(1158, 826, 1730, 776, 'right roof', -1),
+    W(1158, 42, 1176, 0, 'laundry room wall', -1, ...FAR), W(1158, 642, 1176, 600, 'living room wall', -1, ...FAR), W(1158, 600, 1212, 108, 'right wall', -1), W(1212, 600, 1730, 176, 'right wall'), W(1570, 176, 1730, 0, 'laundry room wall'), W(1158, 776, 1212, 708, 'living room wall', -1), W(1610, 776, 1730, 600, 'living room wall'), W(1158, 826, 1730, 776, 'right roof', -1),
     W(508, 430, 580, 422, 'fire escape', 0, 'the way out for the people upstairs', 0), W(1086, 600, 1158, 592, 'fire escape', 0, 'the way out for the people upstairs', 0), W(1126, 122, 1158, 114, 'rain cover', 0, 'keeps the rain out of the open laundry window', 15, 15),
     W(100, 792, 262, 626, 'stair hut', 0, 'the stairs to the roof come out in it', 15, 15),
     // furniture that is solid down to the floor: the cat goes over it, never through it
@@ -50,7 +53,9 @@ const LEVEL = {
   gaps: [], climbs: [],
   between: [[A[1], B[0]], [B[1], C[0]]],          // the two gaps
   /* where the cat walks in front of the furniture: see lane in near.js */
-  lanes: [[226, 396, up(0), 8], [630, 800, up(ONE), 8], [876, 1040, up(ONE), 8], [630, 712, up(TWO), 8], [944, 1036, up(TWO), 8], [1280, 1456, up(0), 8], [1212, 1302, up(THREE), 8]],
+  lanes: [[226, 396, up(0), 8], [598, 800, up(ONE), 8], [876, 1068, up(ONE), 8], [598, 712, up(TWO), 8], [944, 1068, up(TWO), 8], [1280, 1456, up(0), 8], [1176, 1302, up(THREE), 8],
+    // on a sill at the near end of its wall the cat stands at the front of what is drawn
+    [1068, 1086, up(242), 9], [1068, 1086, up(442), 9], ...[[454, 42], [580, 242], [580, 442], [1158, 42], [1158, 642]].map(([x, h]) => [x, x + 18, up(h), 4])],
   knocks: [
     { kind: 'can', x: 284, h: 44, in: 0 }, { kind: 'pot', x: 358, h: 64, in: 0 }, { kind: 'teapot', x: 706, h: ONE + 60, in: 1 }, { kind: 'bowl', x: 918, h: ONE + 44, in: 1 }, { kind: 'mug', x: 975, h: TWO + 42, in: 2 }, { kind: 'globe', x: 682, h: TWO + 42, in: 2 },
     { kind: 'pot', x: 812, h: 654, in: 3 }, { kind: 'iron', x: 1426, h: 102, in: 4 }, { kind: 'vase', x: 1270, h: THREE + 42, in: 5 }
@@ -58,7 +63,7 @@ const LEVEL = {
   places: ['Flower shop', 'Kitchen', 'Bedroom', 'Outside', 'Laundry room', 'Living room'],
   placeAt: (x, y) => { const h = 950 - y; return x < 481 && h < 176 ? 0 : x > 607 && x < 1059 && h >= 200 && h < 600 ? h < 400 ? 1 : 2 : x > 1185 ? h < 176 ? 4 : 5 : 3; },
   /* where R takes you. door: a place on a roof, not an open window */
-  spots: [{ x: 196, h: 0, face: 1 }, { x: 481, h: 42, face: 1 }, { x: 607, h: 242, face: 1 }, { x: 1059, h: 242, face: 1 }, { x: 1059, h: 442, face: -1 }, { x: 607, h: 442, face: -1 }, { x: 640, h: 626, face: 1, door: true }, { x: 1185, h: 42, face: 1 }, { x: 1185, h: 642, face: 1 }].map(({ h, ...s }) => ({ ...s, y: up(h) })),
+  spots: [{ x: 196, h: 0, face: 1 }, { x: 463, h: 42, face: 1 }, { x: 589, h: 242, face: 1 }, { x: 1077, h: 242, face: 1 }, { x: 1077, h: 442, face: -1 }, { x: 589, h: 442, face: -1 }, { x: 640, h: 626, face: 1, door: true }, { x: 1167, h: 42, face: 1 }, { x: 1167, h: 642, face: 1 }].map(({ h, ...s }) => ({ ...s, y: up(h) })),
   starts: [{ name: 'Flower shop', spot: 0 }, { name: 'Second gap', spot: 3 }, { name: 'Bedroom window', spot: 5 }],
   pigeons: [[858, 626], [886, 626], [1010, 626]], reacts: ['the pigeons on the roof fly off when the cat comes near'],
   goal: [1330, up(THREE + 26), 1380, up(THREE)], keep: { spot: 8, x: 1254, y: up(THREE + 42) },

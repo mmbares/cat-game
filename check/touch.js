@@ -49,3 +49,4 @@ for (const dir of fs.readdirSync('.')) {
 }
 assert(count>0);
 console.log('PASS touch controls in ' + count + ' level copies');
+require('./shared.js');

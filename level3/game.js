@@ -27,7 +27,7 @@ function buttons() { const k = { x: (held.l && held.r ? lastX : held.r - held.l)
   addEventListener('blur', reset); addEventListener('pagehide', reset); addEventListener('resize', reset);
   document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
 }
-/* ---------- game controller: stick or D-pad to move, A, B or X to jump, Y or View to go back to the last window or door ---------- */
+/* ---------- game controller: stick or D-pad to move, A, B or X to jump, Y or View to go back to the last window ---------- */
 const pad = { x: 0, y: 0, jump: false, was: [], side: 0, mute: true };          // mute: a button that is already down when the level starts is not a jump
 function controller() {
   let p = null; for (const w of [window, parent]) try { p = p || [...w.navigator.getGamepads()].find(q => q && q.connected && q.buttons.length > 3) || null; } catch (e) {}          // some pages may not read controllers

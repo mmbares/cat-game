@@ -38,7 +38,7 @@ const LEVEL = {
     ...SOLID.map(([x0, x1, h, tall, use, , look]) => P(x0, x1, h + tall, use, look)),
     ...mouldings(),
     // up the front
-    P(56, 126, 46, 'street bench', 'bench'), P(150, 190, 96, 'newspaper stand', 'stand'), awning(240, 370, 146, 238, 'shop awning'), P(330, 370, ONE + 6, 'flower box', 'flowerbox'), P(370, 424, ONE + SILL, 'parlor window sill', 'sill'), P(370, 424, TWO + SILL, 'storeroom window sill', 'sill'),
+    P(56, 126, 46, 'street bench', 'bench'), P(150, 190, 96, 'newspaper stand', 'stand'), awning(240, 370, 146, 238, 'shop awning'), P(370, 424, ONE + SILL, 'parlor window sill', 'sill'), P(370, 424, TWO + SILL, 'storeroom window sill', 'sill'),
     // the secret parlor
     P(544, 604, ONE + 46, 'parlor table', 'table'), P(800, 828, ONE + 40, 'piano stool', 'table'), P(850, 940, ONE + 84, 'upright piano', 'piano'), P(1042, 1104, ONE + 140, 'parlor bookcase', 'books', { holds: 'books' }), wobbly(964, 1020, 112, ONE),
     // the china storeroom
@@ -59,7 +59,7 @@ const LEVEL = {
     // the drop ceiling, the wall under it, and what hangs in the space on top of it
     ...[[424, hole2[0]], [hole2[1], hole1[0]], [hole1[1], 1130]].map(([a, b]) => W(a, TILES, b, TILES - 24, 'drop ceiling', '', 0, 0, { look: 'none' })), W(...[hole1[0], TILES, hole1[1], TILES - 24], 'loose ceiling tile', 'the damp has bent its frame', 0, 0, { look: 'none', before: 1 }), W(hole2[0], TILES, hole2[1], TILES - 24, 'second loose ceiling tile', 'the damp has bent its frame', 0, 0, { look: 'none', until: 2, wait: 12 }),
     W(770, TILES - 24, 824, 0, 'wall between the showroom and the repair room'), W(duct[0], ONE - 24, duct[1], TILES + 14, 'air duct', 'it brings warm air to both rooms', 0, 0, { look: 'none' }), W(424, ONE - 24, hole2[0], TILES, 'fan of the air duct and its casing', 'it blows the air through the duct', 0, 0, { look: 'none' }),
-    W(330, ONE + 6, 370, ONE - 14, 'flower box', 'the owner grows geraniums', 0, 0, { look: 'none' }), W(514, 118, 522, 0, 'back of the display window', 'it hides the shop from the street', 15, 15),
+    W(514, 118, 522, 0, 'back of the display window', 'it hides the shop from the street', 15, 15),
     W(374, ONE + HEAD, 382, ONE + SILL, 'parlor window', 'it is shut for the night, but its catch is worn', 0, 0, { look: 'none', until: 0, wait: 14 }),
     ...SOLID.map(([x0, x1, h, tall, use, why]) => W(x0, h + tall, x1, h, use, why, 15, 15))
   ],
@@ -84,7 +84,7 @@ const LEVEL = {
   places: ['Street', 'Secret parlor', 'China storeroom', 'Back yard', 'Repair room', 'Above the ceiling', 'Showroom'],
   placeAt: (x, y) => { const h = FLOOR - y; return x < 397 ? 0 : x > 1157 ? 3 : h > TWO - 40 ? 2 : h > ONE - 30 ? 1 : h >= TILES - 4 ? 5 : x < 797 ? 6 : 4; },
   /* where R takes you. door: a place indoors, not an open window */
-  spots: [{ x: 216, y: up(0), face: 1 }, { x: 350, y: up(ONE + 6), face: 1, door: true }, { x: 397, y: up(TWO + SILL), face: 1 }, { x: 916, y: up(TWO), face: 1, door: true }, { x: 1157, y: up(TWO + SILL), face: 1 }, { x: 1204, y: up(280), face: 1, door: true }, { x: 1157, y: up(44), face: -1 }, { x: 868, y: up(TILES), face: -1, door: true }, { x: 720, y: up(0), face: -1, door: true }],
+  spots: [{ x: 216, y: up(0), face: 1 }, { x: 240, y: up(300), face: 1 }, { x: 397, y: up(TWO + SILL), face: 1 }, { x: 916, y: up(TWO), face: 1, door: true }, { x: 1157, y: up(TWO + SILL), face: 1 }, { x: 1204, y: up(280), face: 1, door: true }, { x: 1157, y: up(44), face: -1 }, { x: 868, y: up(TILES), face: -1, door: true }, { x: 720, y: up(0), face: -1, door: true }],
   /* moved: what is already down when somebody starts there */
   starts: [{ name: 'Street', spot: 0 }, { name: 'China storeroom', spot: 2 }, { name: 'Repair room window', spot: 6 }],
   pigeons: [[1290, 280, -1], [1236, 510, 1]], cuckoo: { x: 676, h: 118, room: 6 }, reacts: ['the pigeons on the fire escape fly off when the cat comes near', 'the cuckoo pops out of its clock when the cat drops into the showroom'],

@@ -1,9 +1,10 @@
 // Puts a painted level together from separate objects. Run from the project root:
-//   node art/assemble.js level1      (or level2)
+//   node art/assemble.js level1      (or level2 or level3)
 // In art/objects/<level>, room.png is the place with nothing in it. Every other picture there is one object with its own soft shadow, on a see-through ground.
-// layout.json lists them from the back to the front, with the place of the top left corner in picture pixels (world x + 36).
+// layout.json lists them from the back to the front, with the place of the top left corner in picture pixels (world x + 36, or + 170 in level3).
 // To fix an object, change only its picture. To move it, change its x and y. Then run this again.
 // The pictures are stored before the final light, which finish puts over the whole level, so an object never needs its own.
+// Level 3 has no such step: its pictures already have the colors of the game.
 const fs = require('fs'), { execFileSync } = require('child_process');
 const convert = (args, input) => execFileSync('convert', args, { input, maxBuffer: 64e6 });
 const size = file => { const b = fs.readFileSync(file); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
@@ -79,6 +80,15 @@ const finish = {
       for (let r = 0; r < h; r++) for (let i = 0; i < w; i++) { const k = 4 * ((b + r) * SW + a + i), q = 3 * ((py + r) * W + px + 36 + i); if (sheet[k + 3]) out.copy(sheet, k, q, q + 3); }
     }
     save('rgb', 'level2/yard.png', out, 'PNG24', W, H); save('rgb', 'check/light/level2.png', gain, 'PNG24', W, H); save('rgba', 'level2/sheet.png', sheet, 'PNG32', SW, SH);
+  },
+  level3({ out, W, H }) {
+    save('rgb', 'level3/house.png', out, 'PNG24', W, H);
+    // What goes over the cat (front.png: walls, gates and posts, near.png: sofa and bed) is cut out of the finished picture, in the shapes those files have.
+    for (const file of ['level3/front.png', 'level3/near.png']) {
+      const over = convert([file, '-depth', '8', 'rgba:-']);
+      for (let k = 0; k < W * H; k++) if (over[4 * k + 3]) out.copy(over, 4 * k, 3 * k, 3 * k + 3);
+      save('rgba', file, over, 'PNG32', W, H);
+    }
   }
 };
 

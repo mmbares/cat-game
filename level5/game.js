@@ -1,4 +1,4 @@
-/* Reads the controls, keeps score and draws the cat and the things it can knock. The movement lives in engine.js, the pictures are painted by art/house5.py: house.png
+/* Reads the controls, keeps score and draws the cat and the things it can knock. The movement lives in engine.js, the pictures are put together by art/assemble.js: house.png
    behind the cat, front.png and near.png over it. What moves is drawn by things.js. */
 {
 const $ = id => document.getElementById(id), L = LEVEL, calm = matchMedia('(prefers-reduced-motion: reduce)').matches, coarse = matchMedia('(pointer:coarse)').matches;

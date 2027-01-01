@@ -37,22 +37,15 @@ Move plus one jump button. No enemies; knock-offs are the only collectibles; eac
 Matt approves each step before the next one begins. Nothing playable is built before step 3.
 
 1. **Themes.** Propose a few structural themes, meaning the shape of the journey, such as starting in the basement, climbing to an upper bedroom from outside, or starting in a house and climbing outside. Give each a simple sketch. Matt picks one.
-2. **Layouts.** Draw four different layouts of that theme as pictures, with each section labeled by its job (see the design checks below). Matt picks one.
+2. **Layouts.** Draw four different layouts of that theme as pictures, with each section labeled by its job (see the [design checks](design-checks.md)). Matt picks one.
 3. **Plain shapes.** Build it as described below. Matt plays it and approves the layout.
 4. **Painting.** Only after that approval.
 
 Every level has its own signature: a place, a mood (time of day, light and weather) and one memorable feature that no other level uses. The game plan lists them. Avoid another cutaway house on the right with a yard on the left under a plain blue sky.
 
-## Design checks from outside reading
+## Design checks
 
-These add to the level design guide in the game plan, which already covers forgiveness, level shape and difficulty. They are for new layouts and new moves; do not use them to reopen an approved level. Sources are listed [below](#sources-for-the-design-checks).
-
-- **Label the route.** Give every section of a layout one job from the guide's level shape: open, introduce, practice, twist, breathe, peak or payoff. Name the object that does it, such as "twist: the same vent, but it comes out above the room". A section with no job, or the same job done the same way twice, is the first thing to cut.
-- **Make the twist change how the move is used.** A wider gap is more practice, not a twist. A twist asks the player to think about the move differently, and the last stretch lets them show they have learned it.
-- **Play a new move as a toy first.** Before a new or retuned move goes into a level, put it in `testroom` among varied objects and let Matt play with no goal. If it is not fun there, fix the move before designing around it. Every action needs an immediate response the player can see and hear, with weight that suits the object.
-- **Describe a jump before tuning it.** For ordinary level work, move the platform, not the physics. Matt is open to revisiting movement at some point, but only as its own task that he starts. Then, or for a new jump, first agree on its height, distance and time to the top, then change the numbers to match and let the level check measure the result. Any change to shared movement means rechecking every level in that engine version.
-- **Widen the window on every new move.** For each new move, write down how early, how late and how far off the player can be and still succeed. Late presses, early presses and near misses should all count.
-- **Go from sheltered to open to sheltered.** Put rest spots somewhere that feels tucked in, such as under a table, in a window or behind a chimney, with the next stretch in view. Pass through somewhere tight just before a big space, so it feels bigger. The shelter must still be something that belongs there.
+For a new layout, a new move or a retune, work through the [design checks](design-checks.md). They turn ideas from game design books and talks into steps with something to show for each. Skip them for art fixes and small corrections.
 
 ## Deliver a blockout
 
@@ -60,13 +53,3 @@ These add to the level design guide in the game plan, which already covers forgi
 2. Start with the applicable plain-shape template documented in the [level check guide](../check/README.md). Define the level's rules and one introduced mechanic; make barriers visible and routes recoverable. Keep the route labels up to date.
 3. Test reachability, saved run, difficulty, and browser behavior. Inspect actual gameplay and document LOOK advisories. Offer Matt a [playtest](playtesting.md) while changes are still cheap. Obtain layout approval before painting.
 4. Hand off the exact approved commit, level folder, geometry/collision/anchor invariants, title, mechanic, source paths, demo/test output and open defects. Keep blockout and painter work on their own branches and coordinate any geometry change.
-
-## Sources for the design checks
-
-None of the books was available in full. "Author's article" means the author's own article or excerpt was read through a tool that summarizes pages. "Secondhand" means only someone else's account or a session description was available. Check the original before relying on a detail.
-
-- Label the route, and the twist: Koichi Hayashida's stage structure, [quoted by Nintendo Life](https://www.nintendolife.com/news/2012/04/super_mario_3d_land_director_shares_level_design_inspirations). Secondhand, as is the Game Maker's Toolkit video on Super Mario 3D World, through [GIGAZINE's summary](https://gigazine.net/gsc_news/en/20160920-super-mario-3d-world-4-step-level-design).
-- New move as a toy, and immediate response: Steve Swink's articles [Principles of Virtual Sensation](https://www.gamedeveloper.com/design/principles-of-virtual-sensation) and [Game Feel: The Secret Ingredient](https://www.gamedeveloper.com/design/game-feel-the-secret-ingredient). Author's articles, not his book *Game Feel*.
-- Describe a jump first: Kyle Pittman's GDC 2016 talk [Building a Better Jump](https://gdcvault.com/play/1023148/). Secondhand, from the session description.
-- Widen the window: Maddy Thorson, [Celeste & Forgiveness](https://maddymakesgames.com/articles/celeste_and_forgiveness/index.html). Author's article.
-- Sheltered to open: Christopher Totten, [Designing Better Levels Through Human Survival Instincts](https://gamedeveloper.com/design/designing-better-levels-through-human-survival-instincts) and [excerpts from *An Architectural Approach to Level Design*](https://gamedeveloper.com/design/excerpts-from-an-architectural-approach-to-level-design). Author's article and excerpt.

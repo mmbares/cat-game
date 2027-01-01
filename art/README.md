@@ -31,12 +31,12 @@ These are raw construction/source commands, not final scene entry points. Use th
     CANVAS=640x360 python3 art/sheet2.py
     CANVAS=2456x710 LEFT=170 python3 art/house3.py
     CANVAS=1580x830 LEFT=340 python3 art/house4.py
-    CANVAS=1630x890 LEFT=230 python3 art/house5.py
+    node art/assemble.js level5
     CANVAS=1860x1010 LEFT=60 python3 art/house7.py
 
-The first three make Over the rooftops source art. The legacy home1.py and home2.py commands are for reconstruction only; do not use their raw outputs as the current finished Levels 1/2. house3.py is the first painting of Curtain call, house4.py is the first painting of Behind the walls, house5.py makes The hollow house and house7.py makes The rainy gap: house.png behind the cat, and front.png (walls) and near.png (furniture) over it. Whatever is nearer than the cat goes over it. In a room, paint things from right to left: a thing stands in front of the left side of its right-hand neighbour.
+The first three make Over the rooftops source art. The legacy home1.py and home2.py commands are for reconstruction only; do not use their raw outputs as the current finished Levels 1/2. house3.py is the first painting of Curtain call, house4.py is the first painting of Behind the walls, house5.py is the first painting of The hollow house and house7.py makes The rainy gap: house.png behind the cat, and front.png (walls) and near.png (furniture) over it. Whatever is nearer than the cat goes over it. In a room, paint things from right to left: a thing stands in front of the left side of its right-hand neighbour.
 
-Curtain call and Behind the walls are now made of separate objects. See [Separate objects](#separate-objects). Their first paintings, in one piece, came from house3.py and house4.py with the light of mood.py. Those scripts are kept as the source of the objects, but a change there no longer reaches the level. `python3 art/mood.py level3 --first-painting` (or `level4`) brings the first painting back and undoes every later fix to the objects, so do not use it for a fix.
+Curtain call and Behind the walls are now made of separate objects. See [Separate objects](#separate-objects). Their first paintings, in one piece, came from house3.py and house4.py with the light of mood.py. Those scripts are kept as the source of the objects, but a change there no longer reaches the level. `python3 art/mood.py level3 --first-painting` (or `level4`) brings the first painting back and undoes every later fix to the objects, so do not use it for a fix. The hollow house is made of separate objects too. Its first painting is `CANVAS=1630x890 LEFT=230 python3 art/house5.py --first-painting`, with the same warning.
 
 In Curtain call, furniture that the cat jumps up in front of stands back against the wall (set_back in house3.py). Furniture that the cat sits in is solid, with its near half over the cat.
 
@@ -60,18 +60,19 @@ How the cat goes with the furniture, in every level:
 
 ## Separate objects
 
-Breakfast time (`level1`), Out the window (`level2`), Curtain call (`level3`) and Behind the walls (`level4`) are built this way. `art/objects/level1`, `level2`, `level3` and `level4` hold:
+Breakfast time (`level1`), Out the window (`level2`), Curtain call (`level3`), Behind the walls (`level4`) and The hollow house (`level5`) are built this way. `art/objects/level1` to `level5` hold:
 
-- `room.png`: the place with nothing in it. The wall, panelling and floor behind every object are painted in. In Out the window it is the laundry room, the yard with its fence and paving, the greenhouse, the sky and the view over the fence. In Curtain call it is the house with its empty rooms, windows, stairs, roof and porch, the garden and the sky. In Behind the walls it is the house with its empty rooms, windows, vents in the walls and roof, the yard, the ground and the sky.
+- `room.png`: the place with nothing in it. The wall, panelling and floor behind every object are painted in. In Out the window it is the laundry room, the yard with its fence and paving, the greenhouse, the sky and the view over the fence. In Curtain call it is the house with its empty rooms, windows, stairs, roof and porch, the garden and the sky. In Behind the walls it is the house with its empty rooms, windows, vents in the walls and roof, the yard, the ground and the sky. In The hollow house it is the gutted house with its bare walls, floors, windows and rafters, the ground and the street behind.
 - One see-through picture for each object, such as `fridge.png`, with its own soft shadow.
 - `layout.json`: the objects from the back to the front, with the place of each one's top left corner in picture pixels.
 
-To fix an object, change only its picture, then run `node art/assemble.js level1` (or `level2`, `level3` or `level4`). It needs Node and ImageMagick and takes about a second. For Breakfast time it writes `level1/home.png`, `level1/near.png` and `check/light/level1.png`. For Out the window it writes `level2/yard.png` and `check/light/level2.png`, and cuts the near posts of the open windows into `level2/sheet.png`. For Curtain call it writes `level3/house.png`, and cuts `level3/front.png` and `level3/near.png` out of it again. Behind the walls works the same way in `level4`. `python3 art/mood.py` with the name of the level does the same.
+To fix an object, change only its picture, then run `node art/assemble.js level1` (or `level2`, `level3`, `level4` or `level5`). It needs Node and ImageMagick and takes about a second. For Breakfast time it writes `level1/home.png`, `level1/near.png` and `check/light/level1.png`. For Out the window it writes `level2/yard.png` and `check/light/level2.png`, and cuts the near posts of the open windows into `level2/sheet.png`. For Curtain call it writes `level3/house.png`, and cuts `level3/front.png` and `level3/near.png` out of it again. Behind the walls works the same way in `level4`, and The hollow house in `level5`. `python3 art/mood.py` with the name of the level does the same, except for `level5`, which it does not know.
 
-- The object pictures are a little flatter than the game, because the final contrast goes over the whole level afterwards. Take colors for a repaint from the other pictures in the folder, not from `home.png` or `yard.png`. Curtain call and Behind the walls are the exception: their object pictures have the same colors as `house.png`.
-- Sunlight is painted onto the objects and the room (Matt's choice). An object that moves or gets a new picture needs its sunlight painted to match its place. In Out the window, three things belong to the place and not to an object, so `assemble.js` adds them: the slanting rays in the greenhouse, the shade under the tree and the haze behind the fence. In Curtain call the smoke from the chimney and the fallen leaves are pictures of their own. In Behind the walls the lamps are objects, but the rings of light around them are painted on the rooms and on everything they fall on.
-- Where one object stands behind another, the hidden part is only roughly filled in. Paint it properly before moving either of them apart. In Curtain call and Behind the walls the hidden parts are fully painted, except where a wall of the house covers an object. That bit is missing from the picture: in Curtain call from the hall door, the bedroom door, the cat tower, the dresser and the downspout, and in Behind the walls from the kids' drawers, the vanity and the two vent boxes.
-- In Curtain call and Behind the walls, what goes over the cat (walls, gates, the porch post, the spruce, the near side of furniture) keeps the shape it has in the see-through part of `front.png` and `near.png`. If one of those objects moves or changes its outline, change that shape too.
+- The object pictures are a little flatter than the game, because the final contrast goes over the whole level afterwards. Take colors for a repaint from the other pictures in the folder, not from `home.png` or `yard.png`. Curtain call, Behind the walls and The hollow house are the exception: their object pictures have the same colors as `house.png`.
+- Sunlight is painted onto the objects and the room (Matt's choice). An object that moves or gets a new picture needs its sunlight painted to match its place. In Out the window, three things belong to the place and not to an object, so `assemble.js` adds them: the slanting rays in the greenhouse, the shade under the tree and the haze behind the fence. In Curtain call the smoke from the chimney and the fallen leaves are pictures of their own. In Behind the walls the lamps are objects, but the rings of light around them are painted on the rooms and on everything they fall on. In The hollow house the low sun through the windows is painted on the same way.
+- Where one object stands behind another, the hidden part is only roughly filled in. Paint it properly before moving either of them apart. In Curtain call, Behind the walls and The hollow house the hidden parts are fully painted, also the furniture under its dust sheets, except where a wall of the house covers an object. That bit is missing from the picture: in Curtain call from the hall door, the bedroom door, the cat tower, the dresser and the downspout, and in Behind the walls from the kids' drawers, the vanity and the two vent boxes. In The hollow house it is missing from the bricks on the pallet and the foot of the chimney.
+- The scaffold in The hollow house is four pictures, because the cat and a sawhorse table stand between its back and front poles: `scaffold-back`, the two decks and `scaffold-front`. Move them together.
+- In Curtain call, Behind the walls and The hollow house, what goes over the cat (walls, gates, the porch post, the spruce, the front of the scaffold, the near side of furniture) keeps the shape it has in the see-through part of `front.png` and `near.png`. If one of those objects moves or changes its outline, change that shape too.
 - Moving an object here does not move its platform or wall in the level's `level.js`. Change both, and only with an approved layout.
 - What the cat knocks off, the toaster, the washing on the line and the ending box are sprites in `sheet.png`, not objects here.
 
@@ -83,7 +84,7 @@ To fix an object, change only its picture, then run `node art/assemble.js level1
 | level2 | `python art/mood.py level2` |
 | level3 | `python art/mood.py level3` |
 | level4 | `python art/mood.py level4` |
-| level5 | `CANVAS=1630x890 LEFT=230 python art/house5.py` |
+| level5 | `node art/assemble.js level5` |
 | level7 | `CANVAS=1860x1010 LEFT=60 python art/house7.py` |
 | page | `python art/mood.py page` |
 
@@ -100,7 +101,7 @@ Every finished level has a mood of its own, on purpose: Breakfast time is early 
 - It only changes sky, light and colour, plus things that are only for looks (ceiling lamps, a mirror light, chimney smoke, fallen leaves, puddles). Floors and walls stay where they are.
 - It cuts `front.png`, `near.png` and the wall posts in `sheet.png` out of the lit picture again, so nothing that goes over the cat is in another light.
 - It leaves the light it used in `check/light`. The level check takes that light off again to look for outlines and stripes.
-- The hollow house is not in this list: house5.py paints its golden hour itself, because the low sun shines in through the windows. Run house5.py for it, not mood.py.
+- The hollow house is not in this list: its golden hour is already in its object pictures, because the low sun shines in through the windows. Run `node art/assemble.js level5` for it, not mood.py.
 - Neither is The rainy gap: house7.py paints it by daylight and puts its own rainy evening on it, with lamps, lit windows and wet ground. It also writes `check/light/level7.png`.
 - Rain, lightning and blowing leaves are drawn by the game: `weather.js` in `level3` and `level4` (the same file) and `weather` in their `level.js`. With reduced motion they hang still and there is no lightning.
 

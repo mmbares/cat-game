@@ -5,7 +5,7 @@
    Heights are written as pixels above the ground floor. The floors are at 0, 230 and 460. 23 is about a foot: a door is 150 tall.
    A wall is solid from its left face to the right edge of its cut front, which is drawn 30 further right than the middle of the wall. */
 const FLOOR = 830, ONE = 230, TWO = 460, up = h => FLOOR - h;
-/* look names the kind of thing it is. art/house5.py paints each one; the plain-shapes version is in blockout5. after, until, before: see live() in engine.js */
+/* look names the kind of thing it is. art/objects/level5 has a picture of each one; the plain-shapes version is in blockout5. after, until, before: see live() in engine.js */
 const P = (x0, x1, h, use, look = 'none', more = {}) => ({ x0, x1, y: up(h), kind: '', use, look, holds: '', ...more }), W = (x0, h1, x1, h0, use, why = '', edge = 1, side = 0, more = {}) => ({ x0, y0: up(h1), x1, y1: up(h0), use, why, edge, side, ...more });
 /* what is solid down to the floor: the cat goes over it, never through it */
 const SOLID = [

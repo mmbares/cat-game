@@ -1,9 +1,11 @@
-"""Level 5, The hollow house, painted. Run:  CANVAS=1630x890 LEFT=230 python3 art/house5.py
+"""Level 5, The hollow house: its first painting, in one piece. The level is now put together from art/objects/level5 by: node art/assemble.js level5
+A change here no longer reaches the level. To bring the first painting back, without any later fix to the objects:
+CANVAS=1630x890 LEFT=230 python3 art/house5.py --first-painting          (house7.py still uses the tools in this file)
 Same tools and viewing direction as the other levels: depth runs up and to the LEFT, 3 across for every 1 up. The cat walks halfway back.
 A gutted town house at golden hour. It is one room deep, so its back windows look out on the street behind, and the low sun shines in through them.
 Makes level5/house.png, which goes behind the cat, level5/front.png with the cut edges and the near posts of the scaffold, which go over it, and
 level5/near.png with the fronts of the furniture, which go over it as well. What the cat can knock is drawn by things.js, because it moves."""
-import json
+import json,sys
 from base import *
 import facade as FC
 from clear import place
@@ -438,4 +440,6 @@ def main():
 def grain_(x0,y0,x1,y1,n):
     r=random.Random(n)
     for _ in range(n): x=r.randint(x0,x1-14); y=r.randint(y0,y1-1); R(x,y,x+r.randint(5,14),y+1,r.choice(('#a87449','#dba970')))
-if __name__=='__main__': main()
+if __name__=='__main__':
+    if '--first-painting' not in sys.argv: sys.exit('Level 5 is made of separate objects: node art/assemble.js level5. To paint it in one piece again, which undoes every later fix to an object, add --first-painting.')
+    main()

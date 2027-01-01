@@ -15,6 +15,12 @@ Approved place/mood, environmental reference IDs and lessons (see `docs/environm
 ## Layout and route
 Believable location, platforms, knock-offs, reactions, indoor/outdoor flow and intended path:
 
+Job of each section (open, introduce, practice, twist, breathe, peak, payoff) and the object that does it:
+
+New move, if any: test room result, and how early, late or far off the player can be:
+
+Playtest question and result, or "not run" (see `docs/playtesting.md`; no personal details):
+
 ## Scope and constraints
 Approved geometry / design decisions to preserve; alternatives requiring approval:
 

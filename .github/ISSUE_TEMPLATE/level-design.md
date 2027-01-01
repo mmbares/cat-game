@@ -15,6 +15,8 @@ Approved place/mood, environmental reference IDs and lessons (see `docs/environm
 ## Layout and route
 Believable location, platforms, knock-offs, reactions, indoor/outdoor flow and intended path:
 
+The level's one idea in four steps: introduce, develop, twist, conclude (see `docs/level-design.md`):
+
 Design checks that apply, with what each asks you to write (see `docs/design-checks.md`):
 
 Playtest question and result, or "not run" (see `docs/playtesting.md`; no personal details):

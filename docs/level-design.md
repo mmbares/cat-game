@@ -37,11 +37,28 @@ Move plus one jump button. No enemies; knock-offs are the only collectibles; eac
 Matt approves each step before the next one begins. Nothing playable is built before step 3.
 
 1. **Themes.** Propose a few structural themes, meaning the shape of the journey, such as starting in the basement, climbing to an upper bedroom from outside, or starting in a house and climbing outside. Give each a simple sketch. Matt picks one.
-2. **Layouts.** Draw four different layouts of that theme as pictures, with each section labeled by its job (see the [design checks](design-checks.md)). Matt picks one.
+2. **Layouts.** Draw four different layouts of that theme as pictures, with the four steps below marked and each section labeled by its job (see the [design checks](design-checks.md)). Matt picks one.
 3. **Plain shapes.** Build it as described below. Matt plays it and approves the layout.
 4. **Painting.** Only after that approval.
 
 Every level has its own signature: a place, a mood (time of day, light and weather) and one memorable feature that no other level uses. The game plan lists them. Avoid another cutaway house on the right with a yard on the left under a plain blue sky.
+
+## One idea in four steps
+
+Matt's rule for every level that teaches something: take the level's one new idea through these four steps, in order. They are the backbone of the level shape in the game plan.
+
+| Step | What happens | Part in the game plan |
+|---|---|---|
+| 1. Introduce | The player meets the idea where a miss costs little or nothing | Introduce |
+| 2. Develop | The same idea gets harder, and a miss now has a real cost (seconds, not progress) | Practice |
+| 3. Twist | Something makes the player use the idea in a way they didn't expect | Twist |
+| 4. Conclude | One last chance to show they have mastered it, near the box | Peak, then the payoff |
+
+The twist must change how the player thinks. A wider gap is step 2 again. The later steps still follow the difficulty limits, and every step needs a believable place first.
+
+Example for wall kicks: two close walls over a floor; a taller shaft over a drop; one wall is an open window, so the cat kicks off the other and slips inside; a last climb to the glowing box, with a knock-off on the way. This is an illustration, not a change to the approved level 7.
+
+A level that teaches nothing new, like Over the rooftops, skips steps 1 and 2 and combines more in step 3. Do not reopen approved levels to fit this.
 
 ## Design checks
 

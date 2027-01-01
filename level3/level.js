@@ -61,12 +61,13 @@ const LEVEL = {
   ],
   /* leaves blow past outdoors, over the garden and the roof */
   weather: { kind: 'leaves', out: [[-170, 0, 320, 654], [320, 0, 2286, 172], [2250, 172, 2286, 640]] },
+  /* every one of them belongs where it stands, and no two are the same */
   knocks: [
-    { kind: 'cookies', x: 1748, h: 136, in: 1 }, { kind: 'mug', x: 1526, h: 66, in: 1 }, { kind: 'pot', x: 1572, h: 116, in: 1 },
-    { kind: 'pot', x: 1278, h: 50, in: 2 }, { kind: 'photo', x: 1097, h: 72, in: 2 },
-    { kind: 'globe', x: 829, h: 42, in: 3 }, { kind: 'metronome', x: 471, h: 42, in: 3 }, { kind: 'vase', x: 412, h: 126, in: 3 },
-    { kind: 'pot', x: 240, h: 34, in: 4 }, { kind: 'piggy', x: 378, h: U + 42, in: 5 },
-    { kind: 'clock', x: 975, h: U + 34, in: 6 }, { kind: 'globe', x: 1250, h: U + 138, in: 6 }
+    { kind: 'cookies', x: 1748, h: 136, in: 1 }, { kind: 'mug', x: 1526, h: 66, in: 1 }, { kind: 'mill', x: 1572, h: 116, in: 1 },
+    { kind: 'fruit', x: 1278, h: 50, in: 2 }, { kind: 'photo', x: 1097, h: 72, in: 2 },
+    { kind: 'lamp', x: 829, h: 42, in: 3 }, { kind: 'radio', x: 471, h: 42, in: 3 }, { kind: 'vase', x: 412, h: 126, in: 3 },
+    { kind: 'watering', x: 240, h: 34, in: 4 }, { kind: 'clock', x: 378, h: U + 42, in: 5 },
+    { kind: 'rings', x: 975, h: U + 34, in: 6 }, { kind: 'piggy', x: 1250, h: U + 138, in: 6 }
   ].map(({ h, ...k }) => ({ ...k, y: up(h) })),
   places: ['Hall', 'Kitchen', 'Dining room', 'Living room', 'Porch', 'Bedroom', 'Kid’s room'],
   placeAt: (x, y) => { const h = FLOOR - y; return x < OUT + 24 ? 4 : h > U - 10 ? x < DINE + 24 ? 5 : 6 : x < DINE + 24 ? 3 : x < MID + 24 ? 2 : x < HALL + 24 ? 1 : 0; },

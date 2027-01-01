@@ -1,5 +1,5 @@
 """Tries check/ci.py and check/art.py on made-up changes: python check/test_tools.py. Needs Git, Node and Pillow. No game art is used."""
-import shutil, subprocess, sys, tempfile, unittest
+import shutil, subprocess, sys, tempfile, unittest, unittest.mock
 from pathlib import Path
 from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -79,6 +79,9 @@ class Art(unittest.TestCase):
     def test_deleted_and_new(s): (s.dir / 'level3/house.png').unlink(); s.pic('level3/front.png', Image.new('RGBA', (20, 20))); bad = s.fails(REVIEWED); s.assertTrue(any('deleted' in b for b in bad)); s.assertTrue(any('is new' in b for b in bad))
     def test_pictures(s):
         s.dot(*s.BOTH); s.commit(); c = art.Check(s.base, 'HEAD', DONE, s.dir); c.run(); made = c.pictures(s.dir / 'out'); s.assertEqual([p.name for p in made], ['level3-house.jpg']); im = Image.open(made[0]); s.assertEqual(im.size[0], 1080); s.assertGreater(im.size[1], im.size[0])
+    def test_no_art_without_pillow(s):
+        s.put('level3/game.js', 'x'); s.commit()
+        with unittest.mock.patch.dict(sys.modules, {'PIL': None}): c = art.Check(s.base, 'HEAD', '', s.dir); s.assertTrue(c.run()); s.assertEqual(c.rows, [])
     def test_only_documents(s): s.put('README.md', 'x'); s.assertEqual(s.fails(''), []); s.assertEqual(s.rows, [])
 
 

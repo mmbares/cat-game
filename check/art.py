@@ -108,6 +108,7 @@ class Check:
         return names, mask
 
     def scope(s, allow):
+        if not any(is_art(p) for p in s.paths): return 0, set()          # Pillow is only installed when art changed
         from PIL import Image, ImageChops, ImageDraw
         share, names = 0, set()
         def rects(size, r):

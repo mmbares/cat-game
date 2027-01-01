@@ -29,6 +29,7 @@ It ends with PASSED or FAILED. `FAIL` means fix it. `LOOK` means it works, but s
 - Wall kicks: the searches kick off any wall that has `kick`. `kicks` in a level's rules lists the climbs that have to work for somebody who presses late or lets go early, and part 9 plays each of them 400 times.
 - `solve.js` finds a new run for the demo (`node check/solve.js level1`). Run it only when the route was meant to change.
 - `browser.py` plays the finished page with real buttons on desktop and phone sizes. It also stands the cat beside every wall and piece of furniture and fails if the cat is drawn over its front. It also needs Python, Playwright and Chrome.
+- `paws.js` tries every copy of `engine.js` on plain test ledges: the front paws catch an edge the cat only just misses, never without steering for it, on the way up, or where there is no room. `solve.js` leaves such catches out, so the demo only makes jumps that land by themselves.
 - `menu.py` tries the front page of the finished build: picking a cat with the mouse, keyboard and controller, every cat in every level, unlocking Charlie and Biscuit, and older saved games. Run `play/build.py` first.
 
 What it cannot tell you: whether a thing is recognizable at a glance, whether a room is cluttered, whether a jump feels good, or whether a level is fun. Those need a person to look.

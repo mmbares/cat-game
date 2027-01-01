@@ -98,7 +98,7 @@ function update() {
   T++; for (const b of bits) { b.t++; b.x += b.vx / 60; b.y += b.vy / 60; b.vy += b.soft ? 0 : 4; b.vx *= .95; } bits = bits.filter(b => b.t < b.n); if (squash[1] > 0) squash[1]--; if (batT > 0) batT--; for (const q of later) if (--q[0] === 0) q[1](); later = later.filter(q => q[0] > 0); fallen(); for (const m of mess) m.t++; if (shake[1] > 0) shake[1]--;
   if (after) { if ((fade += .075) >= 2) { const f = after; after = null; fade = 1; f(); } return; } if (fade > 0) fade = Math.max(0, fade - .075);
   if (wonT) { wonT++; if (mode === 'demo' && wonT > 170) wipe(demo); return follow(); }
-  const k = mode === 'demo' ? next() : buttons(); if (mode === 'play') clock++; const x0 = s.x; step(L, s, k); scare(); key = k; stride += Math.abs(s.x - x0); still = s.on >= 0 && Math.abs(s.vx) < 20 && !k.x ? still + 1 : 0;
+  const k = mode === 'demo' ? next() : buttons(); if (mode === 'play') clock++; const x0 = s.x; step(L, s, k); off -= s.pull; scare(); key = k; stride += Math.abs(s.x - x0); still = s.on >= 0 && Math.abs(s.vx) < 20 && !k.x ? still + 1 : 0;
   events(s.ev); if (L.placeAt(s.x, s.y) !== place) show(); follow();
 }
 function target() { return [clamp(s.x - VW / 2 + s.face * 40, L.left, L.w - VW), clamp(s.y - 18 - VH * .56, 0, L.h - VH)]; }
@@ -107,7 +107,7 @@ function follow() { const [x, y] = target(); cam.x += (x - cam.x) * .06; cam.y +
 const spr = (n, x, y) => { const r = SPR[n]; v.drawImage(pics.sheet, r[0], r[1], r[2], r[3], R(x), R(y), r[2], r[3]); };
 function span() { const p = L.plats[s.on]; if (!p) return null; const q = L.plats.filter(q => live(q, s) && !q.rope && q.y === p.y && s.x + 8 > q.x0 && s.x - 8 < q.x1); return p.rope || !q.length ? null : [Math.min(...q.map(a => a.x0)), Math.max(...q.map(a => a.x1))]; }
 const clings = () => s.on < 0 && !s.flat && s.climb < 0 && s.wlate === MOVE.kickLate && s.vy > 20 && key.x === s.wside;
-function name() { if (s.flat) return 'flat' + (Math.abs(s.vx) > 15 ? Math.floor(stride / 9) % 4 : 0); if (clings()) return 'climb0'; if (s.climb >= 0) return 'climb' + (Math.abs(s.vy) > 10 ? Math.floor(s.y / 12) & 1 : 0); if (s.on < 0) return s.vy < 60 ? 'jump' : 'fall'; if (batT) return 'bat'; if (Math.abs(s.vx) > 24) return 'run' + Math.floor(stride / 11) % 6; const w = span(); if (key.y < 0) return 'look'; if (w && w[1] - w[0] < 20 || L.plats[s.on].rope) return 'perch' + [0, 1, 0, 2][Math.floor(T / 14) % 4]; return still < 6 ? 'perch0' : still > 40 && T % 210 < 8 ? 'blink' : 'sit' + (Math.floor(T / 34) & 1); }
+function name() { if (s.flat) return 'flat' + (Math.abs(s.vx) > 15 ? Math.floor(stride / 9) % 4 : 0); if (clings()) return 'climb0'; if (s.climb >= 0) return 'climb' + (Math.abs(s.vy) > 10 ? Math.floor(s.y / 12) & 1 : 0); if (s.on < 0) return s.vy < -60 ? 'jump' : 'fall'; if (batT) return 'bat'; if (Math.abs(s.vx) > 24) return 'run' + Math.floor(stride / 11) % 6; const w = span(); if (key.y < 0) return 'look'; if (w && w[1] - w[0] < 20 || L.plats[s.on].rope) return 'perch' + [0, 1, 0, 2][Math.floor(T / 14) % 4]; return still < 6 ? 'perch0' : still > 40 && T % 210 < 8 ? 'blink' : 'sit' + (Math.floor(T / 34) & 1); }
 let off = 0;
 /* the pigeons on the window sills: each flies off once the cat comes near. fly: for how many frames it has been in the air */
 const fly = L.pigeons.map(() => 0);

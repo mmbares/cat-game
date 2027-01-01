@@ -58,7 +58,7 @@ A new level appears in the build once it has a line in `LEVELS` in `play/build.p
 
 Each folder has its own copy of `near.js`, all of them the same. It keeps the cat from being drawn through walls and furniture. When a level is drawn, give each wall in `level.js` an `edge`: how far its front is drawn past its right side.
 
-Each folder has its own copy of `engine.js`. There are two versions. `testroom`, `level4`, `level5`, `level7`, `blockout4`, `blockout5`, `level6`, `blockout6` and `blockout7` have the newer one with the three new moves. All the other folders share the older one, so copy a change to every folder that has the same version.
+Each folder has its own copy of `engine.js`. There are two versions. `testroom`, `level4`, `level5`, `level7`, `blockout4`, `blockout5`, `level6`, `blockout6` and `blockout7` have the newer one with the three new moves. All the other folders share the older one, so copy a change to every folder that has the same version. `node check/paws.js` checks that every copy catches an edge in the same way.
 
 `level4` and `blockout4` also share `sheet.png` and `sprites.js`, so copy those too. `level5` and `blockout5` have a sheet of their own, with the builders' things (art/sheet5.py), and so do `level6` and `blockout6`, with the antiques (art/sheet6.py). `level7` and `blockout7` share the one from `blockout4` with an iron and a bowl added (art/sheet7.py), and have the same `weather.js` as `level3` and `level4`.
 

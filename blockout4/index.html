@@ -56,7 +56,7 @@ canvas{display:block;width:100%;aspect-ratio:16/9;background:var(--deep);touch-a
 <button id="hint" hidden>Demo run. Click to play</button>
 <div id="over" hidden><h2>In the box</h2><p id="done"></p><p id="left"></p><div class="pair"><button id="keep">Keep looking</button><button id="again">Play again</button></div></div>
 </div></div>
-<div id="hud"><span id="where">Demo run</span><span>Knocked off here <b id="here">0 of 1</b></span><span>In total <b id="all">0 of 9</b></span><span>Time <b id="clock">0:00.0</b></span></div>
+<div id="hud"><span id="where">Demo run</span><span>Knocked off here <b id="here">0 of 1</b></span><span>In total <b id="all">0 of 10</b></span><span>Time <b id="clock">0:00.0</b></span></div>
 </div>
 <style>
 #touch{display:none;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;user-select:none;-webkit-user-select:none}
@@ -92,7 +92,7 @@ h2{font-size:26px}
 </style>
 <div class="wrap keys" id="keys">
 <span><b>Move</b> <kbd>Arrows</kbd> or <kbd>WASD</kbd></span>
-<span><b>Climb</b> <kbd>Up</kbd> and <kbd>Down</kbd> at the curtain</span>
+<span><b>Climb</b> <kbd>Up</kbd> and <kbd>Down</kbd> at a curtain</span>
 <span><b>Jump</b> <kbd>Space</kbd></span>
 <span><b>Back to the last safe spot</b> <kbd>R</kbd></span>
 <span><b>Controller</b> stick or D-pad, <kbd>A</kbd> jumps, <kbd>Y</kbd> goes back</span>
@@ -115,12 +115,12 @@ h2{font-size:26px}
 </style>
 <div class="wrap"><div id="parts"><button aria-pressed="false">Start in the study</button><button aria-pressed="false">Start in the living room</button><button aria-pressed="false">Start in the bedroom loft</button></div></div>
 <section class="plan"><div class="wrap"><h2>The whole level</h2>
-<p>The dotted line is the demo run, which knocks off all nine things. The vents are drawn open here. In the game their insides stay hidden until the cat is in them.</p>
+<p>The dotted line is the demo run, which knocks off all ten things. The vents are drawn open here. In the game their insides stay hidden until the cat is in them.</p>
 <div class="pan" tabindex="0" role="group" aria-label="Map of the level, scrolls sideways on a phone"><canvas id="map" width="1770" height="870" role="img" aria-label="Side view of a loft condo cut open, with the demo run drawn as a dotted line and six numbered parts"></canvas></div>
 <ol>
 <li><i>1</i><span><b>Introduce</b>A vent at floor level. Keep walking and the cat flattens itself.</span></li>
 <li><i>2</i><span><b>Develop</b>A vent near the ceiling. Climb the bathroom furniture to reach it.</span></li>
-<li><i>3</i><span><b>Breathe</b>The tall living room: up the curtain, and across to the bedroom loft.</span></li>
+<li><i>3</i><span><b>Breathe</b>The tall living room: every curtain can be climbed, and the rod above them holds a cat. A toy mouse hangs from it.</span></li>
 <li><i>4</i><span><b>Twist</b>The next vent passes right over the box in the closet, so the cat has to go past it.</span></li>
 <li><i>5</i><span><b>Conclude</b>Down from the bunk bed, back underneath it, and through the last vent.</span></li>
 <li><i>6</i><span><b>Payoff</b>Into the box.</span></li>

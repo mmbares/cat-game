@@ -17,6 +17,16 @@ def plane():
     d.polygon([(1, 2), (4, 2), (9, 10), (3, 10)], B, K); d.line([(3, 4), (4, 8)], '#8fc4d4')
     d.polygon([(17, 11), (26, 11), (16, 20), (10, 20)], '#f3e2b4', K); d.line([(18, 12), (12, 18)], '#fffdf0'); d.polygon([(13, 17), (19, 17), (16, 20), (10, 20)], B, K); return im
 G.append(('plane', plane()))
+# the cat's toy mouse of gray felt, hanging by its string from a curtain rod, nose down. Only the new layout in blockout4 uses it so far
+def mouse():
+    from PIL import ImageDraw
+    im = Image.new('RGBA', (20, 40)); d = ImageDraw.Draw(im); K = '#16222c'; S = '#e8715f'
+    d.line([(9, 1), (11, 5), (9, 10), (10, 15)], K, 4); d.line([(9, 1), (11, 5), (9, 10), (10, 15)], S, 2)
+    d.polygon([(10, 13), (14, 16), (17, 22), (16, 29), (10, 38), (4, 29), (3, 22), (6, 16)], '#a9b4ba', K); d.line([(7, 18), (5, 23), (6, 28)], '#dbe3e5', 2)
+    for x in (0, 12): d.ellipse((x, 22, x + 7, 29), '#a9b4ba', K); d.ellipse((x + 2, 24, x + 5, 27), '#f6a8b6')
+    for x in (7, 12): d.rectangle((x, 31, x + 1, 32), K)
+    d.rectangle((9, 36, 11, 38), '#f08a8f'); return im
+G.append(('mouse', mouse()))
 W = 720; big = Image.new('RGBA', (W, 900)); x = y = r = 0; pos = {}
 for n, im in G:
     w, h = im.size

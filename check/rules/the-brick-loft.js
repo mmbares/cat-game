@@ -5,7 +5,7 @@ module.exports = {
   route: ({ on, got }) => [
     ['desk chair', on(up(ONE + 40), 308, 330), 4], ['globe', got(0), 6], ['desk', on(up(ONE + 75), 396, 420), 6], ['foot of the low vent', on(up(ONE), 440, 462), 4], ['through the low vent', on(up(ONE), 598, 612), 6],
     ['rim of the bathtub', on(up(ONE + 48), 698, 722), 4], ['soap', got(1), 6], ['mug', got(2), 6], ['linen cupboard', on(up(ONE + 112), 832, 852), 6], ['in the high vent', on(up(ONE + 148), 900, 940), 0], ['fridge', on(up(ONE + 120), 996, 1018), 4], ['jar', got(3), 6],
-    ['teapot', got(4), 6], ['kitchen floor', on(up(ONE), 1200, 1222), 4], ['leather chair', on(up(ONE + 36), 1326, 1356), 4], ['vase', got(5), 8], ['foot of the curtain', on(up(ONE), 1232, 1250), 6], ['on the curtain', s => s.climb === 0, 4], ['up the curtain', s => s.climb === 0 && s.y < up(TWO + 30), 6], ['bedroom loft', on(up(TWO), 1140, 1188), 8],
+    ['teapot', got(4), 6], ['kitchen floor', on(up(ONE), 1200, 1222), 4], ['leather chair', on(up(ONE + 36), 1326, 1356), 4], ['vase', got(5), 8], ['foot of the third curtain', on(up(ONE), 1446, 1460), 6], ['on the curtain', s => s.climb === 2, 4], ['up the curtain', s => s.climb === 2 && s.y < up(TWO + 92), 6], ['on the curtain rod', on(up(ONE + 336), 1440, 1480), 6], ['toy mouse', got(9), 10], ['along the rod', on(up(ONE + 336), 1214, 1226), 4], ['bedroom loft', on(up(TWO), 1140, 1188), 8],
     ['bed', on(up(TWO + 42), 1040, 1080), 6], ['chest of drawers', on(up(TWO + 70), 900, 940), 4], ['plant', got(6), 6], ['wardrobe', on(up(TWO + 112), 830, 856), 8], ['over the box', on(up(TWO + 148), 690, 730), 0], ['top bunk', on(up(TWO + 125), 500, 560), 6], ['ball', got(7), 8],
     ['toy glider', got(8), 8], ['under the bunk bed', on(up(TWO), 480, 540), 4], ['through the last vent', on(up(TWO), 678, 696), 4], ['box', s => s.won, 0]],
   /* things that need room around them in real life: what, from what, and how many pixels at least. 23 pixels are about a foot */
@@ -14,7 +14,7 @@ module.exports = {
   ways: [
     ['low vent, study to bathroom', [440, up(ONE)], [up(ONE), 598, 618]], ['low vent, bathroom to study', [606, up(ONE)], [up(ONE), 420, 470]],
     ['high vent, bathroom to kitchen', [838, up(ONE + 112)], [up(ONE + 120), 988, 1026]], ['high vent, kitchen to bathroom', [1006, up(ONE + 120)], [up(ONE + 112), 820, 856]],
-    ['up the curtain to the loft', [1262, up(ONE)], [up(TWO), 1130, 1198]], ['down from the loft', [1180, up(TWO)], [up(ONE), 1210, 1300]],
+    ['up the curtain to the loft', [1262, up(ONE)], [up(TWO), 1130, 1198]], ['from the sofa up the last curtain to the rod', [1520, up(ONE + 36)], [up(ONE + 336), 1500, 1574]], ['along the rod to the loft', [1540, up(ONE + 336)], [up(TWO), 1130, 1198]], ['down from the loft', [1180, up(TWO)], [up(ONE), 1210, 1300]],
     ['high vent, bedroom to the top bunk', [844, up(TWO + 112)], [up(TWO + 125), 440, 588]], ['high vent, top bunk to bedroom', [560, up(TWO + 125)], [up(TWO + 112), 826, 862]],
     ["last vent, kids' room to closet", [540, up(TWO)], [up(TWO), 676, 700]], ["last vent, closet to kids' room", [688, up(TWO)], [up(TWO), 480, 580]]
   ],
@@ -22,12 +22,11 @@ module.exports = {
   never: [
     ['bathroom floor straight up to the high vent', [606, up(ONE)], [up(ONE + 148), 866, 976], [590, up(404), 675, up(ONE - 2)]],
     ['kitchen to the loft without the curtain', [1160, up(ONE)], [up(TWO), 812, 1198], [976, up(618), 1225, up(ONE - 2)]],
-    ['living room furniture straight up to the loft', [1500, up(ONE)], [up(TWO), 812, 1198], [1262, up(618), 1576, up(ONE - 2)]],
     ['loft floor straight up to the wardrobe', [880, up(TWO)], [up(TWO + 112), 826, 862], [812, up(618), 894, up(TWO - 2)]],
     ["kids' room floor straight up to the top bunk", [400, up(TWO)], [up(TWO + 125), 440, 588], [366, up(618), 590, up(TWO - 2)]]
   ],
   /* jumps off the curtain that have to work from most heights */
-  easy: [['from the curtain to the loft', 0, -1, s => s.on >= 0 && s.y === up(TWO), .4]],
+  easy: [['from the curtain to the loft', 0, -1, s => s.on >= 0 && s.y === up(TWO), .4], ['from the second curtain to the first', 1, -1, s => s.climb === 0, .3]],
   jumps: { tightest: 4 }, empty: 540, detour: 20,
   picture: null,
   stripes: { red: ['#d9695a', '#f8a58c'], cream: ['#fbf0d6', '#fffdf0'] },   // the cloth that bounces from level 6 on, so no curtain or bedding here may have these stripes

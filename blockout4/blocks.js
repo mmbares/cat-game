@@ -89,7 +89,7 @@ const BLOCKS = (() => {
     cell(426, 462, y(3), y(4), 'empty'); cell(426, 462, y(2), y(3), 'books'); cell(426, 462, y(1), y(2), 'grey');
     cell(554, 590, y(3), y(4), 'door'); cell(554, 590, y(2), y(3), 'grey'); cell(554, 590, y(1), y(2), 'bin');
     cell(462, 508, y(3), y(4), 'books'); cell(508, 554, y(3), y(4), 'candle');
-    front(476, TWO + 108, 540, TWO + 54, '#fbfbf7', 20); front(482, TWO + 102, 534, TWO + 60, '#e4ded2', 20, null); ell(505, TWO + 81, 11, 15, '#a9a49a', null);
+    front(470, TWO + 116, 524, TWO + 74, '#fbfbf7', 20); front(475, TWO + 111, 519, TWO + 79, '#e4ded2', 20, null); ell(495, TWO + 95, 10, 12, '#a9a49a', null);
     poly([[X(340) - 14, Y(TWO) - 5], [X(566) - 14, Y(TWO) - 5], [X(566) + 16, Y(TWO) + 6], [X(340) + 16, Y(TWO) + 6]], '#b99d74', K, 1);
   };
   /* the kitchen's back wall, kept plain: pale tiles, and one counter with a hood over the stove */
@@ -103,7 +103,12 @@ const BLOCKS = (() => {
     bench: (p, b) => { legs(p.x0, p.h, p.x1, b, '#b98a5a', 24); box(p.x0, p.h + 3, p.x1, p.h, '#e6dfd0', 24); },
     doorshelf: (p, b) => setBack(() => { box(p.x0, p.h, p.x1, p.h - 5, '#d8d1c3', 24); }),
     nightstand: (p, b) => setBack(() => { box(p.x0, p.h, p.x1, b, '#cfc8ba', 28); front(p.x0 + 3, p.h - 5, p.x1 - 3, b + 5, shade2('#cfc8ba'), 28); glow(p.x0 + 27, p.h + 18, 26, 22); box(p.x0 + 23, p.h + 10, p.x0 + 31, p.h, '#d9cdb8', 8); poly([[X(p.x0 + 22), Y(p.h + 10)], [X(p.x0 + 32), Y(p.h + 10)], [X(p.x0 + 30), Y(p.h + 22)], [X(p.x0 + 24), Y(p.h + 22)]], '#fbf3df', K, 1.1); }),
-    guestbed: (p, b) => { box(p.x0, p.h - 16, p.x1, b + 4, '#cfc8ba', 40); box(p.x0 + 2, p.h, p.x1 - 2, p.h - 16, '#fbfbf7', 40); for (const x of [p.x0 + 6, p.x0 + 32]) box(x, p.h + 9, x + 23, p.h, '#fbfbf7', 24); box(p.x1 - 44, p.h + 2, p.x1 - 1, b + 12, '#d8c9ab', 42); },
+    /* seen from its foot: the headboard stands against the shelf wall and the bed runs out toward the player, with two pillows side by side */
+    guestbed: (p, b) => { const at = (t, f) => { g.save(); g.translate(t, t / 3); f(); g.restore(); }, m = (p.x0 + p.x1) / 2, U = '#cfc8ba';
+      at(-21, () => box(p.x0 - 2, p.h + 24, p.x1 + 2, b, '#b9ac97', 6));
+      at(5, () => { box(p.x0, p.h - 16, p.x1, b + 4, U, 50); box(p.x0 + 2, p.h, p.x1 - 2, p.h - 16, '#fbfbf7', 50); });
+      for (const [a, z] of [[p.x0 + 8, m - 3], [m + 3, p.x1 - 8]]) at(-10, () => box(a, p.h + 10, z, p.h, '#ffffff', 16));
+      at(21, () => box(p.x0 + 1, p.h + 2, p.x1 - 1, p.h - 14, '#d8c9ab', 18)); },
     desk: (p, b) => setBack(() => { box(p.x0 + 2, p.h - 5, p.x1 - 2, b, '#4b5054', 28); front(p.x0 + 6, p.h - 7, p.x1 - 36, b, '#33373b', 28); for (const [h1, h0] of [[p.h - 8, b + 42], [b + 39, b + 8]]) { front(p.x1 - 32, h1, p.x1 - 6, h0, '#5b6165', 28); front(p.x1 - 25, h1 - 6, p.x1 - 13, h1 - 8, '#d9dee0', 28, null); } box(p.x0, p.h, p.x1, p.h - 5, '#5f656a', 32); }),
     /* an office chair with a mesh back, on a star base with casters */
     chair: (p, b) => { const m = X((p.x0 + p.x1) / 2), f = Y(b); g.strokeStyle = IR; g.lineWidth = 3; for (const [d, e] of [[-15, 1], [15, 1], [-7, 5], [8, 5]]) { g.beginPath(); g.moveTo(m, f - 9); g.lineTo(m + d, f + e - 3); g.stroke(); ell((p.x0 + p.x1) / 2 + d, b - e + 1, 2.6, 2.6, IR, null); } g.lineWidth = 4; g.beginPath(); g.moveTo(m, f - 8); g.lineTo(m, Y(p.h - 6)); g.stroke();
@@ -172,7 +177,7 @@ const BLOCKS = (() => {
     rod(1216, 1574, ONE + 336); drape(1244, 25, ONE + 3, 548); drape(1360, 13, ONE + 3, 548); drape(1458, 13, ONE + 3, 548); drape(1550, 12, ONE + 3, 548);
     poly([[X(1306) - 16, Y(ONE) - 6], [X(1566) - 16, Y(ONE) - 6], [X(1566) + 18, Y(ONE) + 7], [X(1306) + 18, Y(ONE) + 7]], '#6f777b', K, 1); put(ONE, 1290, 1576);
     /* upstairs */
-    guestRoom(); put(TWO, 190, 590); for (const h of [TWO + 160, TWO + 8]) hole(590, h + 14, h, SK, K, 1);
+    guestRoom(); for (const h of [TWO + 160, TWO + 8]) hole(590, h + 14, h, SK, K, 1); put(TWO, 190, 590);
     closet(); put(TWO, 670, 770);
     P(1040, TWO + 142, 1090, TWO + 106, '#d9dad6'); P(1045, TWO + 137, 1085, TWO + 111, '#56636a'); arc(972, TWO);
     g.strokeStyle = IR; g.lineWidth = 3; g.beginPath(); g.moveTo(X(880), Y(TWO)); g.lineTo(X(880), Y(TWO + 132)); g.lineTo(X(946), Y(TWO + 132)); g.lineTo(X(946), Y(TWO)); g.stroke(); [[892, '#b5713f'], [906, '#e8e4d6'], [919, '#56636a'], [933, '#e8b93f']].forEach(([x, c]) => poly([[X(x) - 4, Y(TWO + 130)], [X(x) + 5, Y(TWO + 130)], [X(x) + 8, Y(TWO + 84)], [X(x) - 8, Y(TWO + 84)]], c, K, 1)); put(TWO, 812, 1198);

@@ -82,7 +82,6 @@ const BLOCKS = (() => {
   };
   const layer = L => { const cv = document.createElement('canvas'); cv.width = L.w - L.left; cv.height = L.h; g = cv.getContext('2d'); ox = L.left; return cv; };
   const LOOK = {
-    crate: (p, b) => box(p.x0, p.h, p.x1, b, '#b98a5a', 28),
     /* a dark desk with closed sides and two drawers on the right */
     desk: (p, b) => setBack(() => { box(p.x0 + 2, p.h - 5, p.x1 - 2, b, '#4b5054', 28); front(p.x0 + 6, p.h - 7, p.x1 - 36, b, '#33373b', 28); for (const [h1, h0] of [[p.h - 8, b + 42], [b + 39, b + 8]]) { front(p.x1 - 32, h1, p.x1 - 6, h0, '#5b6165', 28); front(p.x1 - 25, h1 - 6, p.x1 - 13, h1 - 8, '#d9dee0', 28, null); } box(p.x0, p.h, p.x1, p.h - 5, '#5f656a', 32); }),
     /* an office chair with a mesh back, on a star base with casters */

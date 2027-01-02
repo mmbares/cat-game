@@ -31,7 +31,7 @@ const LEVEL = {
     // bedroom loft
     P(1020, 1124, TWO + 42, 'bed', 'bed'), P(896, 946, TWO + 70, 'chest of drawers', 'drawers'), P(826, 862, TWO + 112, 'top of the wardrobe', 'linen'),
     // kids' room and closet
-    P(196, 242, TWO + 72, 'dresser', 'drawers'), P(284, 320, TWO + 42, 'toy chest', 'chest'), P(328, 364, TWO + 84, 'cube shelf', 'cubes', 'toys and picture books'), P(440, 588, TWO + 125, 'top bunk', 'bunk'), P(706, 750, TWO + 22, 'wooden crate', 'crate')
+    P(196, 242, TWO + 72, 'dresser', 'drawers'), P(284, 320, TWO + 42, 'toy chest', 'chest'), P(328, 364, TWO + 84, 'cube shelf', 'cubes', 'toys and picture books'), P(440, 588, TWO + 125, 'top bunk', 'bunk')
   ],
   /* Every wall and obstacle says what it is (use) and why a real home would have it there (why). "It stops the cat" is not a reason.
      Plain walls, floors and roofs explain themselves. */
@@ -44,7 +44,7 @@ const LEVEL = {
     // furniture that is solid down to the floor: the cat goes over it, never through it
     ...[
       [896, 946, TWO, 70, 'chest of drawers', 'clothes are in it'], [826, 862, TWO, 112, 'wardrobe', 'clothes are in it'], [1020, 1124, TWO, 42, 'bed', 'somebody sleeps here', 20],
-      [196, 242, TWO, 72, 'dresser', "the children's clothes are in it"], [284, 320, TWO, 42, 'toy chest', 'the toys are in it'], [328, 364, TWO, 84, 'cube shelf', 'holds toys and picture books'], [706, 750, TWO, 22, 'wooden crate', 'old shoes are kept in it', 14]].map(([x0, x1, h, tall, use, why, edge = 15]) => W(x0, h + tall, x1, h, use, why, edge, edge))
+      [196, 242, TWO, 72, 'dresser', "the children's clothes are in it"], [284, 320, TWO, 42, 'toy chest', 'the toys are in it'], [328, 364, TWO, 84, 'cube shelf', 'holds toys and picture books']].map(([x0, x1, h, tall, use, why, edge = 15]) => W(x0, h + tall, x1, h, use, why, edge, edge))
   ],
   /* low openings the cat flattens itself through: the four vents, in the order of the route */
   gaps: [G(480, 590, ONE + 8, { hidden: true }), G(866, 976, ONE + 148, { hidden: true }), G(590, 812, TWO + 148, { hidden: true }), G(590, 670, TWO + 8, { hidden: true })],
@@ -65,7 +65,7 @@ const LEVEL = {
   spots: [{ x: 268, y: up(ONE), face: 1, door: true }, { x: 606, y: up(ONE), face: 1, door: true }, { x: 1004, y: up(ONE + 140), face: 1, door: true }, { x: 1262, y: up(ONE), face: -1, door: true }, { x: 1160, y: up(TWO), face: -1, door: true }, { x: 500, y: up(TWO + 125), face: -1, door: true }],
   starts: [{ name: 'Home office', spot: 0 }, { name: 'Living room', spot: 3 }, { name: 'Bedroom loft', spot: 4 }],
   laptop: [378, 418, up(ONE + 75)], reacts: ['letters appear on the computer when the cat walks over its keys'],
-  goal: [706, up(TWO + 48), 750, up(TWO + 22)], keep: { spot: 5, x: 500, y: up(TWO + 125) },
+  goal: [706, up(TWO + 26), 750, up(TWO)], keep: { spot: 5, x: 500, y: up(TWO + 125) },
   /* ---- only for the plain-shapes picture ---- */
   /* short names. A fourth value of 1 means the name is drawn with an outline, for dark or busy places */
   tags: [['stairs', 266, ONE + 162, 1], ['chair', 300, ONE + 62, 1], ['desk', 366, ONE + 50, 1], ['shelf', 384, ONE + 108, 1], ['low vent', 466, ONE + 40, 1], ['bathtub', 650, ONE + 24], ['vanity', 748, ONE + 50, 1], ['toilet', 814, ONE + 18], ['shelves', 816, ONE + 116, 1], ['high vent', 850, ONE + 176, 1],

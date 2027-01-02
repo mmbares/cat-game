@@ -20,6 +20,8 @@ The [approved game plan](https://claude.ai/artifact/1EveYW9Wvnd6idGLd6JCCH) supp
 ## The cat and the things around it
 
 - The cat never comes up through a tabletop. It jumps up in front of tables, chairs, shelves and cupboards and lands on top. Couches, beds and boxes are solid. Whatever is nearer than the cat is drawn over it, and walls hide it inside doors and vents.
+- The cat squeezes flat only under doors and through vents, and never in the same place as a climb inside a wall. A vent sits just above the baseboard or up near the ceiling, never halfway up a wall. The gap under a door is short, in a wall of normal thickness.
+- No hatches, holes or hanging ropes between the floors of a home. The cat changes floors outside, or where a room really is two floors high. A drainpipe can only be on the left side of a building, the side people can see.
 - Ways through walls, such as vents, stay hidden until the cat enters, with an entrance people can recognize. Open gaps, such as under a couch, always stay visible.
 - Things to knock into place stand crooked and rock more as the cat comes near. They fall only when touched, block the cat until they land, and never teleport it. Sparkles mean knock-offs only.
 - Knock-offs fit the place: paint cans and a measuring tape in a house being renovated, not flower pots and coffee cups.

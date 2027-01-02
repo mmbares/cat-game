@@ -43,7 +43,7 @@ A new level appears in the build once it has a line in `LEVELS` in `play/build.p
 | `level5` | The hollow house, painted: a house being renovated at golden hour. `things.js` draws what the cat knocks into place, the pigeons and the dust in the light |
 | `level7` | The rainy gap, painted: three apartment buildings on a rainy evening. `things.js` draws the pigeons and `weather.js` the rain |
 | `page` | Over the rooftops |
-| `blockout4` | Level 4, Behind the walls, in plain shapes. Copy it to start a tall house, or a level with squeezing. Its picture has a front layer that goes over the cat |
+| `blockout4` | The new layout for level 4, The brick loft, in plain shapes: a loft condo in an old warehouse, with four vents and a tall curtain. `level4` is still the older house, Behind the walls. Copy it to start a level in one unit of a bigger building, or one with squeezing. Its picture has a front layer that goes over the cat |
 | `blockout5` | Level 5, The hollow house, in plain shapes: a house being renovated, where ladders, planks, a tool box and a dust sheet are knocked into place. Copy it to start a level where things fall and make a way. What can fall is in `pushes`, and `after`, `until` and `before` say which floors and walls come and go with it |
 | `blockout6` | Level 6, The box in the window, in plain shapes: an antique shop after closing. Copy it to start a level with bouncing cloth (`awning`), shelves that fall (`wobbly`), or places that stay covered until the cat gets there (`lids` in `blocks.js`). A thing in `pushes` with `side` is a side trip: the check makes sure the box can be reached without it |
 | `blockout7` | Level 7, The rainy gap, in plain shapes: three apartment buildings with two narrow gaps between them, on a rainy evening. Copy it to start a level with wall kicks (`kick` on a wall says which face the cat can kick off) or with solid buildings and only a few open rooms |
@@ -59,7 +59,7 @@ Each folder has its own copy of `near.js`. It keeps the cat from being drawn thr
 
 Each folder also has its own copy of `engine.js`, in one of two versions, and of the code for the controls in `game.js`. All of these, and `near.js`, come from [shared](shared/README.md). Change them there, then run `node shared/sync.js --write` to copy the change to every level. GitHub fails a pull request when a copy is different. `node check/paws.js` checks that every copy catches an edge in the same way.
 
-`level4` and `blockout4` also share `sheet.png` and `sprites.js`, so copy those too. `level5` and `blockout5` have a sheet of their own, with the builders' things (art/sheet5.py), and so do `level6` and `blockout6`, with the antiques (art/sheet6.py). `level7` and `blockout7` share the one from `blockout4` with an iron and a bowl added (art/sheet7.py), and have the same `weather.js` as `level3` and `level4`.
+`blockout4` has the `sheet.png` and `sprites.js` of `level4` with a toy mouse added (art/sheet4.py). `level5` and `blockout5` have a sheet of their own, with the builders' things (art/sheet5.py), and so do `level6` and `blockout6`, with the antiques (art/sheet6.py). `level7` and `blockout7` share the one from `blockout4` with an iron and a bowl added (art/sheet7.py), and have the same `weather.js` as `level3` and `level4`.
 
 In `testroom`, `blockout3` and `blockout4`, `flat.png` is only the picture for the card on the front page. In `testroom` and `level4`, `sheet.png` includes the flattened cat, which the scripts in `art` can't redraw yet.
 

@@ -67,7 +67,7 @@ function events(e) {
 /* ---------- knock-offs ---------- */
 const CRUMBS = { jar: ['#cfe8ea', '#d9a066', '#fffdf0'], mug: ['#4f82a8', '#8fbdd4', '#fbf0d6'], vase: ['#54bdb0', '#a9e6d8', '#f6a8b6'], globe: ['#a9d6de', '#fffdf0', '#d9695a'], teapot: ['#f0bc4e', '#ffdc86', '#fbf0d6'], pot: ['#c4694c', '#5e9350', '#7a4f35'] };
 /* these do not break. They drop, bounce a little and stay where they land (the toy glider sails down slowly): [how bouncy, how far it ends up turned] */
-const WHOLE = { soap: [.25, 1.57], can: [.3, 1.2], ball: [.68, 6], plane: [.12, .3] }; let lies = [];
+const WHOLE = { soap: [.25, 1.57], can: [.3, 1.2], ball: [.68, 6], plane: [.12, .3], mouse: [.2, 1.57] }; let lies = [];
 function knock(i) { const t = L.knocks[i], g = tumble(L, t, Math.sign(t.x - s.x) || s.face); drops.push({ k: t.kind, x: t.x, y: t.y + (t.hung ? SPR[t.kind][3] - 6 : 0), top: t.y + (t.hung ? SPR[t.kind][3] - 6 : 0), d: g.d, edge: g.edge, to: g.to, floor: g.floor, vy: -70, r: 0, t: 0 }); if (s.on >= 0) batT = 14; beep(520, 340, .07, 'square', .03); show(true); }
 function fallen() {
   for (const q of drops) {

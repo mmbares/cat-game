@@ -1,111 +1,166 @@
-/* Draws a level in plain shapes, straight from its data, so a new level can be played before anything is painted. This version knows a tall house
-   cut open, with a long side, ways inside its walls and stairs behind glass doors. Same viewing direction as the finished art: depth runs up and to
-   the left, 3 across for every 1 up. The cat walks halfway back, so paint() makes two pictures: flat goes behind the cat, and front has the near
-   halves of the walls and the cut edges of the house, which go over it. */
+/* Draws level 4 in plain shapes, from its numbers, so it can be played before anything is painted. This version knows a loft condo in an old brick
+   warehouse, cut open: walls of brick and concrete, tall arched windows, an open loft with a railing, and vents in the walls. Same viewing
+   direction as the finished art: depth runs up and to the left, 3 across for every 1 up. The cat walks halfway back, so paint() makes two
+   pictures: flat goes behind the cat, and front has the near halves of the walls, the sawn edges and the railing, which go over it.
+   Every helper takes level positions: x, and heights above the same zero as in level.js. P draws on the back wall, F on the sawn front. */
 const BLOCKS = (() => {
-  const K = '#16222c', CUT = '#2b4750', TRIM = '#e4dcc3', LIT = '#ffd98c', DARK = '#17333c', WOOD = '#b98a5a';
-  let g, ox, L0;
-  const tone = (c, k) => { const n = parseInt(c.slice(1), 16), f = v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; };
-  const rect = (x0, y0, x1, y1, c) => { g.fillStyle = c; g.fillRect(x0 - ox, y0, x1 - x0, y1 - y0); };
-  const line = (x0, y0, x1, y1, c = K, w = 1) => { g.fillStyle = c; const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1; for (let i = 0; i <= n; i++) g.fillRect(Math.round(x0 + (x1 - x0) * i / n) - ox, Math.round(y0 + (y1 - y0) * i / n), w, w); };
-  /* four corners, filled row by row so the edges stay sharp */
-  const quad = (p, c, edge = K) => { p = p.map(q => q.map(Math.round)); const ys = p.map(q => q[1]); g.fillStyle = c; for (let y = Math.min(...ys); y <= Math.max(...ys); y++) { const xs = []; p.forEach((a, i) => { const b = p[(i + 1) % 4]; if (a[1] === b[1]) { if (a[1] === y) xs.push(a[0], b[0]); } else if ((y - a[1]) * (y - b[1]) <= 0) xs.push(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])); }); if (xs.length) { const x = Math.round(Math.min(...xs)); g.fillRect(x - ox, y, Math.round(Math.max(...xs)) - x + 1, 1); } } if (edge) p.forEach((a, i) => line(...a, ...p[(i + 1) % 4], edge)); };
-  const ell = (cx, cy, a, b, c, edge = K) => { if (edge) ell(cx, cy, a + 1, b + 1, edge, null); g.fillStyle = c; for (let y = -Math.floor(b); y <= Math.floor(b); y++) { const w = Math.round(a * Math.sqrt(1 - (y / (b + .3)) ** 2)); g.fillRect(Math.round(cx - w) - ox, Math.round(cy + y), w * 2, 1); } };
-  const pane = (x0, y0, x1, y1, c, e = K) => quad([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], c, e);
-  /* a plain box: y0 is the top the cat stands on, d how deep it is. back moves it away from us, for things that hang on the wall behind */
-  const box = (x0, y0, x1, y1, c = '#a8bdb1', d = 30, back = 0) => { const b = Math.round(d / 6), a = b * 3; x0 -= back * 3; x1 -= back * 3; y0 -= back; y1 -= back; quad([[x0 - a, y0 - b], [x0 + a, y0 + b], [x0 + a, y1 + b], [x0 - a, y1 - b]], tone(c, -.25)); pane(x0 + a, y0 + b, x1 + a, y1 + b, c); quad([[x0 - a, y0 - b], [x1 - a, y0 - b], [x1 + a, y0 + b], [x0 + a, y0 + b]], tone(c, .45)); };
-  /* something flat on the front of a box */
-  const face = (x0, y0, x1, y1, c, d = 30, e = K) => { const b = Math.round(d / 6), a = b * 3; pane(x0 + a, y0 + b, x1 + a, y1 + b, c, e); };
-  /* a top on four legs */
-  const legs = (p, base, c = WOOD, d = 30, thick = 6) => { const b = Math.round(d / 6), a = b * 3; for (const x of [p.x0 - a + 3, p.x1 - a - 7]) pane(x, p.y, x + 4, base - b, tone(c, -.35)); for (const x of [p.x0 + a, p.x1 + a - 5]) pane(x, p.y, x + 5, base + b, c); box(p.x0, p.y, p.x1, p.y + thick, c, d); };
-  const books = (x0, x1, y, h = 24, d = 30) => { let i = Math.round(x0) % 5; for (let x = x0; x < x1 - 5; i++) { const w = 5 + (i * 3) % 3, t = h - 6 + (i * 5) % 6; face(x, y - t, Math.min(x + w, x1), y, ['#c0574a', '#d9b35c', '#5f98a0', '#e6dcc0', '#8a6fb0'][i % 5], d); x += w; } };
-  const LOOK = {
-    worktable: (p, b) => { const c = WOOD; for (const x of [p.x0 - 12, p.x1 - 22]) pane(x, p.y, x + 4, b - 5, tone(c, -.35)); box(p.x0 + 4, p.y + 50, p.x1 - 6, p.y + 55, c, 22); box(p.x0 + 14, p.y + 24, p.x0 + 38, p.y + 50, '#8b6f9b', 12); box(p.x0 + 52, p.y + 31, p.x0 + 78, p.y + 50, '#c06a56', 12); for (const x of [p.x0 + 15, p.x1 + 10]) pane(x, p.y, x + 5, b + 5, c); box(p.x0, p.y, p.x1, p.y + 6, c); },
-    carton: (p, b) => { box(p.x0, p.y, p.x1, b, '#cfa069'); const m = (p.x0 + p.x1) / 2; face(m - 4, p.y + 1, m + 4, p.y + 12, '#ecd9a8', 30, null); quad([[m - 19, p.y - 5], [m - 11, p.y - 5], [m + 19, p.y + 5], [m + 11, p.y + 5]], '#f6ead0', null); },
-    crate: (p, b) => { box(p.x0, p.y, p.x1, b, '#b9824f', 28); for (const y of [p.y + 11, p.y + 22]) face(p.x0 + 1, y, p.x1 - 1, y + 1, '#7a5a40', 28, null); },
-    sink: (p, b) => { const c = '#c9d4cf'; legs(p, b, c); box(p.x0, p.y, p.x1, p.y + 26, c); quad([[p.x0 - 8, p.y - 3], [p.x1 - 12, p.y - 3], [p.x1 + 6, p.y + 3], [p.x0 + 10, p.y + 3]], '#6d8a92'); pane(p.x1 - 24, p.y - 30, p.x1 - 20, p.y - 5, '#8a9aa0'); pane(p.x1 - 36, p.y - 30, p.x1 - 20, p.y - 26, '#8a9aa0'); },
-    heater: (p, b) => { for (const x of [p.x0 - 4, p.x0 + 12]) pane(x, up(190) - 9, x + 5, p.y - 3, '#c98a5a'); box(p.x0, p.y, p.x1, b, '#d8d9cf'); face(p.x0 + 10, b - 40, p.x1 - 12, b - 18, '#8a9aa0'); },
-    toilet: (p, b) => { const c = '#eef0ea'; box(p.x0 - 17, up(ONE + 70), p.x0 + 13, up(ONE + 30), c, 10); box(p.x0, p.y, p.x1, b, c, 24); },
-    vanity: (p, b) => { box(p.x0, p.y, p.x1, b, '#5f98a0'); face(p.x0 + 4, p.y + 9, p.x1 - 4, b - 6, '#7fb0b5'); },
-    bookcase: (p, b) => { box(p.x0, p.y, p.x1, b, '#9a6b45'); for (const y of [34, 68, 102]) { face(p.x0 + 5, p.y + y - 26, p.x1 - 5, p.y + y, '#5e3f2c'); books(p.x0 + 6, p.x1 - 6, p.y + y, 22); } },
-    desk: (p, b) => legs(p, b, '#a87849'),
-    chair: (p, b) => { const c = '#7f98a8'; for (const x of [p.x0 - 9, p.x1 - 16]) pane(x, p.y - 42, x + 4, p.y, tone(c, -.3)); for (const y of [40, 26, 12]) pane(p.x0 - 9, p.y - y, p.x1 - 12, p.y - y + 7, tone(c, -.12)); legs(p, b, c, 24); },
-    shelf: p => { box(p.x0, p.y, p.x1, p.y + 5, WOOD, 24); for (const [x, w, h, c] of [[p.x0 - 2, 6, 24, '#c0574a'], [p.x0 + 5, 7, 20, '#d9b35c']]) box(x, p.y - h, x + w, p.y - 1, c, 12); for (const x of [p.x0 + 14, p.x1]) quad([[x, p.y + 9], [x + 8, p.y + 9], [x + 3, p.y + 16], [x, p.y + 20]], tone(WOOD, -.4)); },
-    footstool: (p, b) => { for (const x of [p.x0 + 14, p.x1 + 9]) pane(x, b - 6, x + 5, b + 5, '#7a5040'); box(p.x0, p.y, p.x1, b - 7, '#b5706a'); },
-    flowerbox: p => { for (const [x, y, r] of [[p.x0 + 34, 14, 8], [p.x0 + 44, 9, 7], [p.x0 + 24, 9, 7]]) ell(x, p.y - y, r, r - 1, '#74ad8f', '#3f6f5c'); for (const [x, y, c] of [[31, 19, '#f6a8b6'], [42, 14, '#ffdc86'], [23, 12, '#fffdf0']]) ell(p.x0 + x, p.y - y, 3, 3, c); box(p.x0, p.y, p.x1, p.y + 20, '#b9824f', 24); },
-    /* a climbing tower for children: a deck on a box of boards, with a wall of holds up its front, and rails at the back */
-    climbtower: (p, b) => { box(p.x0 + 3, p.y + 6, p.x1 - 3, b, '#c9a06a', 30); for (const x of [p.x0 - 13, p.x1 - 20]) pane(x, p.y - 40, x + 6, p.y - 4, '#a87849'); pane(p.x0 - 13, p.y - 38, p.x1 - 14, p.y - 32, '#a87849'); box(p.x0, p.y, p.x1, p.y + 7, '#a87849', 30);
-      face(p.x0 + 5, p.y + 13, p.x1 - 5, b - 3, '#8fb3d9', 30); const c = ['#c0574a', '#e8cf8f', '#5f98a0', '#8a6a9a']; for (let i = 0; i < 15; i++) ell(p.x0 + 27 + i % 3 * 18 + (i / 3 & 1) * 5, p.y + 27 + Math.floor(i / 3) * 18, 4, 3, c[i * 3 % 4]); },
-    /* a swing on two chains under a beam. The beam starts at the tower and ends on two legs */
-    swing: (p, b) => { const s = L0.plats.find(q => q.use === 'swing seat'), e = p.x1 - 8; quad([[e - 3, p.y], [e + 4, p.y], [e - 13, b - 7], [e - 20, b - 7]], '#8a5f3a'); quad([[e - 3, p.y], [e + 4, p.y], [e + 21, b + 7], [e + 14, b + 7]], '#a87849'); pane(p.x0 + 2, p.y, p.x0 + 9, p.y + 44, '#a87849');
-      for (const x of [s.x0 + 3, s.x1 - 5]) pane(x, p.y + 8, x + 2, s.y, '#dfe5dc'); box(p.x0, p.y, p.x1, p.y + 8, '#a87849', 8); box(s.x0, s.y, s.x1, s.y + 4, '#5f98a0', 12); },
-    dresser: (p, b) => { box(p.x0, p.y, p.x1, b, '#d9b35c'); for (const y of [8, 38]) { face(p.x0 + 5, p.y + y, p.x1 - 5, p.y + y + 25, '#e8cf8f'); face((p.x0 + p.x1) / 2 - 4, p.y + y + 10, (p.x0 + p.x1) / 2 + 4, p.y + y + 14, '#8a6a30', 30, null); } },
-    chest: (p, b) => { box(p.x0, p.y, p.x1, b, '#c0574a', 28); face(p.x0, p.y + 10, p.x1, p.y + 11, K, 28, null); face((p.x0 + p.x1) / 2 - 4, p.y + 8, (p.x0 + p.x1) / 2 + 4, p.y + 16, '#e8cf8f', 28); },
-    cubes: (p, b) => { box(p.x0, p.y, p.x1, b, '#5f98a0', 28); for (const y of [40, 79]) face(p.x0 + 5, p.y + y - 32, p.x1 - 5, p.y + y, '#33565e', 28); books(p.x0 + 7, p.x1 - 7, p.y + 40, 22, 28); face(p.x0 + 8, p.y + 63, p.x0 + 20, p.y + 79, '#e8cf8f', 28); },
-    bunk: (p, b) => { const c = '#a87849', low = p.y + 83; for (const x of [p.x0 - 13, p.x1 - 24]) pane(x, p.y - 34, x + 6, b - 6, tone(c, -.3)); for (const y of [30, 16]) pane(p.x0 - 13, p.y - y, p.x1 - 18, p.y - y + 6, tone(c, -.1)); box(p.x0, low, p.x1, low + 18, '#8fb3d9', 30); box(p.x0 + 4, low - 7, p.x0 + 34, low - 1, '#f3f2df', 20); box(p.x0, p.y, p.x1, p.y + 18, '#8fb3d9', 30); for (const x of [p.x0 + 15, p.x1 + 8]) pane(x, p.y + 6, x + 7, b + 5, c); for (const x of [p.x0 + 34, p.x0 + 56]) pane(x, p.y + 6, x + 4, b + 6, c); for (let y = p.y + 24; y < b; y += 17) pane(p.x0 + 34, y, p.x0 + 60, y + 4, c); },
-    stool: (p, b) => legs(p, b, '#5f98a0', 24),
-    sewbox: (p, b) => { box(p.x0, p.y, p.x1, up(TWO + 75), '#c0574a', 14); face((p.x0 + p.x1) / 2 - 4, p.y + 6, (p.x0 + p.x1) / 2 + 4, p.y + 11, '#e8cf8f', 14); },
-    cupboard: (p, b) => { box(p.x0, p.y, p.x1, b, '#8a6a9a'); const m = (p.x0 + p.x1) / 2; face(p.x0 + 5, p.y + 8, m - 1, b - 8, '#a487b3'); face(m + 1, p.y + 8, p.x1 - 5, b - 8, '#a487b3'); for (const x of [m - 7, m + 4]) face(x, p.y + 62, x + 3, p.y + 74, '#e8cf8f'); }
+  const K = '#16222c', CUT = '#2b4750', SK = '#17333c', TOP = '#f3f2df', IR = '#1f2b33', S = 40;
+  let g, ox;
+  const X = x => x - ox, Y = h => up(h);
+  function poly(p,c,s=K,w=1.6){g.beginPath();p.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x,y));g.closePath();if(c){g.fillStyle=c;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=w;g.lineJoin='round';g.stroke()}}
+  const shade=(c,k)=>{const n=parseInt(c.slice(1),16),f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+  const shade2=c=>{const n=parseInt(c.slice(1),16),f=v=>Math.round(v+(255-v)*.16);return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+  function box(x0,h1,x1,h0,c='#a8bdb1',d=30,top){const b=d/6,a=b*3,l=X(x0),r=X(x1),t=Y(h1),u=Y(h0);
+   poly([[l-a,t-b],[l+a,t+b],[l+a,u+b],[l-a,u-b]],shade(c,-.25));poly([[l-a,t-b],[r-a,t-b],[r+a,t+b],[l+a,t+b]],top||shade(c,.45));poly([[l+a,t+b],[r+a,t+b],[r+a,u+b],[l+a,u+b]],c)}
+  function front(x0,h1,x1,h0,c,d=30,s=K){const b=d/6,a=b*3;poly([[X(x0)+a,Y(h1)+b],[X(x1)+a,Y(h1)+b],[X(x1)+a,Y(h0)+b],[X(x0)+a,Y(h0)+b]],c,s,1.1)}
+  function legs(x0,h,x1,h0,c='#b98a5a',d=30,t=6){const b=d/6,a=b*3;for(const x of[x0-a+3,x1-a-7])poly([[X(x),Y(h)],[X(x)+4,Y(h)],[X(x)+4,Y(h0)-b],[X(x),Y(h0)-b]],shade(c,-.35),K,1);for(const x of[x0+a,x1+a-5])poly([[X(x),Y(h)],[X(x)+5,Y(h)],[X(x)+5,Y(h0)+b],[X(x),Y(h0)+b]],c,K,1);box(x0,h,x1,h-t,c,d)}
+  function ell(x,h,a,b,c,s=K){g.beginPath();g.ellipse(X(x),Y(h),a,b,0,0,7);g.fillStyle=c;if(c)g.fill();if(s){g.strokeStyle=s;g.lineWidth=1.3;g.stroke()}}
+  function room(x0,x1,h0,h1,c,fl){const l=X(x0),r=X(x1);poly([[l-30,Y(h1)-12],[r-30,Y(h1)-12],[r-30,Y(h0)-10],[l-30,Y(h0)-10]],c,null);poly([[r-30,Y(h1)-12],[r+30,Y(h1)+10],[r+30,Y(h0)+10],[r-30,Y(h0)-10]],shade(c,-.2),K,1.2);poly([[l-30,Y(h0)-10],[r-30,Y(h0)-10],[r+30,Y(h0)+10],[l+30,Y(h0)+10]],fl,K,1.2)}
+  function outer(x,h1,h0,c){poly([[X(x)-30,Y(h1)-10],[X(x)+30,Y(h1)+10],[X(x)+30,Y(h0)+10],[X(x)-30,Y(h0)-10]],c,K,1.4)}
+  function hole(x,h1,h0,c='#ffd98c',s=K,flap=0){poly([[X(x)-22,Y(h1)-7],[X(x)+30,Y(h1)+10],[X(x)+30,Y(h0)+10],[X(x)-22,Y(h0)-7]],c,s,1.4);if(c==="#17333c"&&!flap&&h0>20&&h0!==40)poly([[X(x)-22,Y(h0)-5],[X(x)+30,Y(h0)+12],[X(x)+24,Y(h0)+30],[X(x)-28,Y(h0)+13]],'#c9d4cf',K,1.2)}
+  function plant(x,h,n=30){for(const[a,b]of[[-9,n*.6],[8,n*.7],[0,n],[-5,n*.3],[7,n*.3]])ell(x+a,h+b,9,8,'#74ad8f','#3f6f5c')}
+  function books(x0,h1,x1,h0){box(x0,h1,x1,h0,'#9a6b45');const n=Math.floor((h1-h0-6)/34);for(let k=0;k<n;k++){const h=h0+8+k*34;front(x0+5,h+27,x1-5,h,'#5e3f2c');for(let x=x0+7,i=0;x<x1-12;x+=7,i++)front(x,h+21+(i*5)%6,x+6,h,['#c0574a','#d9b35c','#5f98a0','#e6dcc0'][(i+k)%4],30,null)}}
+  function doors(x0,h1,x1,h0,c){box(x0,h1,x1,h0,c);const m=(x0+x1)/2;front(x0+4,h1-7,m-1,h0+7,shade2(c));front(m+1,h1-7,x1-4,h0+7,shade2(c))}
+  function drawers(x0,h1,x1,h0,c,n=2){box(x0,h1,x1,h0,c);const s=(h1-h0-4)/n;for(let i=0;i<n;i++)front(x0+5,h0+s*(i+1),x1-5,h0+s*i+5,shade2(c))}
+  function stairs(x,h0,down){const w=64,L=X(x),B=Y(h0)-10,T=B-150;g.save();poly([[L-4,T-4],[L+w+4,T-4],[L+w+4,B],[L-4,B]],'#e4dcc3',K,1.2);poly([[L,T],[L+w,T],[L+w,B],[L,B]],'#7a5a40',K,1);
+   const a=L+8,b=L+w-8,t=T+9,u=B-(down?46:14);poly([[a,t],[b,t],[b,u],[a,u]],'#f0d9a0',null);g.save();g.beginPath();g.rect(a,t,b-a,u-t);g.clip();
+   const n=7,sw=(b-a)/n,sh=down?11:15;g.fillStyle='#a87849';for(let i=0;i<n;i++){const y=down?u-34+i*sh-20:u-8-i*sh;g.fillRect(a+i*sw,y,sw+1,200);g.fillStyle='#7a5040';g.fillRect(a+i*sw,y,sw+1,3);g.fillStyle='#a87849'}
+   g.strokeStyle='#5e3f2c';g.lineWidth=2.4;const r=i=>(down?u-54+i*sh:u-8-i*sh)-32;g.beginPath();g.moveTo(a,r(0));g.lineTo(b,r(n));g.stroke();g.lineWidth=1.2;for(let i=0;i<n;i++){g.beginPath();g.moveTo(a+(i+.5)*sw,r(i+.5));g.lineTo(a+(i+.5)*sw,r(i)+32);g.stroke()}g.restore();
+   poly([[a,t],[b,t],[b,u],[a,u]],null,K,1.1);poly([[(a+b)/2-1.5,t],[(a+b)/2+1.5,t],[(a+b)/2+1.5,u],[(a+b)/2-1.5,u]],'#7a5a40',null);ell(x+w-4,h0+68,2.6,2.6,'#ffd98c');g.restore()}
+  function cut(x0,h1,x1,h0,c=CUT){poly([[X(x0)+30,Y(h1)+10],[X(x1)+30,Y(h1)+10],[X(x1)+30,Y(h0)+10],[X(x0)+30,Y(h0)+10]],c,K,1.2);if(c==='#ffe9b8')poly([[X(x0)+27,Y(h0)+9],[X(x1)+33,Y(h0)+9],[X(x1)+33,Y(h0)+14],[X(x0)+27,Y(h0)+14]],TOP,K,1.1)}
+  const P=(x0,h1,x1,h0,c,s=K,w=1.2)=>poly([[X(x0)-30,Y(h1)-10],[X(x1)-30,Y(h1)-10],[X(x1)-30,Y(h0)-10],[X(x0)-30,Y(h0)-10]],c,s,w);
+  const F=(x0,h1,x1,h0,c,s=K,w=1.2)=>poly([[X(x0)+30,Y(h1)+10],[X(x1)+30,Y(h1)+10],[X(x1)+30,Y(h0)+10],[X(x0)+30,Y(h0)+10]],c,s,w);
+  const courses=(D,x0,x1,h0,h1,c,m)=>{D(x0,h1,x1,h0,c);for(let h=h0,i=0;h<h1;h+=12,i++){D(x0,h+1.3,x1,h,m,null);for(let x=x0+(i%2?8:20);x<x1-2;x+=24)D(x,Math.min(h+12,h1),x+1.3,h,m,null)}};
+  const concrete=(x0,x1,h0,h1,c)=>{P(x0,h1,x1,h0,c,null);const m=shade(c,-.13);for(let x=x0+70;x<x1-8;x+=78)P(x,h1,x+1.6,h0,m,null);for(const f of[.36,.7])P(x0,h0+(h1-h0)*f+1,x1,h0+(h1-h0)*f-1,m,null);for(let x=x0+58;x<x1-8;x+=78)for(const f of[.3,.42,.64,.76])P(x,h0+(h1-h0)*f+2,x+3,h0+(h1-h0)*f-1,m,null)};
+  const arched=(x0,x1,h0,h1)=>{const a=X(x0)-30,b=X(x1)-30,t=Y(h1)-10,u=Y(h0)-10,r=26,path=(o)=>{g.beginPath();g.moveTo(a-o,u+o);g.lineTo(a-o,t+r);g.quadraticCurveTo((a+b)/2,t-r-o*1.6,b+o,t+r);g.lineTo(b+o,u+o);g.closePath()};
+   path(7);g.fillStyle='#b98a78';g.fill();g.strokeStyle=K;g.lineWidth=1.2;g.stroke();path(0);g.fillStyle='#27486a';g.fill();g.save();path(0);g.clip();
+   for(let i=0;i<6;i++){const w=16+(i*7)%15,x=a+i*20-4,y=u-70-(i*37)%80;g.fillStyle='#1b3550';g.fillRect(x,y,w,300);g.fillStyle='#e9c46a';for(let q=0;q<5;q++)if((i+q)%3)g.fillRect(x+3+(q%2)*6,y+8+q*13,3,5)}
+   g.strokeStyle='rgba(205,228,245,.35)';g.lineWidth=1.1;for(let i=0;i<34;i++){const x=a+(i*41)%(b-a),y=t+(i*73)%(u-t);g.beginPath();g.moveTo(x,y);g.lineTo(x-4,y+13);g.stroke()}
+   g.fillStyle=IR;for(let i=1;i<4;i++)g.fillRect(a+i*(b-a)/4-1.5,t-20,3,u-t+20);for(let y=u-34;y>t;y-=34)g.fillRect(a,y,b-a,2.6);g.fillRect(a,Y(TWO-6)-10,b-a,13);g.restore();path(0);g.strokeStyle=IR;g.lineWidth=4;g.stroke();
+   poly([[a-10,u],[b+10,u],[b+10,u+7],[a-10,u+7]],'#d9dbd6',K,1)};
+  const fwin=(x0,x1,h0,h1,lit)=>{F(x0-5,h1+5,x1+5,h0-5,'#3a2c2b');F(x0,h1,x1,h0,lit?'#f0c777':'#2c4a63');for(let i=1;i<4;i++)F(x0+i*(x1-x0)/4-1.2,h1,x0+i*(x1-x0)/4+1.2,h0,IR,null);for(const f of[.33,.66])F(x0,h0+(h1-h0)*f+1.2,x1,h0+(h1-h0)*f-1.2,IR,null);F(x0-9,h0-5,x1+9,h0-11,'#a79f95')};
+  const duct=(x0,x1,h,r=13)=>{P(x0,h+r,x1,h-r,'#aeb9bd',K,1.3);P(x0,h-r+7,x1,h-r,'#7f8d93',null);for(let x=x0+14;x<x1;x+=17)P(x,h+r,x+1.5,h-r,'#74838a',null);for(let x=x0+40;x<x1;x+=150)P(x,h+r+30,x+2.5,h+r,IR,null)};
+  const city=(w)=>{for(const[x,bw,t]of[[-10,70,330],[48,54,470],[96,60,250],[150,70,400]]){g.fillStyle='#27425a';g.fillRect(x,Y(t),bw,Y(40)-Y(t));g.fillStyle='#d9b766';for(let i=0;i<40;i++)if((i*7+bw)%5<2)g.fillRect(x+8+(i%4)*13,Y(t)+14+Math.floor(i/4)*26,5,9)}};
+  const tower=(x,h)=>{for(const d of[-22,0,22])F(x+d-2,h+40,x+d+2,h,IR,null);F(x-28,h+92,x+28,h+40,'#7a5a46');for(let d=-20;d<28;d+=11)F(x+d,h+92,x+d+1.2,h+40,'#5b4133',null);F(x-29,h+60,x+29,h+57,IR,null);F(x-29,h+80,x+29,h+77,IR,null);poly([[X(x-32)+30,Y(h+92)+10],[X(x)+30,Y(h+116)+10],[X(x+32)+30,Y(h+92)+10]],'#5d6f78',K,1.3)};
+  const arc=(x,h)=>{g.strokeStyle=IR;g.lineWidth=2.6;for(const d of[28,44]){g.beginPath();g.moveTo(X(x),Y(h));g.lineTo(X(x),Y(h+92));g.quadraticCurveTo(X(x),Y(h+118+d/4),X(x+d),Y(h+108+d/3));g.stroke();ell(x+d,h+104+d/3,7,5,'#ffe2a0')}ell(x,h+1,11,3,IR)};
+  const iron=(x0,x1,h)=>{g.strokeStyle='#1d2d36';g.lineWidth=2;for(let x=x0;x<=x1;x+=22){g.beginPath();g.moveTo(X(x)+30,Y(h)+10);g.lineTo(X(x)+30,Y(h+38)+10);g.stroke()}g.lineWidth=4;g.beginPath();g.moveTo(X(x0)+30,Y(h+38)+10);g.lineTo(X(x1)+30,Y(h+38)+10);g.stroke()};
+  const drape=(x,w,h0,h1)=>{const L=X(x-w),R=X(x+w),T=Y(h1),B=Y(h0),n=Math.round(w/4.5);g.beginPath();g.moveTo(L+3,T);g.lineTo(R-3,T);g.lineTo(R,B);for(let i=0;i<n;i++){const q=(R-L)/n;g.quadraticCurveTo(R-(i+.5)*q,B+5,R-(i+1)*q,B)}g.closePath();g.fillStyle='#efe8d8';g.fill();g.save();g.clip();for(let i=0;i<n;i++){const q=(R-L)/n;g.fillStyle='rgba(150,135,115,.38)';g.fillRect(L+i*q,T,q*.38,B-T+6);g.fillStyle='rgba(255,255,255,.55)';g.fillRect(L+i*q+q*.6,T,q*.18,B-T+6)}g.restore();g.strokeStyle=K;g.lineWidth=1.3;g.stroke()};
+  const rod=(x0,x1,h)=>{poly([[X(x0),Y(h+3)],[X(x1),Y(h+3)],[X(x1),Y(h-1)],[X(x0),Y(h-1)]],IR,null);for(const x of[x0,x1])ell(x,h+1,4,4,IR,null)};
+  function bunk(x,h,w=158){for(const a of[x,x+w-6])box(a,h+162,a+7,h,'#a87849',10);box(x,h+42,x+w,h+20,'#8fb3d9',34);box(x,h+125,x+w,h+106,'#8fb3d9',34);box(x+w-36,h+134,x+w-4,h+125,'#f3f2df',26);for(const k of[24,48,72,96])poly([[X(x+26),Y(h+k)+8],[X(x+46),Y(h+k)+8],[X(x+46),Y(h+k)+12],[X(x+26),Y(h+k)+12]],'#c99a6a',K,1)}
+  /* things that stand against the back wall: drawn a little further back, so the cat has room in front of them */
+  const setBack = f => { g.save(); g.translate(-12, -4); f(); g.restore(); };
+  /* warm strip lights */
+  const glow = (x, h, a, b) => { g.save(); g.translate(X(x), Y(h)); g.scale(1, b / a); const c = g.createRadialGradient(0, 0, 0, 0, 0, a); c.addColorStop(0, 'rgba(255,214,130,.85)'); c.addColorStop(1, 'rgba(255,214,130,0)'); g.fillStyle = c; g.fillRect(-a, -a, 2 * a, 2 * a); g.restore(); };
+  const trail = (x, h, n) => { for (let i = 0; i < n; i += 7) for (const d of [-4, 4]) ell(x + d + (i / 7 % 2) * 2 - 1, h - i, 4.5, 4, '#74ad8f', '#3f6f5c'); ell(x + 2, h + 5, 9, 7, '#74ad8f', '#3f6f5c'); };
+  /* the bathroom's own walls: pale stone, and warm wood round the tub, with a lit niche, a rain shower and a round mirror */
+  const bathroom = () => {
+    room(560, 866, ONE, 404, '#b3a797', '#a9a49b'); concrete(560, 866, ONE, 404, '#b3a797'); P(590, 404, 724, ONE, '#a9754c', null); for (let h = ONE + 10; h < 404; h += 10) P(590, h + 1, 724, h, '#8a5c3a', null); P(724, 404, 726, ONE, IR, null);
+    P(642, ONE + 112, 700, ONE + 82, '#6e482d'); glow(641, ONE + 117, 34, 18); [[650, '#3b2a22'], [660, '#c07c47'], [670, '#3b2a22']].forEach(([x, c]) => { P(x, ONE + 98, x + 7, ONE + 83, c, K, 1); P(x + 2, ONE + 102, x + 5, ONE + 98, IR, null); }); trail(660, ONE + 104, 22);
+    P(626, ONE + 169, 656, ONE + 166, IR, null); P(653, ONE + 167, 656, ONE + 158, IR, null); P(640, ONE + 158, 669, ONE + 154, IR, null); P(698, ONE + 142, 701, ONE + 92, IR, null); P(694, ONE + 146, 705, ONE + 139, IR, null);
+    const x = X(768) - 30, y = Y(ONE + 124) - 10; glow(738, ONE + 134, 46, 46); for (const [r, c] of [[30, '#ffe2a0'], [27, '#9db4b8']]) { g.beginPath(); g.ellipse(x, y, r, r, 0, 0, 7); g.fillStyle = c; g.fill(); g.strokeStyle = K; g.lineWidth = 1.2; g.stroke(); } g.save(); g.beginPath(); g.ellipse(x, y, 26, 26, 0, 0, 7); g.clip(); poly([[x - 30, y + 12], [x + 8, y - 30], [x + 18, y - 30], [x - 24, y + 24]], 'rgba(255,255,255,.3)', null); g.restore();
   };
-  /* a shut glass door in the back wall, with the stairs behind it. down: seen from the top of the flight */
-  const stairs = (x, b, down) => { const T = b - 150, a = x + 8, z = x + 56, t = T + 9, u = b - (down ? 46 : 14); rect(x - 5, T - 5, x + 69, b, K); rect(x - 4, T - 4, x + 68, b, TRIM); rect(x, T, x + 64, b, '#7a5a40'); rect(a - 1, t - 1, z + 1, u + 1, K); rect(a, t, z, u, '#f0d9a0');
-    const top = q => { const i = Math.floor((q - a) / 8); return down ? u - 54 + i * 11 : u - 8 - i * 15; }; for (let q = a; q < z; q++) { const y = Math.max(t, top(q)); if (y < u) { rect(q, y, q + 1, u, '#a87849'); rect(q, y, q + 1, Math.min(u, y + 3), '#7a5040'); if ((q - a) % 8 === 0) rect(q, Math.max(t, y - 30), q + 1, y, '#7a5040'); } const r = Math.round((down ? u - 54 + (q - a) / 8 * 11 : u - 8 - (q - a) / 8 * 15) - 32); if (r > t && r < u - 2) rect(q, r, q + 1, r + 2, '#5e3f2c'); } rect(x + 31, t, x + 33, u, '#7a5a40'); rect(x + 59, b - 70, x + 62, b - 65, LIT); line(x - 5, b, x + 69, b); };
-  /* a plain door, for a room behind this one */
-  const door = (x, b, c) => { rect(x - 5, b - 155, x + 69, b, K); rect(x - 4, b - 154, x + 68, b, TRIM); rect(x, b - 150, x + 64, b, c); for (const [p, q] of [[138, 84], [70, 12]]) { rect(x + 9, b - p, x + 55, b - q, tone('#8a9aa0', -.2)); rect(x + 10, b - p + 1, x + 54, b - q - 1, c); } rect(x + 57, b - 78, x + 61, b - 73, LIT); };
-  const picture = (x, y, w, h, a, b) => { rect(x - 4, y - 4, x + w + 4, y + h + 4, K); rect(x - 3, y - 3, x + w + 3, y + h + 3, WOOD); rect(x, y, x + w, y + h, a); rect(x, y + h * .6, x + w, y + h, b); };
+  /* the kitchen's back wall, kept plain: pale tiles, and one counter with a hood over the stove */
+  const kitchen = () => {
+    P(1006, TWO - 18, 1222, ONE, '#c5d4d8', null); for (let h = ONE + 24; h < TWO - 18; h += 24) P(1006, h + 1, 1222, h, '#b5c6cc', null);
+    g.save(); g.translate(-18, -6); box(1044, ONE + 78, 1192, ONE, '#f3f4f1', 20); box(1148, ONE + 196, 1168, ONE + 150, '#c9d2d5', 16); box(1138, ONE + 150, 1180, ONE + 138, '#aab4b8', 22); g.restore();
+  };
   const layer = L => { const cv = document.createElement('canvas'); cv.width = L.w - L.left; cv.height = L.h; g = cv.getContext('2d'); ox = L.left; return cv; };
-  /* the side of a wall that faces us, from k0 to k1 in depth: 0 is where the cat walks, 30 is the cut edge */
-  const side = (x, y0, y1, c, k0 = -30, k1 = 30, e = K) => quad([[x + k0, y0 + k0 / 3], [x + k1, y0 + k1 / 3], [x + k1, y1 + k1 / 3], [x + k0, y1 + k0 / 3]], c, e);
-  /* the opening of a vent: a pale frame, a dark hole, and the cover hanging open below it */
-  const vent = (x, y, flap = true) => { side(x, y - 18, y + 4, '#c9d4cf', -18, 18); side(x, y - 14, y, DARK, -14, 14); if (flap) { quad([[x - 14, y + 1], [x + 14, y + 10], [x + 6, y + 24], [x - 22, y + 15]], '#c9d4cf'); for (const q of [.3, .6]) line(x - 12 - 8 * q, y + 3 + 14 * q, x + 11 - 8 * q, y + 10 + 14 * q, '#7a958d'); } };
-  /* where a duct comes out on the far side of a wall, which we can't see: a hood that sticks out */
-  const hood = (x, y) => { box(x, y - 18, x + 16, y + 3, '#c9d4cf', 26); for (const q of [4, 8, 12]) face(x + 2, y - 18 + q, x + 11, y - 17 + q, '#7a958d', 26, null); face(x + 12, y - 16, x + 15, y + 1, DARK, 26, null); };
+  const LOOK = {
+    crate: (p, b) => box(p.x0, p.h, p.x1, b, '#b98a5a', 28),
+    /* a dark desk with closed sides and two drawers on the right */
+    desk: (p, b) => setBack(() => { box(p.x0 + 2, p.h - 5, p.x1 - 2, b, '#4b5054', 28); front(p.x0 + 6, p.h - 7, p.x1 - 36, b, '#33373b', 28); for (const [h1, h0] of [[p.h - 8, b + 42], [b + 39, b + 8]]) { front(p.x1 - 32, h1, p.x1 - 6, h0, '#5b6165', 28); front(p.x1 - 25, h1 - 6, p.x1 - 13, h1 - 8, '#d9dee0', 28, null); } box(p.x0, p.h, p.x1, p.h - 5, '#5f656a', 32); }),
+    /* an office chair with a mesh back, on a star base with casters */
+    chair: (p, b) => { const m = X((p.x0 + p.x1) / 2), f = Y(b); g.strokeStyle = IR; g.lineWidth = 3; for (const [d, e] of [[-15, 1], [15, 1], [-7, 5], [8, 5]]) { g.beginPath(); g.moveTo(m, f - 9); g.lineTo(m + d, f + e - 3); g.stroke(); ell((p.x0 + p.x1) / 2 + d, b - e + 1, 2.6, 2.6, IR, null); } g.lineWidth = 4; g.beginPath(); g.moveTo(m, f - 8); g.lineTo(m, Y(p.h - 6)); g.stroke();
+      const l = X(p.x0), y = Y(p.h); poly([[l - 10, y - 46], [l + 1, y - 42], [l + 5, y], [l - 6, y - 4]], 'rgba(31,43,51,.55)', IR, 2.4); box(p.x0, p.h, p.x1, p.h - 8, '#3c4449', 24); },
+    /* a long wooden shelf with books and a trailing plant */
+    bookshelf: (p, b) => setBack(() => { box(p.x0, p.h, p.x1, p.h - 5, '#9a6b45', 26); ['#5f7f8e', '#d9cdb8', '#a8573f', '#e6dcc0', '#56636a', '#c9a35c'].forEach((c, i) => box(p.x0 + 24 + i * 5.5, p.h + 20 + i * 5 % 7, p.x0 + 29 + i * 5.5, p.h, c, 10)); trail(p.x0 + 8, p.h + 10, 22); box(p.x0 + 2, p.h + 12, p.x0 + 14, p.h, '#8a7a68', 8); }),
+    toilet: (p, b) => { const x = X((p.x0 + p.x1) / 2), y = Y(p.h), f = Y(b) + 1; g.save(); g.translate(-15, -5); box(p.x0 - 2, b + 70, p.x1 + 1, b + 26, '#eef0ea', 12); box(p.x0 - 4, b + 74, p.x1 + 3, b + 70, '#fbfbf7', 14); front(p.x0 + 9, b + 65, p.x0 + 15, b + 62, '#8a9aa0', 12, null); g.restore();
+      poly([[x - 19, y - 2], [x + 15, y + 2], [x + 13, y + 15], [x + 8, y + 24], [x + 8, f], [x - 8, f], [x - 19, f - 5], [x - 19, y + 15]], '#dfe3dd', K, 1.2); poly([[x - 8, f], [x - 19, f - 5], [x - 19, y + 15], [x - 10, y + 20]], '#bcc5bf', null);
+      g.save(); g.translate(x - 2, y + 1); g.transform(1, .12, 0, 1, 0, 0); for (const [d, c] of [[3, '#dfe3dd'], [0, '#fbfbf7']]) { g.beginPath(); g.ellipse(0, d, 19, 6.5, 0, 0, 7); g.fillStyle = c; g.fill(); g.strokeStyle = K; g.lineWidth = 1.2; g.stroke(); } g.restore(); },
+    /* a built-in tub against the back wall, with a shower over it and a half screen of glass in a black frame */
+    tub: (p, b) => setBack(() => { box(p.x0, p.h, p.x1, b, '#eef0ea', 32); front(p.x0 + 5, p.h - 8, p.x1 - 5, b + 6, '#e2e6df', 32); poly([[X(p.x0) - 4, Y(p.h) - 3], [X(p.x1) - 14, Y(p.h) - 3], [X(p.x1) + 4, Y(p.h) + 3], [X(p.x0) + 14, Y(p.h) + 3]], '#9fc9ce', K, 1);
+      const x = X(p.x1) - 4, t = Y(b + 166), y = Y(p.h); poly([[x - 14, t - 5], [x + 4, t + 1], [x + 4, y + 1], [x - 14, y - 5]], 'rgba(215,232,235,.3)', IR, 2.4); }),
+    vanity: (p, b) => setBack(() => {
+      glow((p.x0 + p.x1) / 2, b + 12, 46, 16); box(p.x0, p.h - 5, p.x1, b + 26, '#3c6a50'); for (let x = p.x0 + 6; x < p.x1 - 3; x += 5) front(x, p.h - 9, x + 1.4, b + 52, '#2c5340', 30, null); front(p.x0 + 2, b + 50, p.x1 - 2, b + 48.5, '#23422f', 30, null); box(p.x0, p.h, p.x1, p.h - 5, '#f3f2ec', 32);
+      box(p.x0 + 9, p.h + 10, p.x0 + 33, p.h, '#fbfbf7', 16); ell(p.x0 + 21, p.h + 10, 10, 2.2, '#cfdcdc', null); poly([[X(p.x0 + 12), Y(p.h + 24)], [X(p.x0 + 26), Y(p.h + 24)], [X(p.x0 + 26), Y(p.h + 21)], [X(p.x0 + 15), Y(p.h + 21)], [X(p.x0 + 15), Y(p.h + 8)], [X(p.x0 + 12), Y(p.h + 8)]], IR, null); }),
+    ledge: (p, b) => setBack(() => { glow((p.x0 + p.x1) / 2, p.h - 10, 36, 13); box(p.x0, p.h, p.x1, p.h - 6, '#b98a5a', 28);
+      if (p.h < b + 120) { for (const [k, c] of [[0, '#d9cdb8'], [6, '#efe8d8'], [12, '#c9bba3']]) box(p.x0 + 24, p.h + k + 6, p.x0 + 44, p.h + k, c, 12); ell(p.x0 + 8, p.h + 17, 8, 7, '#74ad8f', '#3f6f5c'); box(p.x0 + 4, p.h + 11, p.x0 + 13, p.h, '#f3f2ec', 6); }
+      else { trail(p.x0 + 4, p.h + 8, 40); box(p.x0 + 1, p.h + 11, p.x0 + 12, p.h, '#f3f2ec', 6); box(p.x0 + 26, p.h + 12, p.x0 + 33, p.h, IR, 5); g.strokeStyle = IR; g.lineWidth = 1.2; for (const d of [-5, -1, 4]) { g.beginPath(); g.moveTo(X(p.x0 + 29), Y(p.h + 12)); g.lineTo(X(p.x0 + 29 + d), Y(p.h + 28)); g.stroke(); } } }), linen: (p, b) => doors(p.x0, p.h, p.x1, b, '#d5d6d2'),
+    /* a steel fridge built in under a white cabinet */
+    fridge: (p, b) => setBack(() => { const top = b + 112, m = (p.x0 + p.x1) / 2 + 2; box(p.x0, p.h, p.x1, b, '#eef0ee', 30); front(p.x0 + 3, p.h - 3, p.x1 - 2, top + 2, '#fbfbf7', 30); front(p.x0 + 3, top, p.x1 - 2, b + 5, '#aab4b8', 30);
+      front(m - .8, top, m + .8, b + 36, IR, 30, null); front(p.x0 + 3, b + 36, p.x1 - 2, b + 34.5, IR, 30, null);
+      for (const d of [-5, 3]) front(m + d, top - 14, m + d + 2, b + 48, '#4b585e', 30, null); front(p.x0 + 8, b + 30, p.x1 - 7, b + 28, '#4b585e', 30, null); }),
+    /* one floating steel shelf with a few white bowls */
+    kshelf: (p, b) => setBack(() => { box(p.x0, p.h, p.x1, p.h - 5, '#9aa5a9', 26); for (const k of [0, 5, 10]) box(p.x0 + 44, p.h + k + 5, p.x0 + 62, p.h + k, '#fbfbf7', 10); }),
+    /* an island of white stone with a blue front, and a sink with a tall tap */
+    island: (p, b) => { g.save(); g.translate(-10, -3); box(p.x0, p.h, p.x1, b, '#f0f1ee', 26); front(p.x0 + 8, p.h - 6, p.x1 - 8, b, '#6f8596', 26); 
+      const s = (p.x0 + p.x1) / 2; poly([[X(s) - 12, Y(p.h) - 2.5], [X(s) + 14, Y(p.h) - 2.5], [X(s) + 22, Y(p.h) + 1], [X(s) - 4, Y(p.h) + 1]], '#b9c4c6', K, 1); g.strokeStyle = '#7f8d93'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(X(s) + 8, Y(p.h)); g.lineTo(X(s) + 8, Y(p.h + 20)); g.quadraticCurveTo(X(s) + 7, Y(p.h + 29), X(s) + 1, Y(p.h + 27)); g.quadraticCurveTo(X(s) - 3, Y(p.h + 25), X(s) - 3, Y(p.h + 17)); g.stroke(); g.restore(); },
+    /* black wire bar stools, standing at the near side of the island */
+    stool: (p, b) => { const l = X(p.x0), r = X(p.x1), y = Y(p.h), f = Y(b); g.strokeStyle = IR; g.lineWidth = 2; for (const [dx, dy] of [[-5, -3], [0, 3]]) { g.beginPath(); g.moveTo(l + 4 + dx, y); g.lineTo(l + dx - 1, f + dy); g.lineTo(r + dx + 1, f + dy); g.lineTo(r - 4 + dx, y); g.stroke(); } g.lineWidth = 1.5; g.beginPath(); g.moveTo(l + 1, y + 30); g.lineTo(r - 1, y + 30); g.stroke();
+      poly([[l - 6, y - 3], [r - 6, y - 3], [r + 1, y + 2], [l + 1, y + 2]], '#3c4a52', IR, 2); poly([[l + 2, y + 1], [r - 1, y + 1], [r + 1, y - 15], [l, y - 15]], 'rgba(31,43,51,.35)', IR, 2); g.lineWidth = .9; for (let x = l + 4; x < r - 1; x += 4) { g.beginPath(); g.moveTo(x, y - 14); g.lineTo(x, y); g.stroke(); } for (const d of [-10, -5]) { g.beginPath(); g.moveTo(l + 1, y + d); g.lineTo(r, y + d); g.stroke(); } },
+    leather: (p, b) => { box(p.x0, p.h, p.x1, b + 10, '#b5713f'); box(p.x1 - 10, b + 72, p.x1, b + 10, '#c07c47', 30); for (const x of [p.x0 + 6, p.x1 - 4]) box(x, b + 10, x + 3, b - 2, IR, 4); },
+    coffee: (p, b) => { for (const x of [p.x0 + 2, p.x0 + 16, p.x1 - 8, p.x1 + 8]) poly([[X(x), Y(p.h)], [X(x) + 3, Y(p.h)], [X(x) + 3, Y(b) + 4], [X(x), Y(b) + 4]], IR, null); box(p.x0, p.h, p.x1, p.h - 7, '#a9754c', 34); },
+    sofa: (p, b) => { box(p.x0 + 2, b + 68, p.x1, b + 30, '#c3c6c3', 14); box(p.x0, p.h, p.x1, b + 4, '#d9dad6', 36); for (const k of [1, 2]) { const x = p.x0 + (p.x1 - p.x0) * k / 3; front(x, p.h - 2, x + 1.5, b + 6, '#a9adab', 36, null); } for (const x of [p.x0 + 14, p.x0 + 52]) box(x, b + 60, x + 24, b + 37, '#aeb3b2', 8); },
+    bed: (p, b) => { box(p.x1 - 6, b + 76, p.x1 + 4, b, '#56636a', 40); box(p.x0, p.h - 8, p.x1 - 4, b + 7, '#8b9598', 42); box(p.x0 + 3, p.h, p.x1 - 32, p.h - 8, '#c9cdcc', 42); box(p.x1 - 30, p.h + 6, p.x1 - 8, p.h - 6, '#eceee9', 34); },
+    drawers: (p, b) => drawers(p.x0, p.h, p.x1, b, '#b98a5a', p.h - b > 70 ? 3 : 2),
+    chest: (p, b) => { box(p.x0, p.h, p.x1, b, '#c0574a', 28); front(p.x0 + 12, p.h - 8, p.x0 + 21, p.h - 16, '#e8cf8f', 28); },
+    cubes: (p, b) => { box(p.x0, p.h, p.x1, b, '#5f98a0', 28); for (const h of [42, 6]) { front(p.x0 + 5, b + h + 32, p.x1 - 5, b + h, '#33565e', 28); for (let x = p.x0 + 7, i = 0; x < p.x1 - 11; x += 6, i++) front(x, b + h + 20 + i * 5 % 7, x + 5, b + h, ['#c0574a', '#d9b35c', '#e6dcc0', '#8a6fb0'][i % 4], 28, null); } },
+    bunk: (p, b) => bunk(p.x0, b, p.x1 - p.x0)
+  };
   function paint(L) {
-    L0 = L;
-    const T = up(642), Gr = up(GROUND), S = L.side, deep = S.deep, flat = layer(L), X = 130, R1 = 1130;
-    /* the garden: the lawn runs back along the whole side of the house */
-    rect(L.left, 0, L.w, L.h, '#6aaaba'); for (const [x, y, a] of [[-150, 40, 60], [240, 22, 50], [1120, 34, 60]]) ell(x, y, a, 10, '#82bcc7', null);
-    for (let x = L.left - 10, i = 0; x < L.w; x += 26, i++) ell(x, Gr - 92 - (i * 7) % 11, 22, 26, i % 2 ? '#6fa58f' : '#649a86', null); rect(L.left, Gr - 86, L.w, Gr + 10, '#8dba8b'); line(L.left, Gr - 86, L.w, Gr - 86, '#557f66');
-    for (let x = L.left + 7, i = 0; x < L.w; x += 19, i++) rect(x, Gr - 78 + (i * 37) % 84, x + 5, Gr - 77 + (i * 37) % 84, '#6f9a78');
-    const earth = x1 => { rect(L.left, Gr + 10, x1, Gr + 26, '#4d7466'); line(L.left, Gr + 10, x1, Gr + 10); rect(L.left, Gr + 26, x1, L.h, '#35565a'); }; earth(L.w);
-    /* rooms: the back wall, the wall on its right and the floor. Right to left, so that nearer walls cover what is behind them */
-    const room = (x0, x1, h0, h1, c, fl, things) => { const y0 = up(h1), y1 = up(h0); rect(x0 - 60, y0 - 12, x1 - 30, y1 - 10, c); rect(x0 - 60, y1 - 17, x1 - 30, y1 - 11, tone(c, .25)); quad([[x0 - 60, y1 - 10], [x1 - 30, y1 - 10], [x1 + 30, y1 + 10], [x0, y1 + 10]], fl); side(x1, y0 - 2, y1, tone(c, -.2)); things(y1); };
-    const put = (h0, a, b, base) => { for (const p of L.plats.filter(p => LOOK[p.look] && p.y < up(h0) + 1 && p.y > up(h0 + 190) && p.x0 >= a && p.x1 <= b).sort((p, q) => q.x0 - p.x0)) LOOK[p.look](p, base); };
-    room(800, 1130, TWO, 618, '#b39a7d', '#b48a62', y => { door(836, y - 10, '#cdb99c'); picture(960, y - 150, 44, 32, '#e6dcc0', '#c98a7a'); hood(800, up(553)); put(TWO, 800, 1130, y); });
-    room(675, 1020, ONE, 404, '#7fb0b5', '#c9d4cf', y => { door(816, y - 10, '#dfe7e2'); rect(702, y - 140, 742, y - 92, K); rect(703, y - 139, 741, y - 93, '#cfe5e8'); hood(675, up(329)); side(1020, y - 18, y + 1, '#c9d4cf', -18, 18); side(1020, y - 14, y, DARK, -14, 14); ell(850, y + 1, 26, 5, '#5f98a0', '#4a7f88');
-      const c = '#eef0ea', p = L.walls.find(w => w.use === 'bathtub'); for (const x of [p.x0 - 6, p.x1 - 22]) ell(x, y - 6, 4, 7, tone('#d9b35c', -.3)); rect(p.x0 - 6, y - 5, p.x1 + 8, y + 4, 'rgba(23,51,60,.28)'); box(p.x0, p.y0, p.x1, p.y1, c, 30); quad([[p.x0 - 6, p.y0 - 3], [p.x1 - 14, p.y0 - 3], [p.x1 + 6, p.y0 + 3], [p.x0 + 14, p.y0 + 3]], '#9fc9ce'); for (const x of [p.x0 + 20, p.x1 + 9]) ell(x, y + 1, 5, 6, '#d9b35c'); pane(p.x1 - 6, p.y0 - 26, p.x1 - 3, p.y0 - 3, '#8a9aa0'); pane(p.x1 - 18, p.y0 - 26, p.x1 - 3, p.y0 - 23, '#8a9aa0');
-      put(ONE, 675, 1020, y); const w = L.walls.find(w => /screen/.test(w.use)); g.globalAlpha = .45; quad([[w.x0 - 15, w.y0 - 5], [w.x0 + 15, w.y0 + 5], [w.x0 + 15, w.y1 + 5], [w.x0 - 15, w.y1 - 5]], '#dff3f4', null); g.globalAlpha = 1; for (const q of [[w.x0 - 15, w.y0 - 5, w.x0 + 15, w.y0 + 5], [w.x0 - 15, w.y0 - 5, w.x0 - 15, w.y1 - 5], [w.x0 + 15, w.y0 + 5, w.x0 + 15, w.y1 + 5], [w.x0 - 15, w.y1 - 5, w.x0 + 15, w.y1 + 5]]) line(...q, '#f4fbfb', 2); });
-    room(610, 1020, 0, 190, '#61767f', '#8d999a', y => { vent(1020, up(115)); box(640, up(182), 950, up(160), '#a9b9bd', 20, 4); box(690, up(160), 724, up(112), '#a9b9bd', 18, 4); box(660, up(115), 745, y, '#8fa3a8', 26, 3); face(676, up(62), 730, up(22), '#5d7078', 26); face(690, up(50), 716, up(32), '#ffb04d', 26); put(0, 610, 1020, y); });
-    room(184, 700, TWO, 618, '#7d8fb8', '#b48a62', y => { vent(700, up(553), false); stairs(266, y - 10, true); picture(372, y - 140, 46, 34, '#cfe8ea', '#8fb08c'); ell(330, y + 2, 60, 6, '#a7b4d6', '#8c9ac4'); const p = L.walls.find(w => w.use === 'play tunnel');
-      put(TWO, 184, 700, y); for (let x = p.x1 - 4, i = 0; x >= p.x0 + 4; x -= 8, i++) ell(x + 2, (p.y0 + y) / 2 + 1, 9, 18, i % 2 ? '#5fb0a0' : '#8a6fb0'); ell(p.x0 - 1, (p.y0 + y) / 2 + 1, 7, 15, DARK); });
-    room(184, 575, ONE, 404, '#5d8a7c', '#b48a62', y => { vent(575, up(329), false); stairs(266, y - 10); picture(440, y - 150, 50, 34, '#e6dcc0', '#5f98a0'); ell(320, y + 2, 74, 7, '#8a5a58', '#75494a'); put(ONE, 184, 575, y); const [a, , b] = L.laptop; box(a + 4, b - 3, a + 40, b, '#5d7078', 24); quad([[a - 4, b - 31], [a + 30, b - 31], [a + 30, b - 7], [a - 4, b - 7]], '#3e5a66'); rect(a - 1, b - 28, a + 28, b - 10, '#cfe5e8'); });
-    room(184, 560, 0, 190, '#6b7f86', '#8d999a', y => { side(560, y - 150, y, '#a87849', -26, 26); side(560, y - 20, y - 12, TRIM, -16, 16); side(560, y - 15, y, DARK, -14, 14); side(560, y - 84, y - 78, LIT, -20, -16); stairs(266, y - 10); ell(214, y + 2, 34, 7, tone('#d98f83', -.2)); ell(214, y, 26, 5, '#eab0a6', '#b97468'); put(0, 184, 560, y); });
-    /* the long side of the house. The stairwell and the back rooms are behind the rooms we see, and they have windows here */
-    rect(100, Gr - 24, 160, Gr + 10, '#8dba8b'); earth(160);          // the ground in front of the basement
-    const at = (k, h) => [X - k, up(h) - k / 3], wall = '#d5cfb8'; quad([at(deep, 642), at(-30, 642), at(-30, GROUND), at(deep, GROUND)], wall); for (let h = GROUND + 12; h < 640; h += 12) line(...at(deep, h), ...at(-30, h), '#c5bea4');
-    for (const h of [416, 194]) quad([at(deep, h + 5), at(-30, h + 5), at(-30, h - 5), at(deep, h - 5)], '#efe9d6', '#a39c84'); for (const k of [deep, 118, -22]) quad([at(k, 642), at(k - 8, 642), at(k - 8, GROUND), at(k, GROUND)], '#efe9d6', '#a39c84');
-    S.windows.forEach(([a, b, h0, h1], i) => { quad([at(b + 3, h1 + 3), at(a - 3, h1 + 3), at(a - 3, h0 - 3), at(b + 3, h0 - 3)], '#fffdf0'); quad([at(b, h1), at(a, h1), at(a, h0), at(b, h0)], S.lit.includes(i) ? '#f0d9a0' : '#8fc3c3', '#5d776f'); const m = (a + b) / 2, h = (h0 + h1) / 2;
-      if (S.lit.includes(i)) { for (let q = 0; q < 5; q++) quad([at(b - 1 - q * 7, h0 + 9 + q * 9), at(b - 8 - q * 7, h0 + 9 + q * 9), at(b - 8 - q * 7, h0), at(b - 1 - q * 7, h0)], '#a87849', null); line(...at(b - 1, h0 + 34), ...at(a + 2, h0 + 64), '#5e3f2c', 2); } else quad([at(b, h1), at(b - 9, h1), at(b - 9, h0), at(b, h0)], '#dfe7dc', null);
-      line(...at(m, h1), ...at(m, h0), '#fffdf0', 2); line(...at(b, h), ...at(a, h), '#fffdf0', 2); quad([at(b + 5, h0 - 2), at(a - 5, h0 - 2), at(a - 5, h0 - 6), at(b + 5, h0 - 6)], '#fffdf0', '#5d776f'); });
-    /* the two open windows the cat uses, with thin sills */
-    const open = L.plats.filter(p => /window sill/.test(p.use)); for (const p of open) { quad([at(22, 770 - p.y + 69), at(-30, 770 - p.y + 69), at(-30, 770 - p.y - 1), at(22, 770 - p.y - 1)], '#fffdf0'); quad([at(19, 770 - p.y + 66), at(-30, 770 - p.y + 66), at(-30, 770 - p.y), at(19, 770 - p.y)], LIT); pane(160, p.y - 66 + 10, 184, p.y + 10, '#ffe9b8', null); quad([[X - 22, p.y - 7], [X + 32, p.y - 7], [X + 56, p.y + 1], [X + 2, p.y + 1]], '#ffe9b8', null); }
-    const c = L.climbs[1]; pane(c.x - 3, T - 10, c.x + 4, Gr - 9, '#dfe5dc'); for (let y = T + 40; y < Gr - 20; y += 78) pane(c.x - 6, y, c.x + 7, y + 6, '#a9b9bd'); for (const k of ['flowerbox', 'climbtower', 'swing']) LOOK[k](L.plats.find(p => p.look === k), Gr);
-    /* the roof, seen from above, as deep as the house, with a gutter and the furnace chimney far back */
-    const top = (x, k) => [x - k, T - k / 3]; quad([top(X, deep), top(R1 + 24, deep), top(R1 + 24, -30), top(X, -30)], '#b9c7be'); for (const k of [60, 118, 176]) line(...top(X, k), ...top(R1 + 24, k), '#a3b3a9'); for (let x = X + 176; x < R1; x += 176) line(...top(x, deep), ...top(x, -30), '#a3b3a9');
-    { const x = 700, y = T - 40, h = 44; box(x - 120, y - h, x - 84, y, '#b5705c', 24); face(x - 122, y - h - 4, x - 82, y - h + 4, '#d8b8a6', 24); }
+    const flat = layer(L), W = L.w - L.left, R = 1576, ROOF = 742;
+    const put = (b, a, z) => { for (const p of L.plats.map(p => ({ ...p, h: FLOOR - p.y })).filter(p => LOOK[p.look] && p.h > b && p.h < b + 190 && p.x0 >= a && p.x1 <= z).sort((p, q) => (p.look === 'stool') - (q.look === 'stool') || q.x0 - p.x0)) LOOK[p.look](p, b); };
+    /* a stormy evening over the town, and the street */
+    const sky = g.createLinearGradient(0, 0, 0, L.h); sky.addColorStop(0, '#2f4a64'); sky.addColorStop(1, '#3d5d78'); g.fillStyle = sky; g.fillRect(0, 0, W, L.h); for (const [x, y, a] of [[.16, 88, 70], [.45, 55, 55], [.9, 62, 60]]) { g.beginPath(); g.ellipse(W * x, y, a, 13, 0, 0, 7); g.fillStyle = '#46647e'; g.fill(); } city();
+    poly([[0, Y(S) - 10], [W, Y(S) - 10], [W, L.h], [0, L.h]], '#4a5358', null); poly([[0, Y(S) + 12], [W, Y(S) + 12], [W, Y(S) + 17], [0, Y(S) + 17]], '#8b9391', null);
+    /* rooms, from right to left, so that nearer walls cover what is behind them */
+    room(782, R, ONE, 618, '#a3a8a8', '#b98d5c'); concrete(782, 1206, ONE, 618, '#a3a8a8'); courses(P, 1206, R, ONE, 618, '#93594a', '#734237');
+    bathroom(); room(160, 480, ONE, 404, '#56697b', '#9a6640'); P(160, ONE + 9, 480, ONE, '#eceae2', K, 1);
+    room(640, 770, TWO, 566, '#7f8489', '#b98d5c'); room(160, 590, TWO, 618, '#8f9db3', '#b98d5c'); concrete(160, 590, TWO, 618, '#8f9db3');
+    for (const [a, b] of [[1302, 1380], [1400, 1478], [1498, 1564]]) arched(a, b, ONE + 34, 532);
+    poly([[X(R) - 30, Y(618) - 12], [X(R) + 30, Y(618) + 10], [X(R) + 30, Y(ONE) + 10], [X(R) - 30, Y(ONE) - 10]], '#7a473b', K, 1.2);
+    for (const [h1, h0] of [[542, TWO + 4], [TWO - 10, ONE + 40]]) { poly([[X(R) - 16, Y(h1) - 5], [X(R) + 18, Y(h1) + 7], [X(R) + 18, Y(h0) + 7], [X(R) - 16, Y(h0) - 5]], '#27486a', IR, 3.5); g.strokeStyle = IR; g.lineWidth = 2; for (const f of [.33, .66]) { const h = h0 + (h1 - h0) * f; g.beginPath(); g.moveTo(X(R) - 16, Y(h) - 5); g.lineTo(X(R) + 18, Y(h) + 7); g.stroke(); } }
+    duct(800, R + 4, 580); stairs(246, ONE); stairs(248, TWO, 1);
+    /* openings of the vents that face us */
+    for (const [x, h] of [[480, ONE + 8], [866, ONE + 148], [590, TWO + 148], [590, TWO + 8]]) hole(x, h + 14, h, SK, K, 1);
+    { const x = 770, b = TWO; hole(x, b + 138, b, '#5d6f78', K, 1); ell(x - 14, b + 76, 2.6, 2.6, '#ffd98c'); }
+    /* the long side of the building */
+    outer(130, ROOF, S - 6, '#6d4239'); g.strokeStyle = 'rgba(30,15,15,.28)'; g.lineWidth = 1; for (let h = S + 6; h < ROOF; h += 12) { g.beginPath(); g.moveTo(X(130) - 30, Y(h) - 10); g.lineTo(X(130) + 30, Y(h) + 10); g.stroke(); } for (const [h, c] of [[90, '#2c4a63'], [289, '#ffd98c'], [498, '#ffd98c'], [664, '#2c4a63']]) hole(130, h + 62, h, c);
+    /* home office: a map on the wall, a rug, and a computer and a lamp on the desk */
+    P(228, ONE + 142, 262, ONE + 94, IR); P(231, ONE + 139, 259, ONE + 97, '#e4dcc6', null);
+    g.strokeStyle = '#8b7f68'; g.lineWidth = 1; for (const [a, b, c, d] of [[233, 134, 257, 104], [235, 102, 254, 136], [232, 120, 258, 116]]) { g.beginPath(); g.moveTo(X(a) - 30, Y(ONE + b) - 10); g.lineTo(X(c) - 30, Y(ONE + d) - 10); g.stroke(); }
+    poly([[X(262) - 14, Y(ONE) - 5], [X(430) - 14, Y(ONE) - 5], [X(430) + 14, Y(ONE) + 6], [X(262) + 14, Y(ONE) + 6]], '#b9ad9c', K, 1); put(ONE, 190, 480);
+    { const [a, , y] = L.laptop, h = FLOOR - y, l = X(a) - 6; box(a + 8, h + 9, a + 22, h + 3, '#c9d0d3', 8); poly([[l, Y(h + 41)], [l + 40, Y(h + 41)], [l + 40, Y(h + 6)], [l, Y(h + 6)]], '#d9dee0', K, 1.2); g.fillStyle = '#cfe5e8'; g.fillRect(l + 2, Y(h + 39), 36, 28); poly([[l + 2, Y(h) - 3], [l + 28, Y(h) - 3], [l + 34, Y(h)], [l + 8, Y(h)]], '#eef0ee', K, .8);
+      const q = X(345); ell(345, h + 4, 8, 2.4, IR); g.strokeStyle = IR; g.lineWidth = 2; g.beginPath(); g.moveTo(q, Y(h + 4)); g.lineTo(q - 3, Y(h + 27)); g.lineTo(q + 4, Y(h + 34)); g.stroke(); glow(355, h + 20, 16, 14); poly([[q + 2, Y(h + 37)], [q + 8, Y(h + 35)], [q + 14, Y(h + 26)], [q + 2, Y(h + 28)]], IR, IR, 1); }
+    poly([[X(728) - 6, Y(ONE) - 2], [X(796) - 6, Y(ONE) - 2], [X(796) + 14, Y(ONE) + 5], [X(728) + 14, Y(ONE) + 5]], '#cdb894', K, 1); put(ONE, 590, 866);
+    /* kitchen, under the loft */
+    kitchen(); put(ONE, 976, 1200);
+    /* living room */
+    rod(1216, 1574, ONE + 336); drape(1244, 25, ONE + 3, 548); drape(1360, 13, ONE + 3, 548); drape(1458, 13, ONE + 3, 548); drape(1550, 12, ONE + 3, 548);
+    poly([[X(1306) - 16, Y(ONE) - 6], [X(1566) - 16, Y(ONE) - 6], [X(1566) + 18, Y(ONE) + 7], [X(1306) + 18, Y(ONE) + 7]], '#6f777b', K, 1); put(ONE, 1290, 1576);
+    /* upstairs */
+    put(TWO, 190, 590);
+    g.strokeStyle = '#1f2b33'; g.lineWidth = 3; g.beginPath(); g.moveTo(X(654), Y(TWO + 104)); g.lineTo(X(748), Y(TWO + 104)); g.stroke(); [[680, '#5f98a0'], [698, '#e8b93f'], [716, '#8a6a9a'], [734, '#b5713f']].forEach(([x, c]) => poly([[X(x) - 7, Y(TWO + 102)], [X(x) + 7, Y(TWO + 102)], [X(x) + 10, Y(TWO + 54)], [X(x) - 10, Y(TWO + 54)]], c, K, 1)); put(TWO, 670, 770);
+    P(1040, TWO + 142, 1090, TWO + 106, '#d9dad6'); P(1045, TWO + 137, 1085, TWO + 111, '#56636a'); arc(972, TWO);
+    g.strokeStyle = IR; g.lineWidth = 3; g.beginPath(); g.moveTo(X(880), Y(TWO)); g.lineTo(X(880), Y(TWO + 132)); g.lineTo(X(946), Y(TWO + 132)); g.lineTo(X(946), Y(TWO)); g.stroke(); [[892, '#b5713f'], [906, '#e8e4d6'], [919, '#56636a'], [933, '#e8b93f']].forEach(([x, c]) => poly([[X(x) - 4, Y(TWO + 130)], [X(x) + 5, Y(TWO + 130)], [X(x) + 8, Y(TWO + 84)], [X(x) - 8, Y(TWO + 84)]], c, K, 1)); put(TWO, 812, 1198);
+
     const front = layer(L);
-    /* near halves of the walls: the same picture, cut out along the wall, without its openings */
-    const near = (x, y0, y1) => { g.save(); g.beginPath(); g.moveTo(x - ox, y0); g.lineTo(x + 31 - ox, y0 + 10); g.lineTo(x + 31 - ox, y1 + 10); g.lineTo(x - ox, y1); g.clip(); g.drawImage(flat, 0, 0); g.restore(); };
-    for (const w of L.walls) if (w.edge === 1 && !/roof|floor$|spruce|outside/.test(w.use)) near(w.x0, w.y0, w.y1); near(X, T, up(564)); near(X, up(498) + 1, up(355)); near(X, up(289) + 1, Gr); near(R1, up(618), up(TWO));
-    { const x1 = -178; for (let x = x1 - 24, i = 0; x > L.left - 40; x -= 37, i++) { const y0 = up(640) + (i % 2) * 26; for (let y = y0; y < Gr + 7; y++) { const q = y - y0, a = Math.round(Math.min(23, 2 + q * .2) + (q % 13) * .42 - 2); if (a < 1) continue; rect(x - a - 1, y, x + a + 1, y + 1, K); rect(x - a, y, x + a, y + 1, '#557f66'); rect(x - a, y, x - Math.round(a * .35), y + 1, '#486f5a'); if (q % 13 < 2) rect(x - Math.round(a * .2), y, x + a - 2, y + 1, '#6f9a78'); } } }
-    /* the cut edges of the house: thick walls with a way inside are a little lighter */
-    const cuts = [[X, 642, 1184, 618], [X, 0, 1184, -24], [184, ONE, 1130, 190], [184, TWO, 1130, 404], [X, 618, 184, 564], [X, 498, 184, 355], [X, 289, 184, 0], [R1, 618, 1184, 0]], thick = [[1020, 190, 1160, 0], [1020, 404, 1160, ONE], [575, 404, 675, ONE], [700, 618, 800, TWO]];
-    const at2 = ([a, h1, b, h0], e, c) => rect((a === 184 ? 184 : a + 30) - e, up(h1) + 10 - e, b + e + (b === 1130 && a === 184 ? 30 : 0), up(h0) + 10 + e, c); for (const q of [...cuts, ...thick]) at2(q, 1, K); for (const q of cuts) at2(q, 0, CUT); for (const q of thick) at2(q, 0, '#3b5d66'); at2([560, 190, 610, 14], 1, K); at2([560, 190, 610, 14], 0, '#7a5a40'); 
-    for (const p of open) { rect(158, p.y + 8, 188, p.y + 14, K); rect(159, p.y + 9, 187, p.y + 13, '#f3f2df'); }
-    /* chimney flue and pipes stay out of sight; a gutter runs along the cut edge of the roof */
-    line(...top(X, deep), ...top(X, -30), K); return { flat, front };
+    /* near halves of the walls between rooms: the same picture, cut out along the wall */
+    for (const w of L.walls) if (/^wall|end wall/.test(w.use)) { g.save(); g.beginPath(); g.moveTo(X(w.x0), w.y0); g.lineTo(X(w.x0) + 31, w.y0 + 10); g.lineTo(X(w.x0) + 31, w.y1 + 10); g.lineTo(X(w.x0), w.y1); g.clip(); g.drawImage(flat, 0, 0); g.restore(); }
+    /* the sawn building. cut: from the left face of a wall to the right edge of its collision, less the 30 that the front is nearer */
+    cut(130, 642, 160, 190); for (const h of [289, 498]) cut(130, h + 62, 160, h, '#ffe9b8'); cut(R, 642, R + 30, 190);
+    cut(480, 404, 560, ONE); cut(866, 404, 946, ONE); cut(590, 618, 640, TWO); cut(770, 618, 782, TWO); cut(640, 618, 770, TWO + 138);
+    cut(130, ONE, R + 30, ONE - 24); cut(160, TWO, 946, TWO - 24); cut(946, TWO, 1168, TWO - 18, IR); cut(130, 642, R + 30, 618);
+    /* floors above and below, and the condo next door */
+    courses(F, 130, L.w, 642, ROOF, '#6d4239', '#55332c'); courses(F, 130, L.w, S, 190, '#6d4239', '#55332c'); courses(F, R + 30, L.w, 190, 642, '#6d4239', '#55332c');
+    for (let x = 190, i = 0; x < L.w; x += 150, i++) { fwin(x, x + 84, 664, 716, i % 4 === 1); fwin(x, x + 84, 84, 164, [0, 1, 0, 0, 1, 0, 1, 0, 0, 1][i]); }
+    poly([[X(122) - 30, Y(ROOF + 14) - 10], [W, Y(ROOF + 14) - 10], [W, Y(ROOF + 14) + 10], [X(122) + 30, Y(ROOF + 14) + 10]], '#8b9598', K, 1.3); F(122, ROOF + 14, L.w, ROOF, '#a79f95'); tower(1386, ROOF + 14);
+    iron(800, 1164, TWO);
+    /* where a vent comes out on the far side of a wall: a dark mouth in a thin flange, with its cover hanging open */
+    for (const [x, h, low] of [[560, ONE + 8, 1], [946, ONE + 148], [782, TWO + 148], [640, TWO + 8, 1]]) { const a = X(x) + 30, t = Y(h + 14) + 10, b = Y(h) + 10; poly([[a - 12, t], [a, t], [a, b], [a - 12, b]], SK, null); for (const y of [t - 7, b - 1]) poly([[a, y], [a + 3, y], [a + 3, y + 8], [a, y + 8]], '#dfe8e6', K, 1.1); if (low) poly([[a + 3, t - 7], [a + 7, t - 7], [a + 12, t - 24], [a + 8, t - 24]], '#c9d4cf', K, 1.1); else poly([[a + 3, b + 7], [a + 7, b + 7], [a + 12, b + 24], [a + 8, b + 24]], '#c9d4cf', K, 1.1); }
+    return { flat, front };
   }
-  /* a way inside a wall, seen once the cat is in it. The front of the wall fades (a: 0 to 1) to show it from end to end */
-  const way = (c, w, a) => { const o = g, x = ox; g = c; ox = 0; g.save(); g.globalAlpha = a; for (const [e, col] of [[4, K], [3, '#c9d4cf'], [0, DARK]]) for (const [x0, y0, x1, y1] of w.parts) rect(x0 - e, y0 - e, x1 + e, y1 + 3 + e, col); for (const [x0, y0, x1, y1] of w.parts) { if (x1 - x0 > y1 - y0) for (let q = x0 + 12; q < x1 - 6; q += 20) rect(q, y0, q + 2, y1 + 3, '#274852'); } if (w.pipe) { const [p, y0, y1] = w.pipe; rect(p - 4, y0, p + 4, y1 + 3, K); rect(p - 3, y0, p + 3, y1 + 3, '#c98a5a'); rect(p - 3, y0, p - 1, y1 + 3, '#e0ae84'); for (let y = y0 + 26; y < y1; y += 40) rect(p - 6, y, p + 6, y + 4, '#a9b9bd'); } g.restore(); g = o; ox = x; };
+  /* a vent, seen once the cat is in it. The front of the wall fades (a: 0 to 1) to show it from end to end */
+  const way = (c, w, a) => { c.save(); c.globalAlpha = a; for (const [e, col] of [[4, K], [3, '#c9d4cf'], [0, SK]]) for (const [x0, y0, x1, y1] of w.parts) { c.fillStyle = col; c.fillRect(x0 - e, y0 - e, x1 - x0 + 2 * e, y1 - y0 + 3 + 2 * e); } c.fillStyle = '#274852'; for (const [x0, y0, x1, y1] of w.parts) for (let q = x0 + 12; q < x1 - 6; q += 20) c.fillRect(q, y0, 2, y1 - y0 + 3); c.restore(); };
   return { paint, way, K };
 })();

@@ -1,79 +1,75 @@
-/* Level 4, in plain shapes. A tall family house, cut open: the cat goes up through it by the ways people never use. A basement with a storage room
-   and a furnace room, a study and a bathroom above, a kids' room and a sewing room at the top. The box is on the sewing room cupboard.
-   New here: squeezing. Keep walking at a low gap and the cat flattens itself. Gaps under things are always in plain sight. A way inside a wall
-   shows only its opening until the cat is in it (ways). Learned at the cat door, where nothing can go wrong, and then used six times, and once more under the
-   playhouse in the yard, which is a side trip for the toy glider stuck on its roof: nobody can get up there from the lawn side.
-   The stairs are real, but shut off behind glass doors, one above the other. The house goes on behind these rooms: its side is long, with
-   windows for the stairwell and the back rooms (see side), so none of the rooms has a window in its back wall.
-   Heights are written as pixels above the basement floor. The floors are at 0, 214 and 428. 23 is about a foot: a door is 150 tall.
-   A wall is solid from its left face to the right edge of its cut front, which is drawn 30 further right than the middle of the wall. */
-const FLOOR = 770, ONE = 214, TWO = 428, GROUND = 182, up = h => FLOOR - h;
+/* Level 4, in plain shapes: a loft condo on two floors of an old brick warehouse, with other condos above, below and next door.
+   The cat goes left to right along the lower floor, up one of the tall curtains in the living room, and back from right to left upstairs.
+   New here: squeezing. Keep walking at a low opening and the cat flattens itself. Matt's rule: only through vents and under doors, never
+   together with a climb, and a vent sits just above the baseboard or up near the ceiling. Four vents, one for each step of the idea:
+   introduce (at floor level, just walk), develop (near the ceiling, climb the furniture to it), twist (it passes right over the box in the
+   closet, so the cat has to go past it) and conclude (down and back, under the bed, through the last one).
+   The stairs are real, but shut off behind glass doors, one above the other. There are no hatches between the floors: the living room is two
+   floors high, and the bedroom is a loft that is open to it.
+   Heights are pixels above the street's zero. The floors are at 214 and 428. 23 is about a foot: a door is 150 tall.
+   A wall is solid from its left face to the right edge of its sawn front, which is drawn 30 further right than the middle of the wall. */
+const FLOOR = 862, ONE = 214, TWO = 428, up = h => FLOOR - h;
 /* look says which plain shape is drawn: see blocks.js */
 const P = (x0, x1, h, use, look = 'none', holds = '', kind = '') => ({ x0, x1, y: up(h), kind, use, look, holds }), W = (x0, h1, x1, h0, use, why = '', edge = 1, side = 0) => ({ x0, y0: up(h1), x1, y1: up(h0), use, why, edge, side }), G = (x0, x1, h, more = {}) => ({ x0, x1, y0: up(h + 14), y1: up(h), ...more });
 const LEVEL = {
-  name: 'Behind the walls',
-  left: -340, w: 1240, h: 830, x0: -200, x1: 1180, top: up(641),          // nothing lets the cat get higher than top, so the roof needs no floor
+  name: 'The brick loft',
+  left: -90, w: 1680, h: 870, x0: 190, x1: 1576, top: up(617),          // the ceiling is the highest the cat can get
   plats: [
-    P(-178, 130, GROUND, 'side yard grass', 'floor'), P(184, 1020, 0, 'basement floor', 'floor'), P(184, 575, ONE, 'study floor', 'floor'), P(675, 1020, ONE, 'bathroom floor', 'floor'), P(184, 700, TWO, "kids' room floor", 'floor'), P(800, 1130, TWO, 'sewing room floor', 'floor'),
-    // storage room
-    P(352, 450, 72, 'work table', 'worktable'), P(478, 522, 42, 'moving carton', 'carton'),
-    // furnace room, and the pipes behind its wall
-    P(800, 842, 34, 'wooden crate', 'crate'), P(872, 930, 76, 'laundry sink', 'sink'), P(960, 1012, 115, 'water heater', 'heater'), P(1020, 1100, 115, 'bottom of the pipe chase'), P(1020, 1074, ONE, 'pipe chase, under the bathroom'),
-    // bathroom
-    P(894, 984, ONE + 48, 'rim of the bathtub'), P(780, 807, ONE + 38, 'lid of the toilet', 'toilet'), P(763, 793, ONE + 70, 'toilet tank'), P(684, 740, ONE + 75, 'bathroom vanity', 'vanity'), P(575, 675, ONE + 115, 'air duct'),
-    // study
-    P(506, 564, ONE + 110, 'top of the bookcase', 'bookcase', 'books'), P(412, 488, ONE + 75, 'desk', 'desk'), P(368, 396, ONE + 40, 'desk chair', 'chair'), P(352, 404, ONE + 122, 'wall shelf', 'shelf', 'a vase and two books'), P(206, 240, ONE + 40, 'footstool', 'footstool'), P(130, 184, ONE + 75, 'study window sill'),
-    // outside
-    P(62, 112, 270, 'flower box', 'flowerbox'), P(-164, -104, GROUND + 118, 'deck of the climbing tower', 'climbtower'), P(-110, -6, GROUND + 160, 'beam of the swing set', 'swing'), P(-72, -42, GROUND + 26, 'swing seat'), P(130, 184, TWO + 70, "kids' room window sill"),
-    // kids' room
-    P(190, 246, TWO + 72, 'dresser', 'dresser'), P(328, 384, TWO + 34, 'play tunnel'), P(436, 472, TWO + 42, 'toy chest', 'chest'), P(478, 512, TWO + 84, 'cube shelf', 'cubes', 'toys and picture books'), P(524, 698, TWO + 42, 'bottom bunk', 'none'), P(524, 698, TWO + 125, 'top bunk', 'bunk'), P(700, 800, TWO + 125, 'air duct'),
-    // sewing room
-    P(906, 934, TWO + 38, 'sewing stool', 'stool'), P(950, 1026, TWO + 75, 'sewing table', 'desk'), P(985, 1018, TWO + 94, 'sewing box', 'sewbox'), P(1046, 1118, TWO + 130, 'top of the fabric cupboard', 'cupboard', 'folded fabric')
+    P(190, 480, ONE, 'office floor', 'floor'), P(590, 866, ONE, 'bathroom floor', 'floor'), P(976, 1576, ONE, 'kitchen and living room floor', 'floor'),
+    P(190, 590, TWO, "kids' room floor", 'floor'), P(670, 770, TWO, 'closet floor', 'floor'), P(812, 1198, TWO, 'bedroom loft floor', 'floor'),
+    P(480, 590, ONE + 8, 'air vent'), P(866, 976, ONE + 148, 'air vent'), P(590, 812, TWO + 148, 'air vent'), P(590, 670, TWO + 8, 'air vent'),
+    // home office
+    P(300, 328, ONE + 40, 'office chair', 'chair'), P(338, 438, ONE + 75, 'desk', 'desk'), P(350, 438, ONE + 122, 'shelf over the desk', 'bookshelf', 'books and a plant'),
+    // bathroom: everything stands or hangs against the back wall, so the cat walks in front of it and jumps up onto it
+    P(612, 712, ONE + 48, 'rim of the bathtub', 'tub'), P(732, 788, ONE + 76, 'bathroom vanity', 'vanity'), P(812, 838, ONE + 38, 'lid of the toilet', 'toilet'), P(798, 850, ONE + 102, 'lower shelf', 'ledge', 'towels and a plant'), P(806, 858, ONE + 134, 'upper shelf', 'ledge', 'a plant and bottles'),
+    // kitchen, under the loft: the vent comes out above the cabinet over the fridge. The cat walks in front of all of it here too
+    P(986, 1036, ONE + 140, 'cabinet over the fridge', 'fridge'), P(1046, 1118, ONE + 110, 'kitchen shelf', 'kshelf', 'bowls'), P(1058, 1162, ONE + 78, 'kitchen island', 'island', 'a sink'), P(1076, 1100, ONE + 46, 'bar stool', 'stool'), P(1120, 1144, ONE + 46, 'second bar stool', 'stool'),
+    // living room
+    P(1318, 1366, ONE + 36, 'leather chair', 'leather'), P(1390, 1444, ONE + 34, 'coffee table', 'coffee'), P(1466, 1562, ONE + 36, 'seat of the sofa', 'sofa'),
+    // the curtain rod holds a cat: hop onto it from the top of any curtain, and walk along it
+    { ...P(1216, 1574, ONE + 336, 'curtain rod', 'rod'), rope: true, yEnd: up(ONE + 336), sag: 0 },
+    // bedroom loft
+    P(1020, 1124, TWO + 42, 'bed', 'bed'), P(896, 946, TWO + 70, 'chest of drawers', 'drawers'), P(826, 862, TWO + 112, 'top of the wardrobe', 'linen'),
+    // kids' room and closet
+    P(196, 242, TWO + 72, 'dresser', 'drawers'), P(284, 320, TWO + 42, 'toy chest', 'chest'), P(328, 364, TWO + 84, 'cube shelf', 'cubes', 'toys and picture books'), P(440, 588, TWO + 125, 'top bunk', 'bunk'), P(706, 750, TWO + 22, 'wooden crate', 'crate')
   ],
-  /* Every wall and obstacle says what it is (use) and why a real house would have it there (why). "It stops the cat" is not a reason.
+  /* Every wall and obstacle says what it is (use) and why a real home would have it there (why). "It stops the cat" is not a reason.
      Plain walls, floors and roofs explain themselves. */
   walls: [
-    W(130, 642, 1184, 618, 'house roof'), W(130, 0, 1184, -24, 'basement floor'), W(184, ONE, 1020, 190, 'ground floor'), W(184, TWO, 1130, 404, 'upstairs floor'),
-    W(130, 618, 184, 564, 'outside wall'), W(130, 498, 184, 355, 'outside wall'), W(130, 289, 184, 0, 'outside wall'), W(1130, 618, 1184, 0, 'outside wall'),
-    W(-230, 640, -178, 158, 'broad old spruce', 'keeps the two gardens apart'),
-    W(560, 190, 610, 14, 'wall between the storage room and the furnace room'),
-    W(1020, 115, 1130, 0, 'furnace room wall'), W(1020, ONE, 1056, 129, 'furnace room wall'), W(1100, 250, 1130, 115, 'furnace room wall'), W(1020, 404, 1056, 228, 'bathroom wall'), W(1056, 404, 1130, 250, 'bathroom wall'),
+    W(130, 642, 1606, 618, 'ceiling'), W(130, ONE, 1606, 190, 'lower floor'), W(190, TWO, 1198, 404, 'upstairs floor'), W(130, 642, 190, 190, 'outside wall'), W(1576, 642, 1606, 190, 'brick end wall'),
+    W(480, ONE + 8, 590, ONE, 'wall between the office and the bathroom'), W(480, 404, 590, ONE + 22, 'wall between the office and the bathroom'),
+    W(866, ONE + 148, 976, ONE, 'wall between the bathroom and the kitchen'), W(866, 404, 976, ONE + 162, 'wall between the bathroom and the kitchen'),
+    W(590, TWO + 8, 670, TWO, "wall between the kids' room and the closet"), W(590, TWO + 148, 670, TWO + 22, "wall between the kids' room and the closet"), W(670, TWO + 148, 770, TWO + 138, 'closet ceiling'),
+    W(770, TWO + 148, 812, TWO, 'wall between the closet and the bedroom'), W(590, 618, 812, TWO + 162, "wall between the kids' room and the bedroom"),
     // furniture that is solid down to the floor: the cat goes over it, never through it
-    ...[[478, 522, 0, 42, 'moving carton', 'somebody never finished unpacking'], [800, 842, 0, 34, 'wooden crate', 'garden things are kept in it'], [960, 1012, 0, 115, 'water heater', 'heats the water for the whole house'],
-      [684, 740, ONE, 75, 'bathroom vanity', 'holds the washbasin'], [506, 564, ONE, 110, 'bookcase', 'somebody studies here'], [206, 240, ONE, 40, 'footstool', 'a place to sit by the window'],
-      [190, 246, TWO, 72, 'dresser', "the children's clothes are in it"], [436, 472, TWO, 42, 'toy chest', 'the toys are in it'], [478, 512, TWO, 84, 'cube shelf', 'holds toys and picture books'],
-      [1046, 1118, TWO, 130, 'fabric cupboard', 'the fabric is in it'], [985, 1018, TWO + 75, 19, 'sewing box', 'holds needles and thread', 5]].map(([x0, x1, h, tall, use, why, edge = 15]) => W(x0, h + tall, x1, h, use, why, edge, edge)),
-    W(888, 262, 984, 228, 'bathtub', 'this is the bathroom', 15, 15), W(888, 404, 894, 262, 'glass shower screen', 'keeps the water off the bathroom floor', 15, 4),
-    W(575, 329, 675, ONE, 'wall between the study and the bathroom'), W(575, 404, 675, 343, 'wall between the study and the bathroom'),
-    W(328, TWO + 34, 384, TWO + 14, 'play tunnel', 'children crawl through it', 12, 12),
-    W(700, 553, 800, TWO, "wall between the kids' room and the sewing room"), W(700, 618, 800, 567, "wall between the kids' room and the sewing room")
+    ...[
+      [896, 946, TWO, 70, 'chest of drawers', 'clothes are in it'], [826, 862, TWO, 112, 'wardrobe', 'clothes are in it'], [1020, 1124, TWO, 42, 'bed', 'somebody sleeps here', 20],
+      [196, 242, TWO, 72, 'dresser', "the children's clothes are in it"], [284, 320, TWO, 42, 'toy chest', 'the toys are in it'], [328, 364, TWO, 84, 'cube shelf', 'holds toys and picture books'], [706, 750, TWO, 22, 'wooden crate', 'old shoes are kept in it', 14]].map(([x0, x1, h, tall, use, why, edge = 15]) => W(x0, h + tall, x1, h, use, why, edge, edge))
   ],
-  /* low openings the cat flattens itself through: 1 cat door, 2 into the pipe chase and out of it, 3 tub, 4 vent, 5 tunnel, 6 vent */
-  gaps: [G(560, 610, 0), G(1020, 1056, 115, { hidden: true }), G(1020, 1056, ONE, { hidden: true }), G(888, 984, ONE), G(575, 675, 329, { hidden: true }), G(328, 384, TWO), G(700, 800, 553, { hidden: true })],
-  /* the ways inside walls: [left, top, right, bottom] of each part, and the pipe the cat climbs in it */
-  ways: [{ parts: [[1020, 129, 1100, 115], [1056, 250, 1100, 115], [1020, 228, 1100, ONE]], pipe: [1086, 250, 115] }, { parts: [[575, 343, 675, 329]] }, { parts: [[700, 567, 800, 553]] }].map(w => ({ ...w, parts: w.parts.map(([a, h1, b, h0]) => [a, up(h1), b, up(h0)]), pipe: w.pipe && [w.pipe[0], up(w.pipe[1]), up(w.pipe[2])] })),
-  /* the pipe behind the wall, the drainpipe, and the holds on the climbing wall: three lines up it, so the cat can start anywhere along its foot */
+  /* low openings the cat flattens itself through: the four vents, in the order of the route */
+  gaps: [G(480, 590, ONE + 8, { hidden: true }), G(866, 976, ONE + 148, { hidden: true }), G(590, 812, TWO + 148, { hidden: true }), G(590, 670, TWO + 8, { hidden: true })],
+  /* the insides of the vents, which show themselves while the cat is in them: [left, top, right, bottom] */
+  ways: [[480, 590, ONE + 8], [866, 976, ONE + 148], [590, 812, TWO + 148], [590, 670, TWO + 8]].map(([a, b, h]) => ({ parts: [[a, up(h + 14), b, up(h)]] })),
   /* where the cat walks in front of the furniture: see lane in near.js */
-  lanes: [[318, 486, up(0), 8], [850, 958, up(0), 8], [336, 502, up(ONE), 8], [768, 834, up(ONE), 7], [890, 1040, up(TWO), 8]],
-  climbs: [{ x: 1080, y0: up(ONE), y1: up(116), top: up(ONE), wall: 1 }, { x: 96, y0: up(560), y1: up(GROUND + 2), wall: 1 },
-    ...[-154, -134, -114].map(x => ({ x, y0: up(GROUND + 118), y1: up(GROUND + 2), top: up(GROUND + 118) }))],
+  lanes: [[298, 446, up(ONE), 8], [614, 850, up(ONE), 8], [992, 1166, up(ONE), 8], [1306, 1572, up(ONE), 8], [428, 589, up(TWO), 8]],
+  /* all four curtains at the tall windows. They reach down to whatever stands in front of them: the floor, the leather chair, the floor and the sofa */
+  climbs: [[1240, 2], [1356, 38], [1454, 2], [1546, 38]].map(([x, h]) => ({ x, y0: up(TWO + 96), y1: up(ONE + h) })),
   knocks: [
-    { kind: 'jar', x: 432, h: 72, in: 0 }, { kind: 'can', x: 820, h: 34, in: 1 }, { kind: 'soap', x: 962, h: ONE + 48, in: 2 }, { kind: 'mug', x: 726, h: ONE + 75, in: 2 },
-    { kind: 'globe', x: 474, h: ONE + 75, in: 3 }, { kind: 'vase', x: 390, h: ONE + 122, in: 3 }, { kind: 'pot', x: 76, h: 270, in: 4 }, { kind: 'plane', x: -26, h: GROUND + 160, in: 4 }, { kind: 'ball', x: 495, h: TWO + 84, in: 5 }, { kind: 'teapot', x: 965, h: TWO + 75, in: 6 }
+    { kind: 'globe', x: 426, h: ONE + 122, in: 0 }, { kind: 'soap', x: 698, h: ONE + 48, in: 1 }, { kind: 'mug', x: 776, h: ONE + 76, in: 1 },
+    { kind: 'jar', x: 1022, h: ONE + 140, in: 2 }, { kind: 'teapot', x: 1148, h: ONE + 78, in: 2 }, { kind: 'vase', x: 1418, h: ONE + 34, in: 3 }, { kind: 'pot', x: 934, h: TWO + 70, in: 4 }, { kind: 'ball', x: 346, h: TWO + 84, in: 5 }, { kind: 'plane', x: 216, h: TWO + 72, in: 5 },
+    { kind: 'mouse', x: 1505, h: ONE + 336, in: 3, hung: true }          // the cat's toy mouse: somebody threw it, and its string caught on the curtain rod
   ].map(({ h, ...k }) => ({ ...k, y: up(h) })),
-  places: ['Storage room', 'Furnace room', 'Bathroom', 'Study', 'Outside', "Kids' room", 'Sewing room'],
-  placeAt: (x, y) => { const h = 770 - y; return x < 130 ? 4 : h > 404 ? x < 750 ? 5 : 6 : h > 200 ? x < 625 ? 3 : 2 : x < 585 ? 0 : 1; },
+  places: ['Home office', 'Bathroom', 'Kitchen', 'Living room', 'Bedroom loft', "Kids' room", 'Closet'],
+  placeAt: (x, y) => { const h = FLOOR - y; return h > TWO - 14 && x < 1204 ? x < 630 ? 5 : x < 790 ? h > TWO + 139 ? 5 : 6 : 4 : x < 535 ? 0 : x < 920 ? 1 : x < 1204 ? 2 : 3; },
   /* where R takes you. door: a place indoors, not an open window */
-  spots: [{ x: 215, y: up(0), face: 1 }, { x: 632, y: up(0), face: 1, door: true }, { x: 1002, y: up(ONE), face: -1, door: true }, { x: 535, y: up(ONE + 110), face: -1 }, { x: 157, y: up(ONE + 75), face: -1 }, { x: 157, y: up(TWO + 70), face: 1 }, { x: 826, y: up(TWO), face: 1, door: true }],
-  starts: [{ name: 'Storage room', spot: 0 }, { name: 'Bathroom', spot: 2 }, { name: "Kids' room window", spot: 5 }],
-  laptop: [416, 456, up(ONE + 75)], reacts: ['letters appear on the laptop when the cat walks over its keys'],
-  goal: [1055, up(TWO + 156), 1105, up(TWO + 130)], keep: { spot: 6, x: 1000, y: up(TWO + 94) },
+  spots: [{ x: 268, y: up(ONE), face: 1, door: true }, { x: 606, y: up(ONE), face: 1, door: true }, { x: 1004, y: up(ONE + 140), face: 1, door: true }, { x: 1262, y: up(ONE), face: -1, door: true }, { x: 1160, y: up(TWO), face: -1, door: true }, { x: 500, y: up(TWO + 125), face: -1, door: true }],
+  starts: [{ name: 'Home office', spot: 0 }, { name: 'Living room', spot: 3 }, { name: 'Bedroom loft', spot: 4 }],
+  laptop: [378, 418, up(ONE + 75)], reacts: ['letters appear on the computer when the cat walks over its keys'],
+  goal: [706, up(TWO + 48), 750, up(TWO + 22)], keep: { spot: 5, x: 500, y: up(TWO + 125) },
   /* ---- only for the plain-shapes picture ---- */
-  /* the side of the house: how far it runs back (across; up is a third of that), and windows on it as [from, to, bottom, top], from and to being how far back */
-  side: { deep: 230, windows: [[62, 98, 289, 355], [122, 158, 289, 355], [182, 218, 289, 355], [62, 98, 498, 564], [122, 158, 498, 564], [182, 218, 498, 564]], lit: [0, 3] },
   /* short names. A fourth value of 1 means the name is drawn with an outline, for dark or busy places */
-  tags: [['cat bed', 206, 32, 1], ['work table', 398, 84, 1], ['carton', 494, 18], ['cat door', 572, 34, 1], ['furnace', 700, 78], ['crate', 818, 12], ['sink', 896, 50], ['water heater', 984, 84], ['gap by the pipes', 1000, 170, 1], ['stairs', 288, 160, 1], ['stairs', 288, ONE + 160, 1], ['stairs', 288, TWO + 160, 1],
-    ['bathtub', 932, ONE + 28], ['toilet', 772, ONE + 90, 1], ['vanity', 726, ONE + 40], ['wall vent', 700, ONE + 146, 1], ['bookcase', 528, ONE + 122, 1], ['desk', 446, ONE + 48, 1], ['chair', 366, ONE + 18, 1], ['footstool', 218, ONE + 16], ['flower box', 72, 316, 1], ['drainpipe', 70, 440, 1], ['playhouse', -70, GROUND + 26], ['mud kitchen', -160, GROUND + 80, 1],
-    ['open window', 130, ONE + 146, 1], ['open window', 130, TWO + 142, 1], ['dresser', 210, TWO + 78, 1], ['play tunnel', 368, TWO + 44, 1], ['toy chest', 438, TWO + 10, 1], ['cubes', 480, TWO + 92, 1], ['bunk bed', 612, TWO + 20, 1], ['wall vent', 690, TWO + 150, 1], ['stool', 914, TWO + 46, 1], ['table', 978, TWO + 44, 1], ['fabric cupboard', 1078, TWO + 40]]
+  tags: [['stairs', 266, ONE + 162, 1], ['chair', 300, ONE + 62, 1], ['desk', 366, ONE + 50, 1], ['shelf', 384, ONE + 108, 1], ['low vent', 466, ONE + 40, 1], ['bathtub', 650, ONE + 24], ['vanity', 748, ONE + 50, 1], ['toilet', 814, ONE + 18], ['shelves', 816, ONE + 116, 1], ['high vent', 850, ONE + 176, 1],
+    ['fridge', 1000, ONE + 30], ['island', 1104, ONE + 62, 1], ['stools', 1104, ONE + 24, 1], ['curtains, all four climb', 1232, ONE + 60, 1], ['toy mouse', 1488, ONE + 284, 1], ['chair', 1330, ONE + 22, 1], ['coffee table', 1402, ONE + 10, 1], ['sofa', 1500, ONE + 18],
+    ['bed', 1050, TWO + 20, 1], ['drawers', 908, TWO + 30, 1], ['wardrobe', 838, TWO + 62], ['high vent', 800, TWO + 176, 1], ['stairs', 266, TWO + 162, 1], ['dresser', 206, TWO + 30, 1], ['toy chest', 290, TWO + 18, 1], ['cubes', 334, TWO + 36, 1], ['bunk bed', 500, TWO + 110, 1], ['low vent', 576, TWO + 40, 1], ['closet', 700, TWO + 120, 1]]
 };
 if (typeof module !== 'undefined') module.exports = LEVEL;

@@ -30,7 +30,9 @@ const LEVEL = {
     // the curtain rod holds a cat: hop onto it from the top of any curtain, and walk along it
     { ...P(1216, 1574, ONE + 336, 'curtain rod', 'rod'), rope: true, yEnd: up(ONE + 336), sag: 0 },
     // bedroom loft
-    P(1020, 1124, TWO + 42, 'bed', 'bed'), P(896, 946, TWO + 80, 'chest of drawers', 'drawers'), P(826, 862, TWO + 122, 'top of the wardrobe', 'linen'),
+    P(1000, 1096, TWO + 42, 'bed', 'loftbed'), P(944, 974, TWO + 40, 'round side table', 'drum', 'books and pencils'),
+    // a ladder shelf leans on the wall: its shelves are the steps up to the vent
+    P(826, 898, TWO + 40, 'bottom shelf of the ladder shelf', 'none', 'a printer and cases'), P(826, 884, TWO + 80, 'middle shelf of the ladder shelf', 'none', 'books'), P(826, 868, TWO + 122, 'high shelf of the ladder shelf', 'none', 'books'),
     // guest room: the door to the stairs with a bench and a shelf beside it, then a bed against a wall of shelves
     P(192, 232, TWO + 30, 'shoe bench', 'bench'), P(192, 228, TWO + 72, 'shelf by the door', 'doorshelf', 'a plant'), P(386, 420, TWO + 40, 'nightstand', 'nightstand'), P(448, 544, TWO + 40, 'guest bed', 'guestbed'),
     P(390, 426, TWO + 80, 'open cubby', 'none', 'the wall of shelves'), P(426, 462, TWO + 120, 'upper open cubby', 'none', 'the wall of shelves'), P(390, 590, TWO + 160, 'top of the shelf wall', 'none', 'the vent')
@@ -45,7 +47,7 @@ const LEVEL = {
     W(770, TWO + 160, 812, TWO, 'wall between the closet and the bedroom'), W(590, 618, 812, TWO + 174, "wall between the guest room and the bedroom"),
     // furniture that is solid down to the floor: the cat goes over it, never through it
     ...[
-      [896, 946, TWO, 80, 'chest of drawers', 'clothes are in it'], [826, 862, TWO, 122, 'wardrobe', 'clothes are in it'], [1020, 1124, TWO, 42, 'bed', 'somebody sleeps here', 20],
+      [1000, 1096, TWO, 42, 'bed', 'somebody sleeps here', 20],
       [448, 544, TWO, 40, 'guest bed', 'guests sleep in it']].map(([x0, x1, h, tall, use, why, edge = 15]) => W(x0, h + tall, x1, h, use, why, edge, edge))
   ],
   /* low openings the cat flattens itself through: the four vents, in the order of the route */
@@ -53,12 +55,12 @@ const LEVEL = {
   /* the insides of the vents, which show themselves while the cat is in them: [left, top, right, bottom] */
   ways: [[480, 590, ONE + 8], [866, 976, ONE + 148], [590, 812, TWO + 160], [590, 670, TWO + 8]].map(([a, b, h]) => ({ parts: [[a, up(h + 14), b, up(h)]] })),
   /* where the cat walks in front of the furniture: see lane in near.js */
-  lanes: [[298, 446, up(ONE), 8], [614, 850, up(ONE), 8], [992, 1166, up(ONE), 8], [1306, 1572, up(ONE), 8], [188, 428, up(TWO), 8]],
+  lanes: [[298, 446, up(ONE), 8], [614, 850, up(ONE), 8], [992, 1166, up(ONE), 8], [1306, 1572, up(ONE), 8], [188, 428, up(TWO), 8], [824, 980, up(TWO), 8]],
   /* all four curtains at the tall windows. They reach down to whatever stands in front of them: the floor, the leather chair, the floor and the sofa */
   climbs: [[1240, 2], [1356, 38], [1454, 2], [1546, 38]].map(([x, h]) => ({ x, y0: up(TWO + 96), y1: up(ONE + h) })),
   knocks: [
     { kind: 'globe', x: 426, h: ONE + 122, in: 0 }, { kind: 'soap', x: 698, h: ONE + 48, in: 1 }, { kind: 'mug', x: 776, h: ONE + 76, in: 1 },
-    { kind: 'jar', x: 1022, h: ONE + 140, in: 2 }, { kind: 'teapot', x: 1148, h: ONE + 78, in: 2 }, { kind: 'vase', x: 1418, h: ONE + 34, in: 3 }, { kind: 'pot', x: 934, h: TWO + 80, in: 4 }, { kind: 'mug', x: 396, h: TWO + 40, in: 5 }, { kind: 'pot', x: 202, h: TWO + 72, in: 5 },
+    { kind: 'jar', x: 1022, h: ONE + 140, in: 2 }, { kind: 'teapot', x: 1148, h: ONE + 78, in: 2 }, { kind: 'vase', x: 1418, h: ONE + 34, in: 3 }, { kind: 'globe', x: 872, h: TWO + 80, in: 4 }, { kind: 'mug', x: 396, h: TWO + 40, in: 5 }, { kind: 'pot', x: 202, h: TWO + 72, in: 5 },
     { kind: 'mouse', x: 1505, h: ONE + 336, in: 3, hung: true }          // the cat's toy mouse: somebody threw it, and its string caught on the curtain rod
   ].map(({ h, ...k }) => ({ ...k, y: up(h) })),
   places: ['Home office', 'Bathroom', 'Kitchen', 'Living room', 'Bedroom loft', 'Guest room', 'Closet'],
@@ -72,6 +74,6 @@ const LEVEL = {
   /* short names. A fourth value of 1 means the name is drawn with an outline, for dark or busy places */
   tags: [['stairs', 266, ONE + 162, 1], ['chair', 300, ONE + 62, 1], ['desk', 366, ONE + 50, 1], ['shelf', 384, ONE + 108, 1], ['low vent', 466, ONE + 40, 1], ['bathtub', 650, ONE + 24], ['vanity', 748, ONE + 50, 1], ['toilet', 814, ONE + 18], ['shelves', 816, ONE + 116, 1], ['high vent', 850, ONE + 176, 1],
     ['fridge', 1000, ONE + 30], ['island', 1104, ONE + 62, 1], ['stools', 1104, ONE + 24, 1], ['curtains, all four climb', 1232, ONE + 60, 1], ['toy mouse', 1488, ONE + 284, 1], ['chair', 1330, ONE + 22, 1], ['coffee table', 1402, ONE + 10, 1], ['sofa', 1500, ONE + 18],
-    ['bed', 1050, TWO + 20, 1], ['drawers', 908, TWO + 30, 1], ['wardrobe', 838, TWO + 62], ['high vent', 800, TWO + 184, 1], ['stairs', 266, TWO + 162, 1], ['bench', 196, TWO + 12, 1], ['shelf', 196, TWO + 96, 1], ['nightstand', 372, TWO + 16, 1], ['bed', 470, TWO + 20, 1], ['shelf wall', 480, TWO + 134, 1], ['low vent', 576, TWO + 40, 1], ['closet', 700, TWO + 120, 1]]
+    ['bed', 1030, TWO + 20, 1], ['side table', 936, TWO + 14, 1], ['ladder shelf', 832, TWO + 102, 1], ['high vent', 800, TWO + 184, 1], ['stairs', 266, TWO + 162, 1], ['bench', 196, TWO + 12, 1], ['shelf', 196, TWO + 96, 1], ['nightstand', 372, TWO + 16, 1], ['bed', 470, TWO + 20, 1], ['shelf wall', 480, TWO + 134, 1], ['low vent', 576, TWO + 40, 1], ['closet', 700, TWO + 120, 1]]
 };
 if (typeof module !== 'undefined') module.exports = LEVEL;

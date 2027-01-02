@@ -103,8 +103,6 @@ const BLOCKS = (() => {
     nightstand: (p, b) => setBack(() => { box(p.x0, p.h, p.x1, b, '#cfc8ba', 28); front(p.x0 + 3, p.h - 5, p.x1 - 3, b + 5, shade2('#cfc8ba'), 28); glow(p.x0 + 27, p.h + 18, 26, 22); box(p.x0 + 23, p.h + 10, p.x0 + 31, p.h, '#d9cdb8', 8); poly([[X(p.x0 + 22), Y(p.h + 10)], [X(p.x0 + 32), Y(p.h + 10)], [X(p.x0 + 30), Y(p.h + 22)], [X(p.x0 + 24), Y(p.h + 22)]], '#fbf3df', K, 1.1); }),
     guestbed: (p, b) => footBed(p, b, { head: '#b9ac97', frame: '#cfc8ba', pillows: ['#ffffff', '#ffffff'], throwc: '#d8c9ab' }),
     loftbed: (p, b) => footBed(p, b, { head: '#b09a7c', frame: '#93795c', pillows: ['#a9adb0', '#a9adb0'], front: '#2d4a6e', throwc: '#8f969c' }),
-    /* a round side table with a pattern of dots, books and a pencil cup */
-    drum: (p, b) => setBack(() => { const m = (p.x0 + p.x1) / 2, w = (p.x1 - p.x0) / 2; poly([[X(m - w), Y(p.h)], [X(m + w), Y(p.h)], [X(m + w), Y(b + 2)], [X(m), Y(b - 3)], [X(m - w), Y(b + 2)]], '#d9d4c8', K, 1.2); for (let h = b + 5; h < p.h - 4; h += 7) for (let x = m - w + 5; x < m + w - 3; x += 7) ell(x, h, 2.2, 2.2, '#8d877a', null); ell(m, p.h, w, 5, '#eceae2'); box(m - 11, p.h + 5, m + 7, p.h, '#33565e', 10); box(m + 6, p.h + 13, m + 13, p.h, '#56636a', 6); }),
     desk: (p, b) => setBack(() => { box(p.x0 + 2, p.h - 5, p.x1 - 2, b, '#4b5054', 28); front(p.x0 + 6, p.h - 7, p.x1 - 36, b, '#33373b', 28); for (const [h1, h0] of [[p.h - 8, b + 42], [b + 39, b + 8]]) { front(p.x1 - 32, h1, p.x1 - 6, h0, '#5b6165', 28); front(p.x1 - 25, h1 - 6, p.x1 - 13, h1 - 8, '#d9dee0', 28, null); } box(p.x0, p.h, p.x1, p.h - 5, '#5f656a', 32); }),
     /* an office chair with a mesh back, on a star base with casters */
     chair: (p, b) => { const m = X((p.x0 + p.x1) / 2), f = Y(b); g.strokeStyle = IR; g.lineWidth = 3; for (const [d, e] of [[-15, 1], [15, 1], [-7, 5], [8, 5]]) { g.beginPath(); g.moveTo(m, f - 9); g.lineTo(m + d, f + e - 3); g.stroke(); ell((p.x0 + p.x1) / 2 + d, b - e + 1, 2.6, 2.6, IR, null); } g.lineWidth = 4; g.beginPath(); g.moveTo(m, f - 8); g.lineTo(m, Y(p.h - 6)); g.stroke();
@@ -146,18 +144,24 @@ const BLOCKS = (() => {
     [[p.x0 + 8, m - 3], [m + 3, p.x1 - 8]].forEach(([a, z], i) => at(-10, () => box(a, p.h + 10, z, p.h, c.pillows[i], 16)));
     if (c.front) at(-3, () => box(m - 14, p.h + 13, m + 16, p.h, c.front, 10));
     at(21, () => box(p.x0 + 1, p.h + 2, p.x1 - 1, p.h - 14, c.throwc, 18)); }
-  /* the loft bedroom: a white wall with a ladder shelf, a black reading lamp, a wall hanging, a picture, a paddle and a striped rug */
+  /* the loft bedroom: a white wall with a ladder shelf, a picture and a striped rug */
   const loftRoom = () => {
     const W1 = '#f1f0ea';
-    for (const x of [826, 866]) poly([[X(x) - 12, Y(TWO) - 4], [X(x) - 6, Y(TWO) - 4], [X(x) - 14, Y(TWO + 156) - 4], [X(x) - 19, Y(TWO + 156) - 4]], W1, K, 1.1);
-    for (const [h, x1] of [[TWO + 40, 898], [TWO + 80, 884], [TWO + 122, 868]]) { box(826, h, x1, h - 5, W1, 22); }
-    const books = (x, h, n) => ['#c0574a', '#5f98a0', '#d9b35c', '#56636a', '#e6dcc0', '#74885f', '#a8573f'].slice(0, n).forEach((c, i) => front(x + i * 5, h + 18 + i * 5 % 7, x + 4 + i * 5, h, c, 14));
-    books(826, TWO + 80, 5); books(826, TWO + 122, 6); box(828, TWO + 14, 852, TWO, '#2b353b', 14); box(830, TWO + 22, 850, TWO + 14, '#3f8fb0', 12); box(834, TWO + 27, 848, TWO + 22, '#e8c93f', 8);
-    /* a black lamp on an arm from the wall, with its cord hanging down */
-    P(966, TWO + 104, 972, TWO + 92, IR, null); g.strokeStyle = IR; g.lineWidth = 2.6; g.beginPath(); g.moveTo(X(969) - 30, Y(TWO + 98) - 10); g.lineTo(X(953) - 30, Y(TWO + 102) - 10); g.stroke(); ell(953 - 30, TWO + 98 + 10, 8, 8, '#1f2b33'); g.lineWidth = 1; g.beginPath(); g.moveTo(X(969) - 30, Y(TWO + 92) - 10); g.lineTo(X(970) - 30, Y(TWO + 2) - 10); g.stroke();
-    P(986, TWO + 132, 1016, TWO + 129, '#a9754c'); ['#2d4a6e', '#d9d4c8', '#56636a', '#e6dcc0', '#2d4a6e'].forEach((c, i) => P(988 + i * 5.5, TWO + 129, 992 + i * 5.5, TWO + 100 + i * 7 % 13, c, K, .8));
+    /* the ladder shelf: two white rails leaning on the wall, five shelves that get deeper toward the floor, packed with books and keepsakes.
+       The cat uses the second, third and fourth */
+    const at = (h, f) => { const t = 8 - h / 168 * 24; g.save(); g.translate(t, t / 3); f(); g.restore(); };
+    const rail = x => poly([[X(x) + 12, Y(TWO) + 4], [X(x) + 18, Y(TWO) + 6], [X(x) - 13, Y(TWO + 170) - 5], [X(x) - 18, Y(TWO + 170) - 7]], W1, K, 1.1);
+    const books = (x, h, cols, tall = 20) => cols.forEach((c, i) => front(x + i * 5, h + tall + i * 5 % 7, x + 4 + i * 5, h, c, 12));
+    const C = ['#c0574a', '#5f98a0', '#d9b35c', '#56636a', '#e6dcc0', '#74885f', '#a8573f', '#3f6f8f', '#e8e4d6', '#8a6a9a', '#c9a35c', '#2d4a6e'];
+    rail(838);
+    for (const [h, d] of [[TWO + 10, 32], [TWO + 40, 29], [TWO + 80, 26], [TWO + 122, 22], [TWO + 158, 18]]) at(h - TWO, () => box(838, h, 904, h - 5, W1, d));
+    at(10, () => { box(842, TWO + 24, 872, TWO + 10, '#2b353b', 18); front(846, TWO + 21, 860, TWO + 16, '#56636a', 18); box(876, TWO + 22, 900, TWO + 10, '#3f8fb0', 16); box(880, TWO + 27, 896, TWO + 22, '#e8c93f', 10); });
+    at(40, () => books(842, TWO + 40, C.slice(0, 11), 22));
+    at(80, () => { box(842, TWO + 104, 866, TWO + 80, '#8a5c3a', 10); ell(854, TWO + 92, 7, 7, '#5f98a0'); ell(852, TWO + 94, 3, 2.5, '#74885f', null); front(870, TWO + 101, 876, TWO + 80, '#9aa0a2', 10); });
+    at(122, () => books(842, TWO + 122, C.slice(3, 12).concat(C.slice(0, 2)), 22));
+    at(158, () => { front(866, TWO + 172, 878, TWO + 158, '#e8c93f', 10); front(868, TWO + 170, 876, TWO + 160, '#fbfbf7', 10, null); front(887, TWO + 162, 893, TWO + 158, '#56636a', 10); front(889, TWO + 174, 891, TWO + 162, '#c9a35c', 10); ell(894, TWO + 177, 3.5, 4, '#e8c93f'); g.strokeStyle = '#a9754c'; g.lineWidth = 2.4; const m = (x, h) => [X(x), Y(h)]; for (const [a, b] of [[m(849, TWO + 158), m(852, TWO + 167)], [m(856, TWO + 158), m(852, TWO + 167)], [m(852, TWO + 167), m(852, TWO + 178)], [m(845, TWO + 184), m(852, TWO + 175)], [m(852, TWO + 175), m(861, TWO + 178)]]) { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); } ell(852, TWO + 182, 3, 3, '#c99a6a'); });
+    rail(900);
     P(1032, TWO + 136, 1084, TWO + 98, '#c9d0d3'); P(1036, TWO + 132, 1080, TWO + 102, '#fbfbf7', null); P(1038, TWO + 120, 1078, TWO + 104, '#3f6f8f', null);
-    const x = X(1150) - 30; poly([[x - 2, Y(TWO + 142)], [x + 2, Y(TWO + 142)], [x + 2, Y(TWO + 74)], [x - 2, Y(TWO + 74)]], '#b98a5a', K, 1); poly([[x - 2, Y(TWO + 74)], [x + 2, Y(TWO + 74)], [x + 9, Y(TWO + 60)], [x + 8, Y(TWO + 42)], [x - 8, Y(TWO + 42)], [x - 9, Y(TWO + 60)]], '#b98a5a', K, 1.1);
     const rug = (a, z, c, o) => poly([[X(a) - 16, Y(TWO) - 5], [X(z) - 16, Y(TWO) - 5], [X(z) + 16, Y(TWO) + 6], [X(a) + 16, Y(TWO) + 6]], c, o, 1);
     poly([[X(782) - 30, Y(TWO) - 10], [X(1176) - 30, Y(TWO) - 10], [X(1176) + 30, Y(TWO) + 10], [X(782) + 30, Y(TWO) + 10]], '#b98d5c', K, 1.2); rug(930, 1130, '#c9c6bd', K); for (let a = 940; a < 1120; a += 24) rug(a, a + 10, '#8f8a7e', null);
   };
